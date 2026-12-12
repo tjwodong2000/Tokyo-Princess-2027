@@ -16,15 +16,6 @@
                 extend: {
                     fontFamily: {
                         sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        tokyo: {
-                            dark: '#0F172A',
-                            card: '#1E293B',
-                            accent: '#E11D48',
-                            blue: '#3B82F6',
-                            gold: '#F59E0B'
-                        }
                     }
                 }
             }
@@ -37,7 +28,7 @@
             -webkit-tap-highlight-color: transparent;
             padding-bottom: 84px;
         }
-        /* 스크롤바 숨김 */
+        /* 가로 스크롤바 숨김 */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -45,7 +36,7 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
-        /* 타임라인 선 */
+        /* 타임라인 세로 연결선 */
         .timeline-line::before {
             content: '';
             position: absolute;
@@ -58,7 +49,7 @@
         .timeline-item:last-child .timeline-line::before {
             display: none;
         }
-        /* 토스트 애니메이션 */
+        /* 토스트 알림 애니메이션 */
         @keyframes slideUp {
             from { transform: translate(-50%, 20px); opacity: 0; }
             to { transform: translate(-50%, 0); opacity: 1; }
@@ -70,7 +61,7 @@
 </head>
 <body class="antialiased selection:bg-rose-200 selection:text-rose-900">
 
-    <!-- 상단 헤더 -->
+    <!-- ==================== 상단 헤더 ==================== -->
     <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-md">
         <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
             <div class="flex items-center gap-2.5">
@@ -88,7 +79,7 @@
                     <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
                     연결 중...
                 </span>
-                <!-- 숙소/항공 빠른 정보 버튼 -->
+                <!-- 숙소/항공 핵심 정보 버튼 -->
                 <button onclick="openTripInfoModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-200 transition" title="숙소 및 항공 정보">
                     <i class="fa-solid fa-circle-info text-sm"></i>
                 </button>
@@ -96,7 +87,7 @@
         </div>
     </header>
 
-    <!-- 메인 컨텐츠 영역 -->
+    <!-- ==================== 메인 컨텐츠 영역 ==================== -->
     <main class="max-w-2xl mx-auto px-4 pt-4">
 
         <!-- ==================== 1. 여행 계획 페이지 ==================== -->
@@ -169,7 +160,7 @@
 
             <!-- 타임라인 리스트 -->
             <div id="itineraryList" class="space-y-3 pb-4">
-                <!-- JS로 렌더링됨 -->
+                <!-- JS로 동적 렌더링 -->
             </div>
         </section>
 
@@ -187,7 +178,7 @@
                 <p id="checklistCountText" class="text-xs text-slate-500 mt-2">총 0개 중 0개 완료</p>
             </div>
 
-            <!-- 카테고리 필터 & 항목 추가 -->
+            <!-- 카테고리 필터 -->
             <div class="flex items-center justify-between gap-2">
                 <div class="flex gap-1.5 overflow-x-auto no-scrollbar" id="checklistFilterTabs">
                     <button onclick="setChecklistFilter('all')" data-cat="all" class="chk-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white whitespace-nowrap">전체</button>
@@ -197,7 +188,7 @@
                 </div>
             </div>
 
-            <!-- 빠른 추가 폼 -->
+            <!-- 수동 항목 추가 폼 -->
             <form onsubmit="handleAddChecklist(event)" class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 flex flex-col sm:flex-row gap-2">
                 <select id="newCheckCategory" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-500">
                     <option value="예약">📅 예약 필수</option>
@@ -214,13 +205,13 @@
 
             <!-- 체크리스트 목록 -->
             <div id="checklistItems" class="space-y-2 pb-4">
-                <!-- JS로 렌더링됨 -->
+                <!-- JS로 동적 렌더링 -->
             </div>
         </section>
 
         <!-- ==================== 3. 예산 & 정산 페이지 ==================== -->
         <section id="page-budget" class="hidden space-y-4">
-            <!-- 상단 요약 & 환율 / 멤버 설정 카드 -->
+            <!-- 상단 총 지출 요약 & 환율 / 멤버 설정 카드 -->
             <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-md space-y-3">
                 <div class="flex items-center justify-between">
                     <div>
@@ -238,7 +229,7 @@
                 </div>
 
                 <!-- 카테고리별 미니 요약 -->
-                <div id="categorySummaryPills" class="flex gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t border-slate-800">
+                <div id="categorySummaryPills" class="flex gap-1.5 overflow-x-auto no-scrollbar pt-2 border-t border-slate-800">
                     <!-- JS 렌더링 -->
                 </div>
             </div>
@@ -286,7 +277,7 @@
                 </div>
             </div>
 
-            <!-- 예산 필터 & 추가 버튼 -->
+            <!-- 결제자 필터 & 지출 추가 버튼 -->
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex gap-1.5 overflow-x-auto no-scrollbar" id="budgetPayerFilters">
                     <!-- JS 렌더링 -->
@@ -305,7 +296,7 @@
 
     </main>
 
-    <!-- 하단 고정 네비게이션 바 -->
+    <!-- ==================== 하단 고정 네비게이션 바 ==================== -->
     <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
         <div class="max-w-2xl mx-auto grid grid-cols-3 h-16">
             <button onclick="switchPage('itinerary')" data-page="itinerary" class="nav-btn flex flex-col items-center justify-center gap-1 text-rose-600 font-bold transition">
@@ -323,23 +314,23 @@
         </div>
     </nav>
 
-    <!-- ==================== 모달 1: 이동수단 및 다중 시간표 모달 ==================== -->
+    <!-- ==================== 모달 1: 이동경로 · 지도 미리보기 · 다중 시간표 모달 ==================== -->
     <div id="transportModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
             <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <i class="fa-solid fa-train-subway text-amber-400 text-lg"></i>
-                    <div>
-                        <h3 id="tmTitle" class="font-bold text-base">이동수단 상세 정보</h3>
-                        <p id="tmRoute" class="text-xs text-slate-300">출발지 → 도착지</p>
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <i class="fa-solid fa-route text-amber-400 text-lg shrink-0"></i>
+                    <div class="min-w-0">
+                        <h3 id="tmTitle" class="font-bold text-base truncate">이동경로 상세 정보</h3>
+                        <p id="tmRoute" class="text-xs text-slate-300 truncate">출발지 → 도착지</p>
                     </div>
                 </div>
-                <button onclick="closeModal('transportModal')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300">
+                <button onclick="closeModal('transportModal')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 shrink-0 ml-2">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
             <div id="tmBody" class="p-5 overflow-y-auto space-y-4 text-sm">
-                <!-- JS 렌더링 -->
+                <!-- JS 동적 렌더링 -->
             </div>
             <div class="p-4 border-t border-slate-100 bg-slate-50 flex gap-2">
                 <a id="tmGoogleMapsRouteBtn" href="#" target="_blank" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-center text-xs font-bold shadow-sm transition">
@@ -407,7 +398,7 @@
                 <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
                     <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                         <i class="fa-solid fa-train text-blue-600"></i>
-                        이동수단 정보 (선택 입력)
+                        상세 이동수단 정보 (선택 입력)
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         <input type="text" id="imTransType" placeholder="종류 (예: 지하철 히비야선)" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs">
@@ -565,7 +556,7 @@
                         이 앱은 Firebase Firestore와 실시간 연동됩니다. 친구 중 한 명이 일정, 체크리스트, 예산을 추가하거나 수정하면 모든 기기에 즉시 반영됩니다.
                     </p>
                 </div>
-                <button onclick="resetToDefaultData()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">
+                <button id="resetDataBtn" onclick="resetToDefaultData()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">
                     기본 여행 일정/체크리스트 다시 불러오기
                 </button>
             </div>
@@ -728,7 +719,7 @@
                 location: "Daimon Station Tokyo",
                 notes: "다이몬역 → 닌교초역(아사쿠사선, 게이세이타카사고 방면) 환승 → 이리야역(히비야선, 기타센주 방면)",
                 transport: {
-                    type: "도에이 아사쿠사선 → 히비야선 (1회 환승)", duration: "약 30분",
+                    type: "도에이 아사쿠사선 → 히비야선", duration: "약 30분",
                     route: "다이몬역(A09) → 닌교초역(환승) → 이리야역(H19)",
                     detail: "1) 아사쿠사선 게이세이타카사고/오시아게 방면 탑승 2) 닌교초역에서 히비야선 기타센주 방면 환승 (막차 주의: 23:55경)",
                     origin: "Daimon Station Tokyo", dest: "Iriya Station Tokyo",
@@ -998,16 +989,17 @@
             expenses: [],
             selectedExpenseIds: new Set(),
             settings: { ...DEFAULT_SETTINGS },
-            useLocalFallback: false
+            useLocalFallback: false,
+            resetConfirmArmed: false
         };
 
-        // ==================== 토스트 & 유틸 ====================
+        // ==================== 토스트 & 유틸리티 ====================
         function showToast(message, type = 'info') {
             const container = document.getElementById('toastContainer');
             const bg = type === 'error' ? 'bg-rose-600' : type === 'success' ? 'bg-emerald-600' : 'bg-slate-900';
             const el = document.createElement('div');
             el.className = `toast-anim ${bg} text-white px-4 py-2.5 rounded-2xl shadow-lg text-xs font-bold flex items-center gap-2 whitespace-nowrap`;
-            el.innerHTML = `<span>${message}</span>`;
+            el.innerHTML = `<span>${escapeHtml(message)}</span>`;
             container.innerHTML = '';
             container.appendChild(el);
             setTimeout(() => { el.remove(); }, 2600);
@@ -1022,6 +1014,16 @@
                 badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-950/80 text-rose-300 border border-rose-700/60";
                 badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span>로컬 모드`;
             }
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
         function formatKRW(num) {
@@ -1040,79 +1042,119 @@
         function getGoogleMapUrl(query) {
             return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
         }
-        function getGoogleMapRouteUrl(origin, dest) {
-            return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(dest)}&travelmode=transit`;
+        function getGoogleMapRouteUrl(origin, dest, mode = 'transit') {
+            return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(dest)}&travelmode=${mode}`;
+        }
+
+        function getCategoryBadge(cat) {
+            const map = {
+                '이동': { bg: 'bg-indigo-50 text-indigo-700', icon: 'fa-train-subway' },
+                '식사': { bg: 'bg-amber-50 text-amber-700', icon: 'fa-utensils' },
+                '쇼핑': { bg: 'bg-pink-50 text-pink-700', icon: 'fa-bag-shopping' },
+                '관광': { bg: 'bg-sky-50 text-sky-700', icon: 'fa-camera' },
+                '숙소': { bg: 'bg-emerald-50 text-emerald-700', icon: 'fa-bed' }
+            };
+            return map[cat] || { bg: 'bg-slate-100 text-slate-600', icon: 'fa-star' };
+        }
+
+        // 도쿄 전철/교통 노선 색상 배지 매핑
+        function getLineBadgeStyle(lineText = '') {
+            if (lineText.includes('히비야')) return { bg: 'bg-slate-600 text-white', label: '히비야선' };
+            if (lineText.includes('긴자')) return { bg: 'bg-amber-500 text-white', label: '긴자선' };
+            if (lineText.includes('야마노테')) return { bg: 'bg-lime-600 text-white', label: '야마노테선' };
+            if (lineText.includes('쇼난')) return { bg: 'bg-orange-600 text-white', label: '쇼난신주쿠라인' };
+            if (lineText.includes('사이쿄')) return { bg: 'bg-emerald-600 text-white', label: '사이쿄선' };
+            if (lineText.includes('후쿠토신')) return { bg: 'bg-amber-800 text-white', label: '후쿠토신선' };
+            if (lineText.includes('미타')) return { bg: 'bg-blue-700 text-white', label: '미타선' };
+            if (lineText.includes('아사쿠사')) return { bg: 'bg-rose-600 text-white', label: '아사쿠사선' };
+            if (lineText.includes('게이요')) return { bg: 'bg-red-600 text-white', label: 'JR 게이요선' };
+            if (lineText.includes('스카이라이너')) return { bg: 'bg-indigo-700 text-white', label: '스카이라이너' };
+            if (lineText.includes('디즈니')) return { bg: 'bg-sky-500 text-white', label: '디즈니 리조트 라인' };
+            if (lineText.includes('픽업') || lineText.includes('버스')) return { bg: 'bg-teal-600 text-white', label: '차량/버스' };
+            if (lineText.includes('항공')) return { bg: 'bg-sky-700 text-white', label: '항공편' };
+            if (lineText.includes('도보')) return { bg: 'bg-emerald-600 text-white', label: '도보 이동' };
+            return { bg: 'bg-indigo-600 text-white', label: '대중교통' };
         }
 
         // ==================== Firebase 실시간 연동 ====================
-        async function initFirebaseSync() {
+        function getColRef(subCol) {
+            return collection(db, ...BASE_PATH, subCol);
+        }
+        function getSettingsDocRef() {
+            return doc(db, ...BASE_PATH);
+        }
+
+        async function initAppData() {
             if (!isFirebaseReady) {
                 enableLocalFallback();
                 return;
             }
 
             try {
-                const itinCol = collection(db, ...BASE_PATH, 'itinerary');
-                const chkCol = collection(db, ...BASE_PATH, 'checklist');
-                const expCol = collection(db, ...BASE_PATH, 'expenses');
-                const setDocRef = doc(db, ...BASE_PATH, 'meta', 'settings');
-
-                // 초기 데이터 존재 여부 확인 후 비어있으면 시딩
-                const itinSnap = await getDocs(itinCol);
-                if (itinSnap.empty) {
-                    const batch = writeBatch(db);
-                    DEFAULT_ITINERARY.forEach((item) => {
-                        const ref = doc(itinCol);
-                        batch.set(ref, item);
-                    });
-                    DEFAULT_CHECKLIST.forEach((item) => {
-                        const ref = doc(chkCol);
-                        batch.set(ref, item);
-                    });
-                    batch.set(setDocRef, DEFAULT_SETTINGS);
-                    await batch.commit();
-                    showToast("초기 도쿄 여행 일정을 클라우드에 저장했습니다!", "success");
-                }
-
-                // 1) 일정 실시간 리스너
-                onSnapshot(itinCol, (snap) => {
-                    state.itinerary = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                // 1) 설정 문서 구독
+                onSnapshot(getSettingsDocRef(), (snap) => {
+                    if (snap.exists()) {
+                        const data = snap.data();
+                        if (data.members && Array.isArray(data.members) && data.members.length === 3) {
+                            state.settings.members = data.members;
+                        }
+                        if (data.exchangeRate) {
+                            state.settings.exchangeRate = Number(data.exchangeRate);
+                        }
+                        renderBudget();
+                    } else {
+                        setDoc(getSettingsDocRef(), DEFAULT_SETTINGS, { merge: true }).catch(() => {});
+                    }
                     setSyncStatus('connected');
-                    renderItinerary();
                 }, (err) => {
-                    console.error("Firestore 일정 오류:", err);
+                    console.warn("Firestore 설정 구독 오류:", err);
                     enableLocalFallback();
                 });
 
-                // 2) 체크리스트 실시간 리스너
-                onSnapshot(chkCol, (snap) => {
-                    state.checklist = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                    renderChecklist();
-                }, (err) => console.error("Firestore 체크리스트 오류:", err));
-
-                // 3) 예산 실시간 리스너
-                onSnapshot(expCol, (snap) => {
-                    const prevIds = new Set(state.expenses.map(e => e.id));
-                    state.expenses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                    // 새로 추가된 지출은 기본적으로 선택(정산 포함) 상태로 설정
-                    state.expenses.forEach(e => {
-                        if (!prevIds.has(e.id) && prevIds.size === 0) {
-                            state.selectedExpenseIds.add(e.id);
-                        }
+                // 2) 일정 컬렉션 구독 (비어있으면 초기 데이터 자동 업로드)
+                const itinSnap = await getDocs(getColRef('itinerary'));
+                if (itinSnap.empty) {
+                    const batch = writeBatch(db);
+                    DEFAULT_ITINERARY.forEach((item) => {
+                        const newRef = doc(getColRef('itinerary'));
+                        batch.set(newRef, item);
                     });
-                    renderBudget();
-                }, (err) => console.error("Firestore 예산 오류:", err));
+                    await batch.commit();
+                }
 
-                // 4) 설정(멤버/환율) 실시간 리스너
-                onSnapshot(setDocRef, (snap) => {
-                    if (snap.exists()) {
-                        state.settings = { ...DEFAULT_SETTINGS, ...snap.data() };
-                        renderBudget();
-                    }
-                }, (err) => console.error("Firestore 설정 오류:", err));
+                onSnapshot(getColRef('itinerary'), (snapshot) => {
+                    state.itinerary = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    renderItinerary();
+                    setSyncStatus('connected');
+                }, (err) => {
+                    console.warn("일정 구독 오류:", err);
+                    enableLocalFallback();
+                });
+
+                // 3) 체크리스트 컬렉션 구독
+                const chkSnap = await getDocs(getColRef('checklist'));
+                if (chkSnap.empty) {
+                    const batch = writeBatch(db);
+                    DEFAULT_CHECKLIST.forEach((item) => {
+                        const newRef = doc(getColRef('checklist'));
+                        batch.set(newRef, item);
+                    });
+                    await batch.commit();
+                }
+
+                onSnapshot(getColRef('checklist'), (snapshot) => {
+                    state.checklist = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    renderChecklist();
+                }, (err) => console.warn("체크리스트 구독 오류:", err));
+
+                // 4) 예산 컬렉션 구독
+                onSnapshot(getColRef('expenses'), (snapshot) => {
+                    state.expenses = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    renderBudget();
+                }, (err) => console.warn("예산 구독 오류:", err));
 
             } catch (err) {
-                console.error("Firestore 연결 실패 (보안 규칙 또는 네트워크 확인 필요):", err);
+                console.error("Firestore 연동 실패, 로컬 모드로 전환:", err);
                 enableLocalFallback();
             }
         }
@@ -1121,23 +1163,26 @@
             if (state.useLocalFallback) return;
             state.useLocalFallback = true;
             setSyncStatus('local');
-            state.itinerary = DEFAULT_ITINERARY.map((item, idx) => ({ id: 'local_i_' + idx, ...item }));
-            state.checklist = DEFAULT_CHECKLIST.map((item, idx) => ({ id: 'local_c_' + idx, ...item }));
-            state.expenses = [];
+            if (state.itinerary.length === 0) {
+                state.itinerary = DEFAULT_ITINERARY.map((it, i) => ({ id: 'local_it_' + i, ...it }));
+            }
+            if (state.checklist.length === 0) {
+                state.checklist = DEFAULT_CHECKLIST.map((ch, i) => ({ id: 'local_ch_' + i, ...ch }));
+            }
             renderItinerary();
             renderChecklist();
             renderBudget();
-            showToast("Firebase Firestore 규칙을 확인해주세요 (현재 로컬 모드)", "error");
+            showToast("Firestore 권한 미설정으로 로컬 모드로 실행됩니다.", "error");
         }
 
-        // ==================== 네비게이션 ====================
-        window.switchPage = function(page) {
-            state.currentPage = page;
+        // ==================== 네비게이션 & 모달 제어 ====================
+        window.switchPage = function(pageName) {
+            state.currentPage = pageName;
             ['itinerary', 'checklist', 'budget'].forEach(p => {
-                document.getElementById(`page-${p}`).classList.toggle('hidden', p !== page);
+                document.getElementById(`page-${p}`).classList.toggle('hidden', p !== pageName);
             });
             document.querySelectorAll('.nav-btn').forEach(btn => {
-                const active = btn.dataset.page === page;
+                const active = btn.dataset.page === pageName;
                 btn.classList.toggle('text-rose-600', active);
                 btn.classList.toggle('font-bold', active);
                 btn.classList.toggle('text-slate-400', !active);
@@ -1148,37 +1193,33 @@
 
         window.closeModal = function(id) {
             document.getElementById(id).classList.add('hidden');
+            if (id === 'tripInfoModal') {
+                state.resetConfirmArmed = false;
+                const btn = document.getElementById('resetDataBtn');
+                if (btn) btn.textContent = '기본 여행 일정/체크리스트 다시 불러오기';
+            }
         };
 
         window.openTripInfoModal = function() {
             document.getElementById('tripInfoModal').classList.remove('hidden');
         };
 
-        // ==================== 1. 여행 계획 렌더링 & CRUD ====================
-        window.selectDay = function(day) {
-            state.selectedDay = day;
-            document.querySelectorAll('.day-tab').forEach(btn => {
-                const isSelected = Number(btn.dataset.day) === day;
-                btn.className = isSelected
+        // ==================== 1. 여행 계획 로직 ====================
+        window.selectDay = function(dayNum) {
+            state.selectedDay = Number(dayNum);
+            document.querySelectorAll('.day-tab').forEach(tab => {
+                const active = Number(tab.dataset.day) === state.selectedDay;
+                tab.className = active
                     ? "day-tab flex-1 min-w-[78px] py-2.5 px-3 rounded-2xl text-center transition shadow-sm bg-slate-900 text-white font-bold"
-                    : "day-tab flex-1 min-w-[78px] py-2.5 px-3 rounded-2xl text-center transition shadow-sm bg-white text-slate-600 font-semibold border border-slate-200 hover:bg-slate-50";
+                    : "day-tab flex-1 min-w-[78px] py-2.5 px-3 rounded-2xl text-center transition shadow-sm bg-white text-slate-600 font-semibold border border-slate-200";
             });
-            document.getElementById('daySummaryTitle').textContent = DAY_META[day].title;
-            document.getElementById('daySummarySub').textContent = DAY_META[day].sub;
-            document.getElementById('disneyRouteBanner').classList.toggle('hidden', day !== 3);
+
+            const meta = DAY_META[state.selectedDay];
+            document.getElementById('daySummaryTitle').textContent = meta.title;
+            document.getElementById('daySummarySub').textContent = meta.sub;
+            document.getElementById('disneyRouteBanner').classList.toggle('hidden', state.selectedDay !== 3);
             renderItinerary();
         };
-
-        function getCategoryBadge(cat) {
-            const map = {
-                '관광': { bg: 'bg-indigo-50 text-indigo-700', icon: 'fa-camera' },
-                '식사': { bg: 'bg-amber-50 text-amber-700', icon: 'fa-utensils' },
-                '쇼핑': { bg: 'bg-pink-50 text-pink-700', icon: 'fa-bag-shopping' },
-                '이동': { bg: 'bg-sky-50 text-sky-700', icon: 'fa-train-subway' },
-                '숙소': { bg: 'bg-emerald-50 text-emerald-700', icon: 'fa-bed' }
-            };
-            return map[cat] || { bg: 'bg-slate-100 text-slate-700', icon: 'fa-circle-dot' };
-        }
 
         function renderItinerary() {
             const listEl = document.getElementById('itineraryList');
@@ -1196,90 +1237,231 @@
                 return;
             }
 
-            listEl.innerHTML = items.map(item => {
+            listEl.innerHTML = items.map((item, idx) => {
                 const badge = getCategoryBadge(item.category);
                 const mapQuery = item.location || item.title;
                 const hasTransport = item.transport && (item.transport.type || item.transport.route);
-                const notesHtml = item.notes ? `<p class="text-xs text-slate-600 mt-1.5 whitespace-pre-line leading-relaxed">${escapeHtml(item.notes)}</p>` : '';
+                const prevItem = idx > 0 ? items[idx - 1] : null;
+                const prevLocation = prevItem
+                    ? (prevItem.location || prevItem.title)
+                    : (Number(item.day) > 1 ? 'Sakura Cross Hotel Ueno Iriya Annex' : '');
+                const prevLabel = prevItem
+                    ? prevItem.title
+                    : (Number(item.day) > 1 ? '숙소 (우에노 이리야)' : '');
+                const canShowAutoRoute = Boolean(prevLocation && prevLocation !== mapQuery);
+                const notesHtml = item.notes
+                    ? `<p class="text-xs text-slate-600 mt-1.5 whitespace-pre-line leading-relaxed">${escapeHtml(item.notes)}</p>`
+                    : '';
 
                 return `
                 <div class="timeline-item relative pl-10">
                     <div class="timeline-line">
-                        <div class="absolute left-2.5 top-4 w-5 h-5 rounded-full bg-white border-4 border-rose-500 z-10 shadow-sm"></div>
-                    </div>
-                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:border-slate-300 transition">
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <span class="text-sm font-extrabold text-slate-900 bg-slate-100 px-2.5 py-0.5 rounded-lg">${escapeHtml(item.time)}</span>
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold ${badge.bg}">
-                                    <i class="fa-solid ${badge.icon} text-[10px]"></i>
-                                    ${escapeHtml(item.category || '일정')}
-                                </span>
-                            </div>
-                            <button onclick="openItineraryModal('${item.id}')" class="text-slate-400 hover:text-slate-700 p-1" title="수정">
-                                <i class="fa-solid fa-pen-to-square text-xs"></i>
-                            </button>
-                        </div>
+                        <!-- 타임라인 도트 -->
+                        <span class="absolute left-3 top-4 w-4 h-4 rounded-full ${hasTransport ? 'bg-indigo-600 ring-indigo-100' : 'bg-rose-500 ring-rose-100'} ring-4 z-10"></span>
 
-                        <!-- 장소 제목 (클릭 시 구글맵 바로 연결) -->
-                        <div class="mt-2">
-                            <a href="${getGoogleMapUrl(mapQuery)}" target="_blank" class="group inline-flex items-center gap-1.5 font-bold text-slate-900 text-base hover:text-blue-600 transition">
-                                <span>${escapeHtml(item.title)}</span>
-                                <i class="fa-solid fa-location-dot text-rose-500 text-xs group-hover:scale-110 transition"></i>
-                            </a>
-                        </div>
-
-                        ${notesHtml}
-
-                        <!-- 하단 액션 버튼 (이동수단 & 구글맵) -->
-                        <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-2">
-                            ${hasTransport ? `
-                                <button onclick="openTransportModal('${item.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
-                                    <i class="fa-solid fa-train-subway"></i>
-                                    이동수단 · 시간표
+                        <!-- 일정 카드 -->
+                        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:border-slate-300 transition">
+                            <!-- 상단 시간 / 카테고리 / 수정 버튼 -->
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-extrabold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg">${escapeHtml(item.time)}</span>
+                                    <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-lg ${badge.bg}">
+                                        <i class="fa-solid ${badge.icon} text-[10px]"></i>
+                                        ${escapeHtml(item.category || '일정')}
+                                    </span>
+                                </div>
+                                <button onclick="openItineraryModal('${item.id}')" class="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition" title="일정 수정">
+                                    <i class="fa-solid fa-pen text-xs"></i>
                                 </button>
-                            ` : ''}
-                            <a href="${getGoogleMapUrl(mapQuery)}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 text-xs font-bold transition">
-                                <i class="fa-solid fa-map-pin text-rose-500"></i>
-                                구글맵 위치
-                            </a>
+                            </div>
+
+                            <!-- 장소 제목 & 이동경로 미리보기 박스 -->
+                            <div class="mt-2">
+                                ${hasTransport ? `
+                                    <button type="button" onclick="openTransportModal('${item.id}')" class="group text-left inline-flex items-center gap-1.5 font-bold text-slate-900 text-base hover:text-indigo-600 transition">
+                                        <span>${escapeHtml(item.title)}</span>
+                                        <i class="fa-solid fa-route text-indigo-500 text-xs group-hover:scale-110 transition"></i>
+                                    </button>
+                                    <div onclick="openTransportModal('${item.id}')" class="mt-2 p-2.5 rounded-xl bg-indigo-50/70 hover:bg-indigo-100/70 border border-indigo-100 cursor-pointer flex items-center justify-between gap-2 transition">
+                                        <div class="min-w-0">
+                                            <div class="text-[11px] font-bold text-indigo-700 truncate">
+                                                <i class="fa-solid fa-train-subway mr-1"></i>${escapeHtml(item.transport.route || item.transport.type)}
+                                            </div>
+                                            <div class="text-[10px] text-slate-500 mt-0.5 truncate">${escapeHtml(item.transport.type || '')}${item.transport.duration ? ' · ' + escapeHtml(item.transport.duration) : ''}</div>
+                                        </div>
+                                        <span class="shrink-0 text-[10px] font-bold text-indigo-600 bg-white px-2 py-1 rounded-lg shadow-sm">경로 보기 <i class="fa-solid fa-chevron-right text-[9px] ml-0.5"></i></span>
+                                    </div>
+                                ` : `
+                                    <a href="${getGoogleMapUrl(mapQuery)}" target="_blank" class="group inline-flex items-center gap-1.5 font-bold text-slate-900 text-base hover:text-blue-600 transition">
+                                        <span>${escapeHtml(item.title)}</span>
+                                        <i class="fa-solid fa-location-dot text-rose-500 text-xs group-hover:scale-110 transition"></i>
+                                    </a>
+                                    ${canShowAutoRoute ? `
+                                        <div onclick="openTransportModal('${item.id}')" class="mt-2 px-2.5 py-2 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-200 cursor-pointer flex items-center justify-between gap-2 transition">
+                                            <div class="min-w-0 text-[11px] text-slate-600 truncate">
+                                                <i class="fa-solid fa-diamond-turn-right text-indigo-500 mr-1"></i>
+                                                <span class="font-semibold">${escapeHtml(prevLabel)}</span>
+                                                <span class="mx-1 text-slate-400">→</span>
+                                                <span class="font-bold text-slate-800">이동경로</span>
+                                            </div>
+                                            <span class="shrink-0 text-[10px] font-bold text-indigo-600">보기 <i class="fa-solid fa-chevron-right text-[9px]"></i></span>
+                                        </div>
+                                    ` : ''}
+                                `}
+                            </div>
+
+                            ${notesHtml}
+
+                            <!-- 하단 액션 버튼 (이동경로 & 구글맵 위치) -->
+                            <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                                ${hasTransport ? `
+                                    <button onclick="openTransportModal('${item.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+                                        <i class="fa-solid fa-route"></i>
+                                        이동경로 · 시간표
+                                    </button>
+                                ` : (canShowAutoRoute ? `
+                                    <button onclick="openTransportModal('${item.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">
+                                        <i class="fa-solid fa-route"></i>
+                                        이전 장소에서 경로
+                                    </button>
+                                ` : '')}
+                                <a href="${getGoogleMapUrl(mapQuery)}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 text-xs font-bold transition">
+                                    <i class="fa-solid fa-map-pin text-rose-500"></i>
+                                    구글맵 위치
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>`;
             }).join('');
         }
 
+        // 일자별 전체 장소 구글맵 동선 열기
         window.openDayGoogleMap = function() {
             const items = state.itinerary
-                .filter(i => Number(i.day) === state.selectedDay && i.location)
+                .filter(i => Number(i.day) === state.selectedDay && (i.location || i.title))
                 .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
-            if (items.length === 0) {
-                showToast("이 날짜에 등록된 위치가 없습니다.");
+            const uniqueLocs = [];
+            items.forEach(i => {
+                const loc = i.location || i.title;
+                if (uniqueLocs[uniqueLocs.length - 1] !== loc) uniqueLocs.push(loc);
+            });
+            if (uniqueLocs.length === 0) {
+                showToast("표시할 장소가 없습니다.", "error");
                 return;
             }
-            if (items.length === 1) {
-                window.open(getGoogleMapUrl(items[0].location), '_blank');
+            if (uniqueLocs.length === 1) {
+                window.open(getGoogleMapUrl(uniqueLocs[0]), '_blank');
                 return;
             }
-            const origin = encodeURIComponent(items[0].location);
-            const dest = encodeURIComponent(items[items.length - 1].location);
-            const waypoints = items.slice(1, -1).map(i => encodeURIComponent(i.location)).slice(0, 8).join('|');
-            const url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}${waypoints ? '&waypoints=' + waypoints : ''}&travelmode=transit`;
+            const origin = uniqueLocs[0];
+            const dest = uniqueLocs[uniqueLocs.length - 1];
+            const waypoints = uniqueLocs.slice(1, -1).slice(0, 8).join('|');
+            const url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(dest)}${waypoints ? '&waypoints=' + encodeURIComponent(waypoints) : ''}&travelmode=transit`;
             window.open(url, '_blank');
         };
 
-        window.openTransportModal = function(itemId) {
+        // 모든 일정 이동경로 + 지도 미리보기 + 다중 시간표 모달 열기
+        window.openTransportModal = function(itemId, travelMode = 'transit') {
             const item = state.itinerary.find(i => i.id === itemId);
-            if (!item || !item.transport) return;
-            const t = item.transport;
+            if (!item) return;
 
-            document.getElementById('tmTitle').textContent = t.type || '이동수단 상세';
+            // 같은 날짜 일정 중 직전 장소 자동 탐색
+            const dayItems = state.itinerary
+                .filter(i => Number(i.day) === Number(item.day))
+                .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+            const idx = dayItems.findIndex(i => i.id === itemId);
+            const prevItem = idx > 0 ? dayItems[idx - 1] : null;
+
+            const hasTransport = item.transport && (item.transport.type || item.transport.route);
+            let t;
+
+            if (hasTransport) {
+                t = item.transport;
+            } else {
+                const originName = prevItem ? prevItem.title : '사쿠라 크로스 호텔 우에노 이리야 별관';
+                const originQuery = prevItem ? (prevItem.location || prevItem.title) : 'Sakura Cross Hotel Ueno Iriya Annex';
+                const destName = item.title;
+                const destQuery = item.location || item.title;
+                t = {
+                    type: travelMode === 'walking' ? '도보 이동 경로' : '대중교통 이동 경로',
+                    duration: '지도에서 실시간 확인',
+                    route: `${originName} → ${destName}`,
+                    detail: `이전 일정(${originName})에서 ${destName}(으)로 이동하는 경로입니다. 상단 버튼으로 대중교통/도보 모드를 전환하거나 하단 구글맵 실시간 경로를 확인하세요.`,
+                    origin: originQuery,
+                    dest: destQuery,
+                    schedules: []
+                };
+            }
+
+            document.getElementById('tmTitle').textContent = hasTransport ? (t.type || '이동경로 상세') : '이전 장소 → 이동경로';
             document.getElementById('tmRoute').textContent = t.route || item.title;
 
-            const origin = t.origin || 'Ueno Iriya Tokyo';
-            const dest = t.dest || item.location || item.title;
-            document.getElementById('tmGoogleMapsRouteBtn').href = getGoogleMapRouteUrl(origin, dest);
+            const routeStops = (t.route || '').split(/→|->/).map(s => s.trim()).filter(Boolean);
+            const origin = t.origin || routeStops[0] || 'Sakura Cross Hotel Ueno Iriya Annex';
+            const dest = t.dest || routeStops[routeStops.length - 1] || item.location || item.title;
+            document.getElementById('tmGoogleMapsRouteBtn').href = getGoogleMapRouteUrl(origin, dest, travelMode);
 
+            // 1) 단계별 시각적 이동경로 타임라인 생성
+            const lineSegments = (t.type || '').split(/→|->|\+/).map(s => s.trim()).filter(Boolean);
+            const visualRouteHtml = routeStops.length >= 2 ? `
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                    <div class="text-xs font-bold text-slate-700 mb-3 flex items-center justify-between">
+                        <span><i class="fa-solid fa-route text-indigo-600 mr-1.5"></i>단계별 이동경로</span>
+                        <span class="text-[11px] font-semibold text-slate-400">${routeStops.length - 1}구간 이동</span>
+                    </div>
+                    <div class="space-y-0">
+                        ${routeStops.map((stop, sIdx) => {
+                            const isFirst = sIdx === 0;
+                            const isLast = sIdx === routeStops.length - 1;
+                            const dotColor = isFirst ? 'bg-emerald-500 ring-emerald-100' : isLast ? 'bg-rose-500 ring-rose-100' : 'bg-amber-500 ring-amber-100';
+                            const tagText = isFirst ? '출발' : isLast ? '도착' : '환승/경유';
+                            const tagColor = isFirst ? 'text-emerald-700 bg-emerald-50' : isLast ? 'text-rose-700 bg-rose-50' : 'text-amber-700 bg-amber-50';
+                            const segName = lineSegments[sIdx] || lineSegments[lineSegments.length - 1] || t.type;
+                            const badge = getLineBadgeStyle(segName);
+
+                            return `
+                                <div class="flex items-start gap-3">
+                                    <div class="flex flex-col items-center">
+                                        <span class="w-3.5 h-3.5 rounded-full ${dotColor} ring-4 mt-1 shrink-0"></span>
+                                        ${!isLast ? `<div class="w-0.5 h-10 bg-slate-300 my-1"></div>` : ''}
+                                    </div>
+                                    <div class="flex-1 ${!isLast ? 'pb-2' : ''}">
+                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${tagColor}">${tagText}</span>
+                                            <span class="font-bold text-slate-900 text-xs">${escapeHtml(stop)}</span>
+                                        </div>
+                                        ${!isLast ? `
+                                            <div class="mt-1.5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold ${badge.bg}">
+                                                <i class="fa-solid fa-arrow-down text-[9px] opacity-80"></i>
+                                                ${escapeHtml(segName || badge.label)}
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            ` : '';
+
+            // 2) 앱 내 경로 지도 미리보기 (대중교통 / 도보 전환 지원)
+            const dirFlg = travelMode === 'walking' ? 'w' : 'r';
+            const mapEmbedUrl = `https://maps.google.com/maps?saddr=${encodeURIComponent(origin)}&daddr=${encodeURIComponent(dest)}&dirflg=${dirFlg}&hl=ko&output=embed`;
+            const mapPreviewHtml = `
+                <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-100">
+                    <div class="px-3.5 py-2 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-map text-blue-600 mr-1.5"></i>경로 지도 미리보기</span>
+                        <div class="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-slate-200">
+                            <button type="button" onclick="openTransportModal('${item.id}', 'transit')" class="px-2 py-1 rounded-md text-[10px] font-bold transition ${travelMode === 'transit' ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100'}">🚇 대중교통</button>
+                            <button type="button" onclick="openTransportModal('${item.id}', 'walking')" class="px-2 py-1 rounded-md text-[10px] font-bold transition ${travelMode === 'walking' ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100'}">🚶 도보</button>
+                        </div>
+                    </div>
+                    <iframe src="${mapEmbedUrl}" class="w-full h-48 border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+            `;
+
+            // 3) 시간대별 추천 열차 / 대체 시간표
             const schedulesHtml = (t.schedules && t.schedules.length > 0) ? `
                 <div>
                     <div class="text-xs font-bold text-slate-500 mb-2 flex items-center gap-1.5">
@@ -1311,9 +1493,11 @@
                         <div class="font-bold text-slate-900 mt-0.5 text-xs">${escapeHtml(t.duration || '-')}</div>
                     </div>
                 </div>
+                ${visualRouteHtml}
+                ${mapPreviewHtml}
                 ${t.detail ? `
                     <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                        <div class="text-xs font-bold text-slate-700 mb-1"><i class="fa-solid fa-circle-info text-blue-500 mr-1"></i>탑승 · 환승 가이드</div>
+                        <div class="text-xs font-bold text-slate-700 mb-1"><i class="fa-solid fa-circle-info text-blue-500 mr-1"></i>이동 가이드</div>
                         <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(t.detail)}</p>
                     </div>
                 ` : ''}
@@ -1323,40 +1507,38 @@
             document.getElementById('transportModal').classList.remove('hidden');
         };
 
+        // 일정 추가/수정 모달 열기
         window.openItineraryModal = function(itemId = null) {
             const form = document.getElementById('itineraryForm');
             form.reset();
-            const delBtn = document.getElementById('imDeleteBtn');
+            document.getElementById('imId').value = itemId || '';
+            document.getElementById('imDay').value = state.selectedDay;
+            document.getElementById('imDeleteBtn').classList.toggle('hidden', !itemId);
+            document.getElementById('imModalTitle').textContent = itemId ? '일정 수정' : '새 일정 추가';
 
             if (itemId) {
                 const item = state.itinerary.find(i => i.id === itemId);
-                if (!item) return;
-                document.getElementById('imModalTitle').textContent = "일정 수정";
-                document.getElementById('imId').value = item.id;
-                document.getElementById('imDay').value = item.day;
-                document.getElementById('imTime').value = item.time === '24:00' ? '23:59' : item.time;
-                document.getElementById('imTitle').value = item.title;
-                document.getElementById('imCategory').value = item.category || '관광';
-                document.getElementById('imLocation').value = item.location || '';
-                document.getElementById('imNotes').value = item.notes || '';
-
-                if (item.transport) {
-                    document.getElementById('imTransType').value = item.transport.type || '';
-                    document.getElementById('imTransDuration').value = item.transport.duration || '';
-                    document.getElementById('imTransRoute').value = item.transport.route || '';
-                    document.getElementById('imTransDetail').value = item.transport.detail || '';
-                    if (item.transport.schedules) {
-                        document.getElementById('imTransTimes').value = item.transport.schedules.map(s => s.time).join(', ');
+                if (item) {
+                    document.getElementById('imDay').value = item.day;
+                    document.getElementById('imTime').value = item.time === '24:00' ? '23:59' : (item.time || '12:00');
+                    document.getElementById('imTitle').value = item.title || '';
+                    document.getElementById('imCategory').value = item.category || '관광';
+                    document.getElementById('imLocation').value = item.location || '';
+                    document.getElementById('imNotes').value = item.notes || '';
+                    if (item.transport) {
+                        document.getElementById('imTransType').value = item.transport.type || '';
+                        document.getElementById('imTransDuration').value = item.transport.duration || '';
+                        document.getElementById('imTransRoute').value = item.transport.route || '';
+                        document.getElementById('imTransDetail').value = item.transport.detail || '';
+                        if (item.transport.schedules && item.transport.schedules.length > 0) {
+                            document.getElementById('imTransTimes').value = item.transport.schedules.map(s => s.time).join(', ');
+                        }
                     }
                 }
-                delBtn.classList.remove('hidden');
             } else {
-                document.getElementById('imModalTitle').textContent = "새 일정 추가";
-                document.getElementById('imId').value = '';
-                document.getElementById('imDay').value = state.selectedDay;
                 document.getElementById('imTime').value = '12:00';
-                delBtn.classList.add('hidden');
             }
+
             document.getElementById('itineraryModal').classList.remove('hidden');
         };
 
@@ -1365,26 +1547,18 @@
             const id = document.getElementById('imId').value;
             const transType = document.getElementById('imTransType').value.trim();
             const transRoute = document.getElementById('imTransRoute').value.trim();
-            const transDuration = document.getElementById('imTransDuration').value.trim();
-            const transDetail = document.getElementById('imTransDetail').value.trim();
             const transTimesRaw = document.getElementById('imTransTimes').value.trim();
 
             let transport = null;
             if (transType || transRoute) {
                 const schedules = transTimesRaw
-                    ? transTimesRaw.split(',').map((t, idx) => ({
-                        label: `추천 시간 ${idx + 1}`,
-                        time: t.trim(),
-                        note: transType || '대중교통 이용'
-                    })).filter(s => s.time)
+                    ? transTimesRaw.split(',').map((t, idx) => ({ label: `추천 시간 ${idx + 1}`, time: t.trim(), note: transType || '대중교통 이용' })).filter(s => s.time)
                     : [];
                 transport = {
                     type: transType || '대중교통',
-                    duration: transDuration || '확인 필요',
-                    route: transRoute || document.getElementById('imTitle').value.trim(),
-                    detail: transDetail,
-                    origin: '',
-                    dest: document.getElementById('imLocation').value.trim(),
+                    duration: document.getElementById('imTransDuration').value.trim(),
+                    route: transRoute,
+                    detail: document.getElementById('imTransDetail').value.trim(),
                     schedules
                 };
             }
@@ -1405,23 +1579,21 @@
                         const idx = state.itinerary.findIndex(i => i.id === id);
                         if (idx > -1) state.itinerary[idx] = { id, ...payload };
                     } else {
-                        state.itinerary.push({ id: 'local_i_' + Date.now(), ...payload });
+                        state.itinerary.push({ id: 'local_it_' + Date.now(), ...payload });
                     }
                     renderItinerary();
                 } else {
-                    const colRef = collection(db, ...BASE_PATH, 'itinerary');
                     if (id) {
-                        await updateDoc(doc(colRef, id), payload);
+                        await updateDoc(doc(getColRef('itinerary'), id), payload);
                     } else {
-                        await addDoc(colRef, payload);
+                        await addDoc(getColRef('itinerary'), payload);
                     }
                 }
                 closeModal('itineraryModal');
-                selectDay(payload.day);
                 showToast(id ? "일정이 수정되었습니다." : "새 일정이 추가되었습니다.", "success");
             } catch (err) {
                 console.error(err);
-                showToast("저장 중 오류가 발생했습니다.", "error");
+                showToast("저장에 실패했습니다.", "error");
             }
         };
 
@@ -1433,16 +1605,16 @@
                     state.itinerary = state.itinerary.filter(i => i.id !== id);
                     renderItinerary();
                 } else {
-                    await deleteDoc(doc(db, ...BASE_PATH, 'itinerary', id));
+                    await deleteDoc(doc(getColRef('itinerary'), id));
                 }
                 closeModal('itineraryModal');
-                showToast("일정이 삭제되었습니다.");
+                showToast("일정이 삭제되었습니다.", "info");
             } catch (err) {
-                showToast("삭제 중 오류가 발생했습니다.", "error");
+                showToast("삭제에 실패했습니다.", "error");
             }
         };
 
-        // ==================== 2. 체크리스트 렌더링 & CRUD ====================
+        // ==================== 2. 체크리스트 로직 ====================
         window.setChecklistFilter = function(cat) {
             state.checklistFilter = cat;
             document.querySelectorAll('.chk-filter').forEach(btn => {
@@ -1469,27 +1641,26 @@
 
             const container = document.getElementById('checklistItems');
             if (filtered.length === 0) {
-                container.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400 border border-dashed border-slate-300">항목이 없습니다. 위에서 새 항목을 추가해보세요!</div>`;
+                container.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400 border border-dashed border-slate-300">표시할 항목이 없습니다.</div>`;
                 return;
             }
 
-            const catColors = {
+            const catColor = {
                 '예약': 'bg-rose-50 text-rose-700',
-                '준비물': 'bg-blue-50 text-blue-700',
+                '준비물': 'bg-sky-50 text-sky-700',
                 '확인사항': 'bg-amber-50 text-amber-700'
             };
 
             container.innerHTML = filtered.map(item => `
-                <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 flex items-center justify-between gap-3 ${item.done ? 'opacity-60' : ''}">
-                    <label class="flex items-start gap-3 flex-1 cursor-pointer">
-                        <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklist('${item.id}', ${!item.done})"
-                            class="mt-0.5 w-5 h-5 rounded-md accent-rose-600 cursor-pointer shrink-0">
-                        <div>
-                            <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-md mb-1 ${catColors[item.category] || 'bg-slate-100 text-slate-600'}">${escapeHtml(item.category)}</span>
+                <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 flex items-center justify-between gap-3 transition ${item.done ? 'opacity-60' : ''}">
+                    <label class="flex items-center gap-3 flex-1 cursor-pointer min-w-0">
+                        <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklistItem('${item.id}', this.checked)" class="w-5 h-5 rounded-md accent-rose-600 cursor-pointer shrink-0">
+                        <div class="min-w-0 flex-1">
+                            <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-md mb-0.5 ${catColor[item.category] || 'bg-slate-100 text-slate-600'}">${escapeHtml(item.category)}</span>
                             <div class="text-sm font-semibold text-slate-800 ${item.done ? 'line-through text-slate-400' : ''}">${escapeHtml(item.text)}</div>
                         </div>
                     </label>
-                    <button onclick="deleteChecklist('${item.id}')" class="text-slate-300 hover:text-rose-500 p-1.5 transition" title="삭제">
+                    <button onclick="deleteChecklistItem('${item.id}')" class="w-8 h-8 rounded-xl text-slate-300 hover:text-rose-500 hover:bg-rose-50 flex items-center justify-center transition shrink-0" title="삭제">
                         <i class="fa-solid fa-trash-can text-xs"></i>
                     </button>
                 </div>
@@ -1498,47 +1669,47 @@
 
         window.handleAddChecklist = async function(e) {
             e.preventDefault();
-            const textEl = document.getElementById('newCheckText');
-            const text = textEl.value.trim();
+            const textInput = document.getElementById('newCheckText');
             const category = document.getElementById('newCheckCategory').value;
+            const text = textInput.value.trim();
             if (!text) return;
 
             const payload = { category, text, done: false };
             try {
                 if (state.useLocalFallback) {
-                    state.checklist.push({ id: 'local_c_' + Date.now(), ...payload });
+                    state.checklist.push({ id: 'local_ch_' + Date.now(), ...payload });
                     renderChecklist();
                 } else {
-                    await addDoc(collection(db, ...BASE_PATH, 'checklist'), payload);
+                    await addDoc(getColRef('checklist'), payload);
                 }
-                textEl.value = '';
+                textInput.value = '';
                 showToast("체크리스트에 추가되었습니다.", "success");
             } catch (err) {
                 showToast("추가 실패", "error");
             }
         };
 
-        window.toggleChecklist = async function(id, newDone) {
+        window.toggleChecklistItem = async function(id, done) {
             try {
                 if (state.useLocalFallback) {
                     const item = state.checklist.find(c => c.id === id);
-                    if (item) item.done = newDone;
+                    if (item) item.done = done;
                     renderChecklist();
                 } else {
-                    await updateDoc(doc(db, ...BASE_PATH, 'checklist', id), { done: newDone });
+                    await updateDoc(doc(getColRef('checklist'), id), { done });
                 }
             } catch (err) {
                 showToast("상태 변경 실패", "error");
             }
         };
 
-        window.deleteChecklist = async function(id) {
+        window.deleteChecklistItem = async function(id) {
             try {
                 if (state.useLocalFallback) {
                     state.checklist = state.checklist.filter(c => c.id !== id);
                     renderChecklist();
                 } else {
-                    await deleteDoc(doc(db, ...BASE_PATH, 'checklist', id));
+                    await deleteDoc(doc(getColRef('checklist'), id));
                 }
                 showToast("항목이 삭제되었습니다.");
             } catch (err) {
@@ -1546,92 +1717,122 @@
             }
         };
 
-        // ==================== 3. 예산 & 선택 정산 렌더링 & CRUD ====================
-        function getPayerList() {
-            return [...state.settings.members, '공용'];
+        // ==================== 3. 예산 & 정산 로직 ====================
+        window.setBudgetPayerFilter = function(payer) {
+            state.budgetPayerFilter = payer;
+            renderBudget();
+        };
+
+        window.toggleExpenseSelect = function(id, checked) {
+            if (checked) state.selectedExpenseIds.add(id);
+            else state.selectedExpenseIds.delete(id);
+            renderBudget();
+        };
+
+        window.toggleSelectAllExpenses = function(selectAll) {
+            const visible = getFilteredExpenses();
+            visible.forEach(e => {
+                if (selectAll) state.selectedExpenseIds.add(e.id);
+                else state.selectedExpenseIds.delete(e.id);
+            });
+            renderBudget();
+        };
+
+        function getFilteredExpenses() {
+            return state.expenses.filter(e => state.budgetPayerFilter === 'all' || e.payer === state.budgetPayerFilter);
         }
 
-        function renderBudget() {
-            document.getElementById('exchangeRateDisplay').textContent = `100¥ = ${state.settings.exchangeRate}₩`;
+        window.renderBudget = function() {
+            const members = state.settings.members;
+            const rate = state.settings.exchangeRate;
+            document.getElementById('exchangeRateDisplay').textContent = `100¥ = ${rate}₩`;
 
-            // 총합 계산
-            let sumKRWOnly = 0;
-            let sumJPYOnly = 0;
-            let totalConvertedKRW = 0;
+            // 총 지출 요약 계산
+            let totalKRW = 0, rawKRW = 0, rawJPY = 0;
             const catTotals = {};
 
-            state.expenses.forEach(exp => {
-                const krw = toKRW(exp.amount, exp.currency);
-                totalConvertedKRW += krw;
-                if (exp.currency === 'JPY') sumJPYOnly += Number(exp.amount);
-                else sumKRWOnly += Number(exp.amount);
-                catTotals[exp.category] = (catTotals[exp.category] || 0) + krw;
+            state.expenses.forEach(e => {
+                const krw = toKRW(e.amount, e.currency);
+                totalKRW += krw;
+                if (e.currency === 'JPY') rawJPY += Number(e.amount) || 0;
+                else rawKRW += Number(e.amount) || 0;
+                catTotals[e.category] = (catTotals[e.category] || 0) + krw;
             });
 
-            document.getElementById('totalBudgetKRW').textContent = formatKRW(totalConvertedKRW);
-            document.getElementById('totalBudgetBreakdown').textContent = `원화 ${formatKRW(sumKRWOnly)} + 엔화 ${formatJPY(sumJPYOnly)}`;
+            document.getElementById('totalBudgetKRW').textContent = formatKRW(totalKRW);
+            document.getElementById('totalBudgetBreakdown').textContent = `원화 ${formatKRW(rawKRW)} + 엔화 ${formatJPY(rawJPY)}`;
 
-            // 카테고리별 요약 알약
-            const catEntries = Object.entries(catTotals);
-            document.getElementById('categorySummaryPills').innerHTML = catEntries.length > 0
-                ? catEntries.map(([cat, amt]) => `
-                    <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-semibold text-slate-200 whitespace-nowrap">
-                        ${escapeHtml(cat)} <span class="text-amber-400 font-bold ml-1">${formatKRW(amt)}</span>
-                    </span>`).join('')
-                : `<span class="text-[11px] text-slate-400">지출을 추가하면 카테고리별 합계가 표시됩니다.</span>`;
+            // 카테고리별 요약 뱃지
+            const pillsEl = document.getElementById('categorySummaryPills');
+            const cats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+            pillsEl.innerHTML = cats.length > 0
+                ? cats.map(([cat, sum]) => `<span class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-semibold text-slate-200">${escapeHtml(cat)} <span class="text-amber-400 font-bold ml-1">${formatKRW(sum)}</span></span>`).join('')
+                : `<span class="text-[11px] text-slate-500">아직 등록된 지출이 없습니다.</span>`;
 
-            // 결제자 필터 탭
-            const payers = ['all', ...getPayerList()];
-            document.getElementById('budgetPayerFilters').innerHTML = payers.map(p => {
+            // 결제자 필터 탭 렌더링
+            const payerOptions = ['all', '공용', ...members];
+            const filtersEl = document.getElementById('budgetPayerFilters');
+            filtersEl.innerHTML = payerOptions.map(p => {
                 const active = state.budgetPayerFilter === p;
-                const label = p === 'all' ? '전체' : (p === '공용' ? '🤝 공용' : `👤 ${p}`);
-                return `<button onclick="setBudgetPayerFilter('${escapeHtml(p)}')" class="px-3 py-1.5 rounded-xl text-xs whitespace-nowrap transition ${active ? 'bg-slate-900 text-white font-bold' : 'bg-white text-slate-600 font-semibold border border-slate-200'}">${label}</button>`;
+                const label = p === 'all' ? '전체' : p === '공용' ? '🤝 공용 경비' : `👤 ${p}`;
+                return `<button onclick="setBudgetPayerFilter('${escapeHtml(p)}')" class="px-3 py-1.5 rounded-xl text-xs whitespace-nowrap transition ${active ? 'bg-slate-900 text-white font-bold' : 'bg-white text-slate-600 font-semibold border border-slate-200'}">${escapeHtml(label)}</button>`;
             }).join('');
 
-            // 선택된 항목 정산 계산
+            // 선택 항목 정산 계산
             const selectedItems = state.expenses.filter(e => state.selectedExpenseIds.has(e.id));
-            const selectedTotal = selectedItems.reduce((acc, e) => acc + toKRW(e.amount, e.currency), 0);
             const splitCount = Number(document.getElementById('splitCountSelect').value) || 3;
-            const perPerson = selectedTotal / splitCount;
+            let selTotalKRW = 0;
+            const paidBy = {};
+            members.forEach(m => paidBy[m] = 0);
+            let sharedPaid = 0;
 
-            document.getElementById('selectedCount').textContent = selectedItems.length;
-            document.getElementById('selectedTotalKRW').textContent = formatKRW(selectedTotal);
-            document.getElementById('perPersonKRW').textContent = formatKRW(perPerson);
-
-            // 결제자별 납부 내역 및 정산 차액 표시
-            const payerPaid = {};
             selectedItems.forEach(e => {
-                payerPaid[e.payer] = (payerPaid[e.payer] || 0) + toKRW(e.amount, e.currency);
+                const krw = toKRW(e.amount, e.currency);
+                selTotalKRW += krw;
+                if (e.payer === '공용') sharedPaid += krw;
+                else paidBy[e.payer] = (paidBy[e.payer] || 0) + krw;
             });
 
+            const perPerson = splitCount > 0 ? selTotalKRW / splitCount : 0;
+            document.getElementById('selectedCount').textContent = selectedItems.length;
+            document.getElementById('selectedTotalKRW').textContent = formatKRW(selTotalKRW);
+            document.getElementById('perPersonKRW').textContent = formatKRW(perPerson);
+
+            // 상세 정산 내역
             const settleEl = document.getElementById('settlementDetails');
             if (selectedItems.length === 0) {
-                settleEl.innerHTML = `<p class="text-slate-400 text-center py-1">아래 지출 내역에서 정산할 항목을 체크해주세요.</p>`;
+                settleEl.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-1">정산할 지출 항목 왼쪽의 체크박스를 선택해보세요.</p>`;
             } else {
-                const lines = Object.entries(payerPaid).map(([payer, paid]) => {
-                    if (payer === '공용') {
-                        return `<div class="flex justify-between items-center px-3 py-1.5 rounded-lg bg-slate-50">
-                            <span class="font-bold text-slate-700">🤝 공용 지출</span>
-                            <span class="font-bold text-slate-900">${formatKRW(paid)} (1인당 ${formatKRW(paid / splitCount)})</span>
-                        </div>`;
-                    }
-                    const diff = paid - perPerson;
-                    const diffBadge = diff >= 0
-                        ? `<span class="text-emerald-600 font-bold">+${formatKRW(diff)} 받기</span>`
-                        : `<span class="text-rose-600 font-bold">${formatKRW(Math.abs(diff))} 보내기</span>`;
-                    return `<div class="flex justify-between items-center px-3 py-1.5 rounded-lg bg-slate-50">
-                        <span class="font-bold text-slate-700">👤 ${escapeHtml(payer)} 결제: ${formatKRW(paid)}</span>
-                        ${diffBadge}
-                    </div>`;
+                const personalTotal = selTotalKRW - sharedPaid;
+                const personalShare = splitCount > 0 ? personalTotal / splitCount : 0;
+                const lines = [];
+
+                if (sharedPaid > 0) {
+                    lines.push(`<div class="flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-slate-50 text-slate-600"><span>🤝 공용 경비 결제분</span><span class="font-bold">${formatKRW(sharedPaid)} (1인 ${formatKRW(sharedPaid / splitCount)})</span></div>`);
+                }
+
+                members.forEach(m => {
+                    const paid = paidBy[m] || 0;
+                    const diff = paid - personalShare;
+                    const statusBadge = Math.abs(diff) < 10
+                        ? `<span class="text-slate-500 font-bold">정산 완료</span>`
+                        : diff > 0
+                            ? `<span class="text-emerald-600 font-bold">+${formatKRW(diff)} 받기</span>`
+                            : `<span class="text-rose-600 font-bold">${formatKRW(Math.abs(diff))} 보내기</span>`;
+                    lines.push(`
+                        <div class="flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-slate-50">
+                            <span class="font-semibold text-slate-700">👤 ${escapeHtml(m)} <span class="text-[10px] text-slate-400">(결제 ${formatKRW(paid)})</span></span>
+                            ${statusBadge}
+                        </div>
+                    `);
                 });
                 settleEl.innerHTML = lines.join('');
             }
 
             // 지출 리스트 렌더링
-            const filteredExpenses = state.expenses.filter(e => state.budgetPayerFilter === 'all' || e.payer === state.budgetPayerFilter);
             const listEl = document.getElementById('expenseList');
-
-            if (filteredExpenses.length === 0) {
+            const filtered = getFilteredExpenses();
+            if (filtered.length === 0) {
                 listEl.innerHTML = `
                     <div class="bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300">
                         <i class="fa-solid fa-receipt text-3xl text-slate-300 mb-2"></i>
@@ -1641,76 +1842,57 @@
                 return;
             }
 
-            listEl.innerHTML = filteredExpenses.map(exp => {
-                const isChecked = state.selectedExpenseIds.has(exp.id);
-                const krwVal = toKRW(exp.amount, exp.currency);
-                const mainPrice = exp.currency === 'JPY' ? formatJPY(exp.amount) : formatKRW(exp.amount);
-                const subPrice = exp.currency === 'JPY' ? `≈ ${formatKRW(krwVal)}` : '';
-                const payerStyle = exp.payer === '공용' ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-700';
+            listEl.innerHTML = filtered.map(item => {
+                const isSelected = state.selectedExpenseIds.has(item.id);
+                const krwVal = toKRW(item.amount, item.currency);
+                const origDisplay = item.currency === 'JPY' ? formatJPY(item.amount) : formatKRW(item.amount);
+                const subDisplay = item.currency === 'JPY' ? `≈ ${formatKRW(krwVal)}` : '';
+                const payerStyle = item.payer === '공용' ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-700';
 
                 return `
-                <div class="bg-white rounded-2xl p-3.5 shadow-sm border ${isChecked ? 'border-indigo-400 ring-1 ring-indigo-200' : 'border-slate-200'} flex items-center gap-3 transition">
-                    <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleExpenseSelect('${exp.id}')"
-                        class="w-5 h-5 rounded-md accent-indigo-600 cursor-pointer shrink-0">
-                    <div class="flex-1 min-w-0 cursor-pointer" onclick="openExpenseModal('${exp.id}')">
-                        <div class="flex items-center gap-1.5 flex-wrap mb-1">
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${payerStyle}">${exp.payer === '공용' ? '🤝 공용' : '👤 ' + escapeHtml(exp.payer)}</span>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-700">${escapeHtml(exp.category)}</span>
-                            <span class="text-[10px] text-slate-400 font-medium">${escapeHtml(exp.day || '')}</span>
+                <div class="bg-white rounded-2xl p-3.5 shadow-sm border ${isSelected ? 'border-indigo-400 bg-indigo-50/20' : 'border-slate-200'} flex items-center gap-3 transition">
+                    <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleExpenseSelect('${item.id}', this.checked)" class="w-5 h-5 rounded-md accent-indigo-600 cursor-pointer shrink-0">
+                    <div class="flex-1 min-w-0 cursor-pointer" onclick="openExpenseModal('${item.id}')">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700">${escapeHtml(item.category)}</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${payerStyle}">${escapeHtml(item.payer)}</span>
+                            <span class="text-[10px] text-slate-400">${escapeHtml(item.day || '')}</span>
                         </div>
-                        <div class="font-bold text-slate-900 text-sm truncate">${escapeHtml(exp.title)}</div>
+                        <div class="font-bold text-sm text-slate-900 mt-1 truncate">${escapeHtml(item.title)}</div>
                     </div>
-                    <div class="text-right shrink-0 cursor-pointer" onclick="openExpenseModal('${exp.id}')">
-                        <div class="font-extrabold text-slate-900 text-sm">${mainPrice}</div>
-                        ${subPrice ? `<div class="text-[11px] text-slate-400 font-semibold">${subPrice}</div>` : ''}
+                    <div class="text-right shrink-0 cursor-pointer" onclick="openExpenseModal('${item.id}')">
+                        <div class="font-extrabold text-sm text-slate-900">${origDisplay}</div>
+                        ${subDisplay ? `<div class="text-[10px] text-slate-400 font-medium">${subDisplay}</div>` : ''}
                     </div>
                 </div>`;
             }).join('');
-        }
-
-        window.setBudgetPayerFilter = function(payer) {
-            state.budgetPayerFilter = payer;
-            renderBudget();
         };
 
-        window.toggleExpenseSelect = function(id) {
-            if (state.selectedExpenseIds.has(id)) state.selectedExpenseIds.delete(id);
-            else state.selectedExpenseIds.add(id);
-            renderBudget();
-        };
-
-        window.toggleSelectAllExpenses = function(selectAll) {
-            state.selectedExpenseIds.clear();
-            if (selectAll) {
-                state.expenses.forEach(e => state.selectedExpenseIds.add(e.id));
-            }
-            renderBudget();
-        };
-
-        window.openExpenseModal = function(expId = null) {
+        // 지출 추가/수정 모달
+        window.openExpenseModal = function(expenseId = null) {
             const form = document.getElementById('expenseForm');
             form.reset();
-            const payerSelect = document.getElementById('emPayer');
-            payerSelect.innerHTML = getPayerList().map(p => `<option value="${escapeHtml(p)}">${p === '공용' ? '🤝 공용 경비' : '👤 ' + escapeHtml(p)}</option>`).join('');
+            document.getElementById('emId').value = expenseId || '';
+            document.getElementById('emDeleteBtn').classList.toggle('hidden', !expenseId);
+            document.getElementById('emModalTitle').textContent = expenseId ? '지출 내역 수정' : '새 지출 추가';
 
-            const delBtn = document.getElementById('emDeleteBtn');
-            if (expId) {
-                const exp = state.expenses.find(e => e.id === expId);
-                if (!exp) return;
-                document.getElementById('emModalTitle').textContent = "지출 수정";
-                document.getElementById('emId').value = exp.id;
-                document.getElementById('emTitle').value = exp.title;
-                document.getElementById('emAmount').value = exp.amount;
-                document.getElementById('emCurrency').value = exp.currency;
-                document.getElementById('emCategory').value = exp.category;
-                document.getElementById('emPayer').value = exp.payer;
-                document.getElementById('emDay').value = exp.day || '1일차 (1/15)';
-                delBtn.classList.remove('hidden');
-            } else {
-                document.getElementById('emModalTitle').textContent = "새 지출 추가";
-                document.getElementById('emId').value = '';
-                document.getElementById('emCurrency').value = 'JPY';
-                delBtn.classList.add('hidden');
+            // 결제자 드롭다운 동적 채움
+            const payerSelect = document.getElementById('emPayer');
+            payerSelect.innerHTML = [
+                `<option value="공용">🤝 공용 경비</option>`,
+                ...state.settings.members.map(m => `<option value="${escapeHtml(m)}">👤 ${escapeHtml(m)}</option>`)
+            ].join('');
+
+            if (expenseId) {
+                const item = state.expenses.find(e => e.id === expenseId);
+                if (item) {
+                    document.getElementById('emTitle').value = item.title || '';
+                    document.getElementById('emAmount').value = item.amount || '';
+                    document.getElementById('emCurrency').value = item.currency || 'JPY';
+                    document.getElementById('emCategory').value = item.category || '식비';
+                    document.getElementById('emPayer').value = item.payer || '공용';
+                    document.getElementById('emDay').value = item.day || '1일차 (1/15)';
+                }
             }
             document.getElementById('expenseModal').classList.remove('hidden');
         };
@@ -1734,17 +1916,16 @@
                         const idx = state.expenses.findIndex(x => x.id === id);
                         if (idx > -1) state.expenses[idx] = { id, ...payload };
                     } else {
-                        const newId = 'local_e_' + Date.now();
+                        const newId = 'local_ex_' + Date.now();
                         state.expenses.push({ id: newId, ...payload });
                         state.selectedExpenseIds.add(newId);
                     }
                     renderBudget();
                 } else {
-                    const colRef = collection(db, ...BASE_PATH, 'expenses');
                     if (id) {
-                        await updateDoc(doc(colRef, id), payload);
+                        await updateDoc(doc(getColRef('expenses'), id), payload);
                     } else {
-                        const docRef = await addDoc(colRef, payload);
+                        const docRef = await addDoc(getColRef('expenses'), payload);
                         state.selectedExpenseIds.add(docRef.id);
                     }
                 }
@@ -1764,7 +1945,7 @@
                     state.expenses = state.expenses.filter(x => x.id !== id);
                     renderBudget();
                 } else {
-                    await deleteDoc(doc(db, ...BASE_PATH, 'expenses', id));
+                    await deleteDoc(doc(getColRef('expenses'), id));
                 }
                 closeModal('expenseModal');
                 showToast("지출이 삭제되었습니다.");
@@ -1773,7 +1954,7 @@
             }
         };
 
-        // 멤버 & 환율 설정
+        // 멤버 & 환율 설정 모달
         window.openBudgetSettingsModal = function() {
             document.getElementById('setMember1').value = state.settings.members[0] || '친구1';
             document.getElementById('setMember2').value = state.settings.members[1] || '친구2';
@@ -1793,61 +1974,56 @@
                 exchangeRate: Number(document.getElementById('setExchangeRate').value) || 920
             };
 
+            state.settings = newSettings;
             try {
-                state.settings = newSettings;
                 if (!state.useLocalFallback) {
-                    await setDoc(doc(db, ...BASE_PATH, 'meta', 'settings'), newSettings);
+                    await setDoc(getSettingsDocRef(), newSettings, { merge: true });
                 }
                 renderBudget();
                 closeModal('budgetSettingsModal');
-                showToast("멤버 및 환율 설정이 저장되었습니다.", "success");
+                showToast("멤버 이름 및 환율이 저장되었습니다.", "success");
             } catch (err) {
                 showToast("설정 저장 실패", "error");
             }
         };
 
-        // 기본 데이터 초기화(복구)
+        // 기본 데이터 다시 불러오기 (2단계 클릭 확인 - confirm() 미사용)
         window.resetToDefaultData = async function() {
-            closeModal('tripInfoModal');
-            showToast("기본 일정 데이터를 불러오는 중...");
+            const btn = document.getElementById('resetDataBtn');
+            if (!state.resetConfirmArmed) {
+                state.resetConfirmArmed = true;
+                btn.textContent = '정말 초기화할까요? 한 번 더 클릭하면 기본 일정으로 복원됩니다';
+                return;
+            }
+            state.resetConfirmArmed = false;
+            btn.textContent = '기본 여행 일정/체크리스트 다시 불러오기';
+
             try {
                 if (state.useLocalFallback) {
-                    state.itinerary = DEFAULT_ITINERARY.map((item, idx) => ({ id: 'local_i_' + idx, ...item }));
-                    state.checklist = DEFAULT_CHECKLIST.map((item, idx) => ({ id: 'local_c_' + idx, ...item }));
+                    state.itinerary = DEFAULT_ITINERARY.map((it, i) => ({ id: 'local_it_' + i, ...it }));
+                    state.checklist = DEFAULT_CHECKLIST.map((ch, i) => ({ id: 'local_ch_' + i, ...ch }));
                     renderItinerary();
                     renderChecklist();
                 } else {
-                    const itinCol = collection(db, ...BASE_PATH, 'itinerary');
-                    const chkCol = collection(db, ...BASE_PATH, 'checklist');
                     const batch = writeBatch(db);
-                    const oldItin = await getDocs(itinCol);
+                    const oldItin = await getDocs(getColRef('itinerary'));
                     oldItin.forEach(d => batch.delete(d.ref));
-                    const oldChk = await getDocs(chkCol);
+                    DEFAULT_ITINERARY.forEach(item => batch.set(doc(getColRef('itinerary')), item));
+
+                    const oldChk = await getDocs(getColRef('checklist'));
                     oldChk.forEach(d => batch.delete(d.ref));
-                    DEFAULT_ITINERARY.forEach(item => batch.set(doc(itinCol), item));
-                    DEFAULT_CHECKLIST.forEach(item => batch.set(doc(chkCol), item));
+                    DEFAULT_CHECKLIST.forEach(item => batch.set(doc(getColRef('checklist')), item));
                     await batch.commit();
                 }
-                showToast("기본 여행 일정으로 복구 완료!", "success");
+                closeModal('tripInfoModal');
+                showToast("기본 일정과 체크리스트가 복원되었습니다.", "success");
             } catch (err) {
-                showToast("복구 중 오류가 발생했습니다.", "error");
+                showToast("복원 중 오류가 발생했습니다.", "error");
             }
         };
 
-        function escapeHtml(str) {
-            if (str === null || str === undefined) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-        }
-
         // 앱 시작
-        window.addEventListener('DOMContentLoaded', () => {
-            selectDay(1);
-            initFirebaseSync();
-        });
+        initAppData();
     </script>
 </body>
 </html>
