@@ -385,8 +385,8 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">구글맵 검색 장소명</label>
-                        <input type="text" id="imLocation" placeholder="예: Tsujita Ginza" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">방문 장소 (구글맵 연동)</label>
+                        <input type="text" id="imLocation" placeholder="예: 츠지타 긴자" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200">
                     </div>
                 </div>
                 <div>
@@ -613,8 +613,8 @@
         const DEFAULT_ITINERARY = [
             // ---------- 1일차 (1/15 금) ----------
             {
-                day: 1, time: "11:10", title: "대구국제공항 출발 ✈️", category: "이동",
-                location: "Daegu International Airport",
+                day: 1, time: "11:10", title: "대구공항 출국 ✈️", category: "이동",
+                location: "대구국제공항", mapQuery: "Daegu International Airport",
                 notes: "나리타공항행 비행기 탑승 (약 2시간 10분 소요)",
                 transport: {
                     type: "항공편 (대구 → 나리타)", duration: "2시간 10분",
@@ -629,14 +629,14 @@
                 }
             },
             {
-                day: 1, time: "13:20", title: "나리타공항 도착 & 입국 수속", category: "이동",
-                location: "Narita International Airport",
+                day: 1, time: "13:20", title: "공항 도착 & 입국 수속", category: "이동",
+                location: "나리타공항", mapQuery: "Narita International Airport",
                 notes: "Visit Japan Web QR코드 준비, 수하물 수령 후 픽업 미팅 장소로 이동",
                 transport: null
             },
             {
                 day: 1, time: "14:20", title: "공항 픽업 탑승 → 호텔 이동", category: "이동",
-                location: "Sakura Cross Hotel Ueno Iriya Annex",
+                location: "사쿠라 크로스 호텔 우에노 이리야 별관", mapQuery: "Sakura Cross Hotel Ueno Iriya Annex",
                 notes: "예약한 공항 픽업 차량 탑승하여 우에노 이리야 숙소로 직행",
                 transport: {
                     type: "사전예약 공항 픽업 차량", duration: "약 1시간 10분",
@@ -651,14 +651,14 @@
                 }
             },
             {
-                day: 1, time: "15:30", title: "호텔 체크인 & Iriya Coffeestarch 카페", category: "숙소",
-                location: "Iriya Coffeestarch Tokyo",
+                day: 1, time: "15:30", title: "호텔 체크인 & 카페 휴식", category: "숙소",
+                location: "Iriya Coffeestarch", mapQuery: "Iriya Coffeestarch Tokyo",
                 notes: "사쿠라 크로스 호텔 우에노 이리야 별관 체크인 후 인근 카페(Iriya Coffeestarch)에서 30분 휴식",
                 transport: null
             },
             {
                 day: 1, time: "16:30", title: "짐 정리 후 긴자역 방면 출발", category: "이동",
-                location: "Iriya Station Tokyo",
+                location: "이리야역", mapQuery: "Iriya Station Tokyo",
                 notes: "히비야선 이용 (이리야역 → 히가시긴자역, 나카메구로 방면)",
                 transport: {
                     type: "도쿄메트로 히비야선 (H)", duration: "약 20분 (직통)",
@@ -674,20 +674,20 @@
                 }
             },
             {
-                day: 1, time: "17:20", title: "츠지타 긴자 (라멘 저녁)", category: "식사",
-                location: "Tsujita Ginza",
+                day: 1, time: "17:20", title: "라멘 저녁 식사", category: "식사",
+                location: "츠지타 긴자", mapQuery: "Tsujita Ginza",
                 notes: "히가시긴자역 인근 츠케멘/라멘 맛집 츠지타 긴자점",
                 transport: null
             },
             {
                 day: 1, time: "18:30", title: "긴자 대형 쇼핑 투어", category: "쇼핑",
-                location: "UNIQLO Ginza Flagship Store",
+                location: "유니클로 긴자점", mapQuery: "UNIQLO Ginza Flagship Store",
                 notes: "1) 유니클로 긴자점(12층) 2) 세리아(EXITMELSA 5층) 3) 마로니에 게이트 긴자2 (1~4층 유니클로, 1층 GU, 6층 스탠다드 프로덕트·다이소) 4) 러쉬 유라쿠초 마루이점(1층)",
                 transport: null
             },
             {
-                day: 1, time: "21:00", title: "도쿄역 일루미네이션 → 도쿄타워 이동", category: "관광",
-                location: "Tokyo Station Marunouchi",
+                day: 1, time: "21:00", title: "일루미네이션 구경 → 도쿄타워 이동", category: "관광",
+                location: "도쿄역 마루노우치", mapQuery: "Tokyo Station Marunouchi",
                 notes: "도쿄역 일루미네이션 구경 후 오테마치역에서 미타선(히요시 방면) 타고 오나리몬역으로 이동",
                 transport: {
                     type: "도에이 미타선 (I)", duration: "약 8분 (도보 포함 18분)",
@@ -703,20 +703,20 @@
                 }
             },
             {
-                day: 1, time: "21:30", title: "도쿄타워 도착 및 야경 구경", category: "관광",
-                location: "Tokyo Tower",
+                day: 1, time: "21:30", title: "도쿄타워 야경 구경", category: "관광",
+                location: "도쿄타워", mapQuery: "Tokyo Tower",
                 notes: "도쿄타워 포토존 구경 및 야경 감상",
                 transport: null
             },
             {
-                day: 1, time: "22:00", title: "꼬치 이자카야 (쿠시야 클래식)", category: "식사",
-                location: "居酒屋 くし家 クラシック 大門",
+                day: 1, time: "22:00", title: "꼬치 이자카야 한잔 🍢🍺", category: "식사",
+                location: "쿠시야 클래식 다이몬", mapQuery: "居酒屋 くし家 クラシック 大門",
                 notes: "居酒屋 くし家 クラシック (다이몬역 인근 꼬치구이 & 생맥주)",
                 transport: null
             },
             {
-                day: 1, time: "23:15", title: "숙소 복귀 (다이몬역 → 이리야역)", category: "이동",
-                location: "Daimon Station Tokyo",
+                day: 1, time: "23:15", title: "숙소 복귀 이동", category: "이동",
+                location: "다이몬역", mapQuery: "Daimon Station Tokyo",
                 notes: "다이몬역 → 닌교초역(아사쿠사선, 게이세이타카사고 방면) 환승 → 이리야역(히비야선, 기타센주 방면)",
                 transport: {
                     type: "도에이 아사쿠사선 → 히비야선", duration: "약 30분",
@@ -733,7 +733,7 @@
             },
             {
                 day: 1, time: "24:00", title: "편의점 털기 (편털) 🍙🍺", category: "식사",
-                location: "7-Eleven Ueno Iriya",
+                location: "세븐일레븐 우에노 이리야", mapQuery: "7-Eleven Ueno Iriya",
                 notes: "호텔 주변 세븐일레븐/로손/패밀리마트 야식 쇼핑 후 1일차 마무리",
                 transport: null
             },
@@ -741,7 +741,7 @@
             // ---------- 2일차 (1/16 토) ----------
             {
                 day: 2, time: "10:00", title: "숙소 출발 → 센소지 이동", category: "이동",
-                location: "Sensoji Temple",
+                location: "센소지", mapQuery: "Sensoji Temple",
                 notes: "사쿠라 크로스 호텔에서 센소지 방면으로 도보 또는 버스 이동 (도보 약 18~20분)",
                 transport: {
                     type: "도보 또는 도에이 버스", duration: "도보 18분 / 버스 12분",
@@ -755,14 +755,14 @@
                 }
             },
             {
-                day: 2, time: "10:20", title: "센소지 도착 및 구경", category: "관광",
-                location: "Sensoji Temple",
+                day: 2, time: "10:20", title: "센소지 구경 & 오미쿠지", category: "관광",
+                location: "센소지", mapQuery: "Sensoji Temple",
                 notes: "카미나리몬, 나카미세 도리, 센소지 본당 구경 및 오미쿠지",
                 transport: null
             },
             {
-                day: 2, time: "11:00", title: "아사쿠사역 → 시부야역 이동", category: "이동",
-                location: "Asakusa Station Tokyo",
+                day: 2, time: "11:00", title: "시부야 방면 이동", category: "이동",
+                location: "아사쿠사역", mapQuery: "Asakusa Station Tokyo",
                 notes: "도쿄메트로 긴자선 (시부야 방면, 시종착역이라 앉아서 갈 수 있음!)",
                 transport: {
                     type: "도쿄메트로 긴자선 (G)", duration: "약 34분 (직통)",
@@ -778,20 +778,20 @@
                 }
             },
             {
-                day: 2, time: "11:40", title: "마츠에 시부야 스크램블 스퀘어점 (스시)", category: "식사",
-                location: "Shibuya Scramble Square",
+                day: 2, time: "11:40", title: "스시 점심 (12:00 예약)", category: "식사",
+                location: "마츠에 시부야 스크램블 스퀘어점", mapQuery: "Shibuya Scramble Square",
                 notes: "시부야 스크램블 스퀘어 12층 · ⭐ 12:00 예약 필수!",
                 transport: null
             },
             {
                 day: 2, time: "13:30", title: "시부야 쇼핑 코스", category: "쇼핑",
-                location: "Shibuya PARCO",
+                location: "시부야 파르코", mapQuery: "Shibuya PARCO",
                 notes: "1. 시부야 파르코 (닌텐도/포켓몬/점프샵 등) → 2. 타워레코드 시부야점 → 3. 러쉬(LUSH) 시부야",
                 transport: null
             },
             {
-                day: 2, time: "16:00", title: "시부야역 → 이케부쿠로역 이동", category: "이동",
-                location: "Shibuya Station",
+                day: 2, time: "16:00", title: "이케부쿠로 방면 이동", category: "이동",
+                location: "시부야역", mapQuery: "Shibuya Station",
                 notes: "쇼난신주쿠라인(빨강), 사이쿄선(민트), 야마노테선(연두), 후쿠토신선(갈색) 중 가장 빠른 열차 탑승",
                 transport: {
                     type: "JR 쇼난신주쿠/사이쿄/야마노테선 · 후쿠토신선", duration: "11분 ~ 17분 (직통)",
@@ -808,26 +808,26 @@
                 }
             },
             {
-                day: 2, time: "16:45", title: "야키니쿠 리키마루 이케부쿠로점 🥩", category: "식사",
-                location: "Yakiniku Rikimaru Ikebukuro",
+                day: 2, time: "16:45", title: "야키니쿠 저녁 (16:45 예약) 🥩", category: "식사",
+                location: "야키니쿠 리키마루 이케부쿠로점", mapQuery: "Yakiniku Rikimaru Ikebukuro",
                 notes: "⭐ 16:45 예약 필수! (90분 무한리필 코스)",
                 transport: null
             },
             {
-                day: 2, time: "18:25", title: "위스키 플러스 (The Whisky Plus)", category: "쇼핑",
-                location: "The Whisky Plus Ikebukuro",
-                notes: "일본 위스키 구경 및 구매",
+                day: 2, time: "18:25", title: "일본 위스키 구경 및 쇼핑", category: "쇼핑",
+                location: "위스키 플러스 이케부쿠로", mapQuery: "The Whisky Plus Ikebukuro",
+                notes: "The Whisky Plus · 일본 위스키 구경 및 구매",
                 transport: null
             },
             {
-                day: 2, time: "19:00", title: "선샤인 시티 & 이케부쿠로 파르코", category: "쇼핑",
-                location: "Sunshine City Ikebukuro",
+                day: 2, time: "19:00", title: "가챠폰 · 캐릭터 쇼핑 투어", category: "쇼핑",
+                location: "선샤인 시티 이케부쿠로", mapQuery: "Sunshine City Ikebukuro",
                 notes: "• 가챠폰 백화점(월드 임포트마트 빌딩 3층, 반다이 남코 크로스 스토어 도쿄 내)\n• 난자타운(2층) / 짱구 스토어(선샤인시티 알파 2층)\n• 이케부쿠로 파르코(메인 빌딩 6층 Ani birth)",
                 transport: null
             },
             {
-                day: 2, time: "21:00", title: "숙소 복귀 (이케부쿠로역 → 우구이스다니역)", category: "이동",
-                location: "Uguisudani Station",
+                day: 2, time: "21:00", title: "숙소 복귀 이동", category: "이동",
+                location: "우구이스다니역", mapQuery: "Uguisudani Station",
                 notes: "야마노테선 7번 플랫폼 (우에노/도쿄 방면) · 진입 시 East Exit, 하차 시 South Exit 이용",
                 transport: {
                     type: "JR 야마노테선 (외선순환 · 7번 플랫폼)", duration: "약 15분 (직통)",
@@ -843,28 +843,28 @@
                 }
             },
             {
-                day: 2, time: "21:30", title: "숙소 도착 및 짐 내려놓기", category: "숙소",
-                location: "Sakura Cross Hotel Ueno Iriya Annex",
+                day: 2, time: "21:30", title: "숙소 도착 & 짐 내려놓기", category: "숙소",
+                location: "사쿠라 크로스 호텔 우에노 이리야 별관", mapQuery: "Sakura Cross Hotel Ueno Iriya Annex",
                 notes: "쇼핑한 짐 내려놓고 잠깐 휴식",
                 transport: null
             },
             {
-                day: 2, time: "22:00", title: "아사쿠사 돈키호테 쇼핑 🐧", category: "쇼핑",
-                location: "Don Quijote Asakusa",
+                day: 2, time: "22:00", title: "돈키호테 면세 쇼핑 🐧", category: "쇼핑",
+                location: "아사쿠사 돈키호테", mapQuery: "Don Quijote Asakusa",
                 notes: "숙소에서 도보 약 20분 (여권 지참 필수! 면세 쇼핑)",
                 transport: null
             },
             {
                 day: 2, time: "24:00", title: "숙소 복귀 & 야식", category: "식사",
-                location: "Sakura Cross Hotel Ueno Iriya Annex",
+                location: "사쿠라 크로스 호텔 우에노 이리야 별관", mapQuery: "Sakura Cross Hotel Ueno Iriya Annex",
                 notes: "알아서 맛있는 야식 먹고 3일차 디즈니씨 대비 취침!",
                 transport: null
             },
 
             // ---------- 3일차 (1/17 일) ----------
             {
-                day: 3, time: "09:00", title: "숙소 출발 → 도쿄 디즈니씨 이동", category: "이동",
-                location: "Tokyo DisneySea",
+                day: 3, time: "09:00", title: "숙소 출발 → 디즈니씨 이동", category: "이동",
+                location: "이리야역", mapQuery: "Iriya Station Tokyo",
                 notes: "이리야역(히비야선 나카메구로 방면) → 핫초보리역 환승(JR 게이요선 가이힌마쿠하리/소가 방면) → 마이하마역 South Gate → 디즈니 리조트 라인 → 도쿄디즈니씨",
                 transport: {
                     type: "히비야선 → JR 게이요선 → 디즈니 리조트 라인", duration: "약 55분",
@@ -880,14 +880,14 @@
                 }
             },
             {
-                day: 3, time: "10:00", title: "도쿄 디즈니씨 입장 & 동선 투어 🎢", category: "관광",
-                location: "Tokyo DisneySea",
+                day: 3, time: "10:00", title: "디즈니씨 입장 & 동선 투어 🎢", category: "관광",
+                location: "도쿄 디즈니씨", mapQuery: "Tokyo DisneySea",
                 notes: "입장 즉시 디즈니 앱에서 DPA(유료패스) / 40주년 프라이어리티 패스 확보!\n• ① 메디테러니언 하버 (소어링)\n• ② 아메리칸 워터프런트 (토이스토리 매니아, 타워 오브 테러, 점심 식당)\n• ③ 포트 디스커버리 → ④ 머메이드 라군\n• ⑤ 로스트 리버 델타 (인디아나 존스, 레이징 스피리츠)\n• ⑥ 판타지 스프링스 (안나와 엘사, 라푼젤, 피터팬, 저녁 식당)",
                 transport: null
             },
             {
                 day: 3, time: "21:00", title: "디즈니씨 → 숙소 복귀", category: "이동",
-                location: "Maihama Station",
+                location: "마이하마역", mapQuery: "Maihama Station",
                 notes: "디즈니 리조트 라인 → 마이하마역(도보) → JR 게이요선 도쿄 방면 → 핫초보리역 환승 → 히비야선 기타센주 방면 → 이리야역",
                 transport: {
                     type: "디즈니 리조트 라인 → JR 게이요선 → 히비야선", duration: "약 55분",
@@ -906,13 +906,13 @@
             // ---------- 4일차 (1/18 월) ----------
             {
                 day: 4, time: "09:10", title: "호텔 체크아웃 및 출발", category: "숙소",
-                location: "Sakura Cross Hotel Ueno Iriya Annex",
+                location: "사쿠라 크로스 호텔 우에노 이리야 별관", mapQuery: "Sakura Cross Hotel Ueno Iriya Annex",
                 notes: "여권, 면세품, 충전기 등 두고 가는 물건 없는지 최종 확인 후 이리야역으로 이동",
                 transport: null
             },
             {
-                day: 4, time: "09:41", title: "이리야역 → 우에노역 → 게이세이 우에노역", category: "이동",
-                location: "Keisei Ueno Station",
+                day: 4, time: "09:41", title: "게이세이 우에노역 이동", category: "이동",
+                location: "게이세이 우에노역", mapQuery: "Keisei Ueno Station",
                 notes: "히비야선(나카메구로 방면) 1정거장 이동 후 게이세이 우에노역까지 도보 약 8분",
                 transport: {
                     type: "도쿄메트로 히비야선 + 도보 8분", duration: "약 12분",
@@ -928,7 +928,7 @@
             },
             {
                 day: 4, time: "09:55", title: "게이세이 스카이라이너 탑승 🚄", category: "이동",
-                location: "Keisei Ueno Station",
+                location: "게이세이 우에노역", mapQuery: "Keisei Ueno Station",
                 notes: "⭐ 스카이라이너 사전 예약 필수! (게이세이 우에노 → 나리타공항 제1/제2·3터미널)",
                 transport: {
                     type: "게이세이 스카이라이너 (전석 지정석)", duration: "약 41~44분",
@@ -944,14 +944,14 @@
                 }
             },
             {
-                day: 4, time: "11:00", title: "나리타공항 도착 & 출국 수속", category: "이동",
-                location: "Narita International Airport",
+                day: 4, time: "11:00", title: "공항 도착 & 출국 수속", category: "이동",
+                location: "나리타공항", mapQuery: "Narita International Airport",
                 notes: "항공사 카운터 수하물 위탁, 출국심사, 면세점 쇼핑 및 점심 식사",
                 transport: null
             },
             {
-                day: 4, time: "14:20", title: "나리타공항 출발 (대구행) ✈️", category: "이동",
-                location: "Narita International Airport",
+                day: 4, time: "14:20", title: "대구행 비행기 출발 ✈️", category: "이동",
+                location: "나리타공항", mapQuery: "Narita International Airport",
                 notes: "즐거운 도쿄 3박 4일 여행 끝! 안전 귀국",
                 transport: null
             }
@@ -1239,18 +1239,20 @@
 
             listEl.innerHTML = items.map((item, idx) => {
                 const badge = getCategoryBadge(item.category);
-                const mapQuery = item.location || item.title;
+                const placeName = item.location || '';
+                const mapQuery = item.mapQuery || item.location || item.title;
                 const hasTransport = item.transport && (item.transport.type || item.transport.route);
                 const prevItem = idx > 0 ? items[idx - 1] : null;
-                const prevLocation = prevItem
-                    ? (prevItem.location || prevItem.title)
+                const prevMapQuery = prevItem
+                    ? (prevItem.mapQuery || prevItem.location || prevItem.title)
                     : (Number(item.day) > 1 ? 'Sakura Cross Hotel Ueno Iriya Annex' : '');
-                const prevLabel = prevItem
-                    ? prevItem.title
-                    : (Number(item.day) > 1 ? '숙소 (우에노 이리야)' : '');
-                const canShowAutoRoute = Boolean(prevLocation && prevLocation !== mapQuery);
+                const prevPlaceLabel = prevItem
+                    ? (prevItem.location || prevItem.title)
+                    : (Number(item.day) > 1 ? '사쿠라 크로스 호텔 우에노 이리야 별관' : '');
+                const currPlaceLabel = placeName || item.title;
+                const canShowAutoRoute = Boolean(prevMapQuery && prevMapQuery !== mapQuery);
                 const notesHtml = item.notes
-                    ? `<p class="text-xs text-slate-600 mt-1.5 whitespace-pre-line leading-relaxed">${escapeHtml(item.notes)}</p>`
+                    ? `<p class="text-xs text-slate-600 mt-2 whitespace-pre-line leading-relaxed">${escapeHtml(item.notes)}</p>`
                     : '';
 
                 return `
@@ -1275,14 +1277,29 @@
                                 </button>
                             </div>
 
-                            <!-- 장소 제목 & 이동경로 미리보기 박스 -->
+                            <!-- 일정 제목과 방문 장소 분리 표시 -->
                             <div class="mt-2">
                                 ${hasTransport ? `
                                     <button type="button" onclick="openTransportModal('${item.id}')" class="group text-left inline-flex items-center gap-1.5 font-bold text-slate-900 text-base hover:text-indigo-600 transition">
                                         <span>${escapeHtml(item.title)}</span>
                                         <i class="fa-solid fa-route text-indigo-500 text-xs group-hover:scale-110 transition"></i>
                                     </button>
-                                    <div onclick="openTransportModal('${item.id}')" class="mt-2 p-2.5 rounded-xl bg-indigo-50/70 hover:bg-indigo-100/70 border border-indigo-100 cursor-pointer flex items-center justify-between gap-2 transition">
+                                ` : `
+                                    <div class="font-bold text-slate-900 text-base leading-snug">${escapeHtml(item.title)}</div>
+                                `}
+
+                                ${placeName ? `
+                                    <div class="mt-1">
+                                        <a href="${getGoogleMapUrl(mapQuery)}" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-blue-600 bg-slate-50 hover:bg-blue-50 px-2.5 py-1 rounded-lg border border-slate-200/80 transition">
+                                            <i class="fa-solid fa-location-dot text-rose-500 text-[11px]"></i>
+                                            <span>${escapeHtml(placeName)}</span>
+                                            <i class="fa-solid fa-arrow-up-right-from-square text-[9px] text-slate-400 ml-0.5"></i>
+                                        </a>
+                                    </div>
+                                ` : ''}
+
+                                ${hasTransport ? `
+                                    <div onclick="openTransportModal('${item.id}')" class="mt-2.5 p-2.5 rounded-xl bg-indigo-50/70 hover:bg-indigo-100/70 border border-indigo-100 cursor-pointer flex items-center justify-between gap-2 transition">
                                         <div class="min-w-0">
                                             <div class="text-[11px] font-bold text-indigo-700 truncate">
                                                 <i class="fa-solid fa-train-subway mr-1"></i>${escapeHtml(item.transport.route || item.transport.type)}
@@ -1291,23 +1308,17 @@
                                         </div>
                                         <span class="shrink-0 text-[10px] font-bold text-indigo-600 bg-white px-2 py-1 rounded-lg shadow-sm">경로 보기 <i class="fa-solid fa-chevron-right text-[9px] ml-0.5"></i></span>
                                     </div>
-                                ` : `
-                                    <a href="${getGoogleMapUrl(mapQuery)}" target="_blank" class="group inline-flex items-center gap-1.5 font-bold text-slate-900 text-base hover:text-blue-600 transition">
-                                        <span>${escapeHtml(item.title)}</span>
-                                        <i class="fa-solid fa-location-dot text-rose-500 text-xs group-hover:scale-110 transition"></i>
-                                    </a>
-                                    ${canShowAutoRoute ? `
-                                        <div onclick="openTransportModal('${item.id}')" class="mt-2 px-2.5 py-2 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-200 cursor-pointer flex items-center justify-between gap-2 transition">
-                                            <div class="min-w-0 text-[11px] text-slate-600 truncate">
-                                                <i class="fa-solid fa-diamond-turn-right text-indigo-500 mr-1"></i>
-                                                <span class="font-semibold">${escapeHtml(prevLabel)}</span>
-                                                <span class="mx-1 text-slate-400">→</span>
-                                                <span class="font-bold text-slate-800">이동경로</span>
-                                            </div>
-                                            <span class="shrink-0 text-[10px] font-bold text-indigo-600">보기 <i class="fa-solid fa-chevron-right text-[9px]"></i></span>
+                                ` : (canShowAutoRoute ? `
+                                    <div onclick="openTransportModal('${item.id}')" class="mt-2.5 px-2.5 py-2 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-200 cursor-pointer flex items-center justify-between gap-2 transition">
+                                        <div class="min-w-0 text-[11px] text-slate-600 truncate">
+                                            <i class="fa-solid fa-diamond-turn-right text-indigo-500 mr-1"></i>
+                                            <span class="font-semibold">${escapeHtml(prevPlaceLabel)}</span>
+                                            <span class="mx-1 text-slate-400">→</span>
+                                            <span class="font-bold text-slate-800">${escapeHtml(currPlaceLabel)}</span>
                                         </div>
-                                    ` : ''}
-                                `}
+                                        <span class="shrink-0 text-[10px] font-bold text-indigo-600">경로 <i class="fa-solid fa-chevron-right text-[9px]"></i></span>
+                                    </div>
+                                ` : '')}
                             </div>
 
                             ${notesHtml}
@@ -1339,11 +1350,11 @@
         // 일자별 전체 장소 구글맵 동선 열기
         window.openDayGoogleMap = function() {
             const items = state.itinerary
-                .filter(i => Number(i.day) === state.selectedDay && (i.location || i.title))
+                .filter(i => Number(i.day) === state.selectedDay && (i.mapQuery || i.location || i.title))
                 .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
             const uniqueLocs = [];
             items.forEach(i => {
-                const loc = i.location || i.title;
+                const loc = i.mapQuery || i.location || i.title;
                 if (uniqueLocs[uniqueLocs.length - 1] !== loc) uniqueLocs.push(loc);
             });
             if (uniqueLocs.length === 0) {
@@ -1379,15 +1390,15 @@
             if (hasTransport) {
                 t = item.transport;
             } else {
-                const originName = prevItem ? prevItem.title : '사쿠라 크로스 호텔 우에노 이리야 별관';
-                const originQuery = prevItem ? (prevItem.location || prevItem.title) : 'Sakura Cross Hotel Ueno Iriya Annex';
-                const destName = item.title;
-                const destQuery = item.location || item.title;
+                const originName = prevItem ? (prevItem.location || prevItem.title) : '사쿠라 크로스 호텔 우에노 이리야 별관';
+                const originQuery = prevItem ? (prevItem.mapQuery || prevItem.location || prevItem.title) : 'Sakura Cross Hotel Ueno Iriya Annex';
+                const destName = item.location || item.title;
+                const destQuery = item.mapQuery || item.location || item.title;
                 t = {
                     type: travelMode === 'walking' ? '도보 이동 경로' : '대중교통 이동 경로',
                     duration: '지도에서 실시간 확인',
                     route: `${originName} → ${destName}`,
-                    detail: `이전 일정(${originName})에서 ${destName}(으)로 이동하는 경로입니다. 상단 버튼으로 대중교통/도보 모드를 전환하거나 하단 구글맵 실시간 경로를 확인하세요.`,
+                    detail: `이전 장소(${originName})에서 ${destName}(으)로 이동하는 경로입니다. 상단 버튼으로 대중교통/도보 모드를 전환하거나 하단 구글맵 실시간 경로를 확인하세요.`,
                     origin: originQuery,
                     dest: destQuery,
                     schedules: []
