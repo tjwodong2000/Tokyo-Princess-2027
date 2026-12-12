@@ -236,39 +236,33 @@
 
             <!-- 선택 항목 정산 계산기 카드 -->
             <div class="bg-white rounded-2xl p-4 shadow-sm border-2 border-indigo-100 space-y-3">
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
                     <div class="flex items-center gap-2">
                         <div class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center">
                             <i class="fa-solid fa-calculator text-xs"></i>
                         </div>
                         <div>
                             <h3 class="font-bold text-slate-900 text-sm">선택 항목 정산기</h3>
-                            <p class="text-[11px] text-slate-500">아래 내역에서 체크한 항목만 모아서 N빵 계산</p>
+                            <p class="text-[11px] text-slate-500">체크한 항목 중 <span class="font-bold text-indigo-600">미정산 항목만</span> 인원별로 계산</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-1.5">
-                        <button onclick="toggleSelectAllExpenses(true)" class="text-[11px] px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">전체선택</button>
+                        <button onclick="selectUnsettledExpenses()" class="text-[11px] px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold">미정산 선택</button>
+                        <button onclick="toggleSelectAllExpenses(true)" class="text-[11px] px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">전체</button>
                         <button onclick="toggleSelectAllExpenses(false)" class="text-[11px] px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">해제</button>
                     </div>
                 </div>
 
                 <div class="bg-indigo-50/70 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <div class="text-[11px] text-indigo-700 font-semibold">체크된 합계 (<span id="selectedCount">0</span>건)</div>
+                        <div class="text-[11px] text-indigo-700 font-semibold">정산 대상 합계 (미정산 <span id="selectedCount">0</span>건)</div>
                         <div id="selectedTotalKRW" class="text-lg font-extrabold text-indigo-950">₩0</div>
+                        <div id="excludedSettledNotice" class="hidden text-[10px] text-emerald-700 font-semibold mt-0.5"></div>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <label class="text-xs font-bold text-slate-700">나눌 인원:</label>
-                        <select id="splitCountSelect" onchange="renderBudget()" class="px-2.5 py-1.5 rounded-lg bg-white border border-indigo-200 text-xs font-bold text-indigo-900 focus:outline-none">
-                            <option value="3" selected>3명</option>
-                            <option value="2">2명</option>
-                            <option value="1">1명</option>
-                        </select>
-                    </div>
-                    <div class="text-right">
-                        <div class="text-[11px] text-rose-600 font-bold">1인당 부담액</div>
-                        <div id="perPersonKRW" class="text-lg font-extrabold text-rose-600">₩0</div>
-                    </div>
+                    <button id="markSettledBtn" onclick="markSelectedAsSettled()" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+                        <i class="fa-solid fa-check-double"></i>
+                        선택 항목 정산완료
+                    </button>
                 </div>
 
                 <!-- 결제자별 상세 정산 결과 -->
@@ -493,6 +487,27 @@
                         <option value="4일차 (1/18)">4일차 (1/18 월)</option>
                     </select>
                 </div>
+                <!-- 함께 쓴 사람 선택 (미선택 시 전원) -->
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold text-slate-700"><i class="fa-solid fa-users text-indigo-500 mr-1"></i>함께 쓴 사람</label>
+                        <span class="text-[10px] text-slate-400 font-medium">미선택 시 전원(다같이)</span>
+                    </div>
+                    <div id="emParticipantsContainer" class="grid grid-cols-3 gap-2">
+                        <!-- JS로 멤버 체크박스 동적 렌더링 -->
+                    </div>
+                </div>
+                <!-- 정산 완료 여부 체크 -->
+                <label class="flex items-center justify-between p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200 cursor-pointer">
+                    <div class="flex items-center gap-2.5">
+                        <input type="checkbox" id="emSettled" class="w-4 h-4 rounded accent-emerald-600 cursor-pointer">
+                        <div>
+                            <div class="text-xs font-bold text-emerald-900">정산 완료된 항목</div>
+                            <div class="text-[10px] text-emerald-700">체크하면 여행 후 정산 금액 계산에서 제외됩니다.</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-circle-check text-emerald-500 text-sm"></i>
+                </label>
                 <div class="flex gap-2 pt-2">
                     <button type="button" id="emDeleteBtn" onclick="handleDeleteExpense()" class="hidden px-4 py-3 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 font-bold text-xs transition">
                         삭제
@@ -1829,6 +1844,53 @@
             renderBudget();
         };
 
+        window.selectUnsettledExpenses = function() {
+            state.selectedExpenseIds.clear();
+            const visible = getFilteredExpenses();
+            visible.forEach(e => {
+                if (!e.settled) state.selectedExpenseIds.add(e.id);
+            });
+            renderBudget();
+        };
+
+        window.toggleExpenseSettled = async function(id, event) {
+            if (event) event.stopPropagation();
+            const item = state.expenses.find(e => e.id === id);
+            if (!item) return;
+            const nextSettled = !item.settled;
+            try {
+                if (state.useLocalFallback) {
+                    item.settled = nextSettled;
+                    renderBudget();
+                } else {
+                    await updateDoc(doc(getColRef('expenses'), id), { settled: nextSettled });
+                }
+                showToast(nextSettled ? "정산 완료 처리되었습니다 (정산 제외)" : "미정산 상태로 변경되었습니다.", "success");
+            } catch (err) {
+                showToast("상태 변경 실패", "error");
+            }
+        };
+
+        window.markSelectedAsSettled = async function() {
+            const targets = state.expenses.filter(e => state.selectedExpenseIds.has(e.id) && !e.settled);
+            if (targets.length === 0) return;
+            try {
+                if (state.useLocalFallback) {
+                    targets.forEach(t => { t.settled = true; });
+                    renderBudget();
+                } else {
+                    const batch = writeBatch(db);
+                    targets.forEach(t => {
+                        batch.update(doc(getColRef('expenses'), t.id), { settled: true });
+                    });
+                    await batch.commit();
+                }
+                showToast(`${targets.length}건이 정산 완료 처리되었습니다.`, "success");
+            } catch (err) {
+                showToast("일괄 처리 실패", "error");
+            }
+        };
+
         function getFilteredExpenses() {
             return state.expenses.filter(e => state.budgetPayerFilter === 'all' || e.payer === state.budgetPayerFilter);
         }
@@ -1869,50 +1931,94 @@
                 return `<button onclick="setBudgetPayerFilter('${escapeHtml(p)}')" class="px-3 py-1.5 rounded-xl text-xs whitespace-nowrap transition ${active ? 'bg-slate-900 text-white font-bold' : 'bg-white text-slate-600 font-semibold border border-slate-200'}">${escapeHtml(label)}</button>`;
             }).join('');
 
-            // 선택 항목 정산 계산
+            // 선택 항목 중 '미정산' 항목만 모아서 인원별 정산 계산
             const selectedItems = state.expenses.filter(e => state.selectedExpenseIds.has(e.id));
-            const splitCount = Number(document.getElementById('splitCountSelect').value) || 3;
-            let selTotalKRW = 0;
-            const paidBy = {};
-            members.forEach(m => paidBy[m] = 0);
-            let sharedPaid = 0;
+            const unsettledSelected = selectedItems.filter(e => !e.settled);
+            const settledExcludedCount = selectedItems.length - unsettledSelected.length;
 
-            selectedItems.forEach(e => {
-                const krw = toKRW(e.amount, e.currency);
-                selTotalKRW += krw;
-                if (e.payer === '공용') sharedPaid += krw;
-                else paidBy[e.payer] = (paidBy[e.payer] || 0) + krw;
+            let selTotalKRW = 0;
+            let sharedPaid = 0;
+            const paidBy = {};
+            const owedPersonalBy = {};
+            const owedSharedBy = {};
+            members.forEach(m => {
+                paidBy[m] = 0;
+                owedPersonalBy[m] = 0;
+                owedSharedBy[m] = 0;
             });
 
-            const perPerson = splitCount > 0 ? selTotalKRW / splitCount : 0;
-            document.getElementById('selectedCount').textContent = selectedItems.length;
+            unsettledSelected.forEach(e => {
+                const krw = toKRW(e.amount, e.currency);
+                selTotalKRW += krw;
+
+                // 함께 쓴 사람 미선택(빈 배열) 시 전원(members 전체) 적용
+                const validParticipants = (Array.isArray(e.participants) && e.participants.length > 0)
+                    ? e.participants.filter(p => members.includes(p))
+                    : [];
+                const targetMembers = validParticipants.length > 0 ? validParticipants : [...members];
+                const share = krw / targetMembers.length;
+
+                if (e.payer === '공용') {
+                    sharedPaid += krw;
+                    targetMembers.forEach(m => { owedSharedBy[m] = (owedSharedBy[m] || 0) + share; });
+                } else {
+                    paidBy[e.payer] = (paidBy[e.payer] || 0) + krw;
+                    targetMembers.forEach(m => { owedPersonalBy[m] = (owedPersonalBy[m] || 0) + share; });
+                }
+            });
+
+            document.getElementById('selectedCount').textContent = unsettledSelected.length;
             document.getElementById('selectedTotalKRW').textContent = formatKRW(selTotalKRW);
-            document.getElementById('perPersonKRW').textContent = formatKRW(perPerson);
+
+            const excludedNoticeEl = document.getElementById('excludedSettledNotice');
+            if (settledExcludedCount > 0) {
+                excludedNoticeEl.textContent = `✓ 정산 완료된 ${settledExcludedCount}건은 계산에서 제외됨`;
+                excludedNoticeEl.classList.remove('hidden');
+            } else {
+                excludedNoticeEl.classList.add('hidden');
+            }
+
+            const markSettledBtn = document.getElementById('markSettledBtn');
+            markSettledBtn.classList.toggle('hidden', unsettledSelected.length === 0);
 
             // 상세 정산 내역
             const settleEl = document.getElementById('settlementDetails');
-            if (selectedItems.length === 0) {
-                settleEl.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-1">정산할 지출 항목 왼쪽의 체크박스를 선택해보세요.</p>`;
+            if (unsettledSelected.length === 0) {
+                settleEl.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-1">${settledExcludedCount > 0 ? '체크한 항목이 모두 정산 완료 상태입니다.' : '정산할 지출 항목 왼쪽의 체크박스를 선택해보세요.'}</p>`;
             } else {
-                const personalTotal = selTotalKRW - sharedPaid;
-                const personalShare = splitCount > 0 ? personalTotal / splitCount : 0;
                 const lines = [];
 
                 if (sharedPaid > 0) {
-                    lines.push(`<div class="flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-slate-50 text-slate-600"><span>🤝 공용 경비 결제분</span><span class="font-bold">${formatKRW(sharedPaid)} (1인 ${formatKRW(sharedPaid / splitCount)})</span></div>`);
+                    const sharedBreakdown = members
+                        .filter(m => owedSharedBy[m] > 0)
+                        .map(m => `${m} ${formatKRW(owedSharedBy[m])}`)
+                        .join(' · ');
+                    lines.push(`
+                        <div class="px-2.5 py-2 rounded-lg bg-indigo-50/70 text-indigo-900 space-y-0.5">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold">🤝 공용 경비 사용분</span>
+                                <span class="font-extrabold">${formatKRW(sharedPaid)}</span>
+                            </div>
+                            ${sharedBreakdown ? `<div class="text-[10px] text-indigo-600">인원별 몫: ${escapeHtml(sharedBreakdown)}</div>` : ''}
+                        </div>
+                    `);
                 }
 
                 members.forEach(m => {
                     const paid = paidBy[m] || 0;
-                    const diff = paid - personalShare;
+                    const owed = owedPersonalBy[m] || 0;
+                    const diff = paid - owed;
                     const statusBadge = Math.abs(diff) < 10
                         ? `<span class="text-slate-500 font-bold">정산 완료</span>`
                         : diff > 0
                             ? `<span class="text-emerald-600 font-bold">+${formatKRW(diff)} 받기</span>`
                             : `<span class="text-rose-600 font-bold">${formatKRW(Math.abs(diff))} 보내기</span>`;
                     lines.push(`
-                        <div class="flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-slate-50">
-                            <span class="font-semibold text-slate-700">👤 ${escapeHtml(m)} <span class="text-[10px] text-slate-400">(결제 ${formatKRW(paid)})</span></span>
+                        <div class="flex justify-between items-center px-2.5 py-2 rounded-lg bg-slate-50">
+                            <div>
+                                <span class="font-bold text-slate-800">👤 ${escapeHtml(m)}</span>
+                                <div class="text-[10px] text-slate-400">결제 ${formatKRW(paid)} · 부담 ${formatKRW(owed)}</div>
+                            </div>
                             ${statusBadge}
                         </div>
                     `);
@@ -1935,25 +2041,38 @@
 
             listEl.innerHTML = filtered.map(item => {
                 const isSelected = state.selectedExpenseIds.has(item.id);
+                const isSettled = Boolean(item.settled);
                 const krwVal = toKRW(item.amount, item.currency);
                 const origDisplay = item.currency === 'JPY' ? formatJPY(item.amount) : formatKRW(item.amount);
                 const subDisplay = item.currency === 'JPY' ? `≈ ${formatKRW(krwVal)}` : '';
                 const payerStyle = item.payer === '공용' ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-700';
 
+                const validParticipants = (Array.isArray(item.participants) && item.participants.length > 0)
+                    ? item.participants.filter(p => members.includes(p))
+                    : [];
+                const isAllMembers = validParticipants.length === 0 || validParticipants.length === members.length;
+                const participantsLabel = isAllMembers ? '👥 전원' : `👥 ${validParticipants.join(', ')}`;
+
                 return `
-                <div class="bg-white rounded-2xl p-3.5 shadow-sm border ${isSelected ? 'border-indigo-400 bg-indigo-50/20' : 'border-slate-200'} flex items-center gap-3 transition">
+                <div class="bg-white rounded-2xl p-3.5 shadow-sm border ${isSettled ? 'border-emerald-200 bg-emerald-50/20 opacity-80' : isSelected ? 'border-indigo-400 bg-indigo-50/20' : 'border-slate-200'} flex items-center gap-3 transition">
                     <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleExpenseSelect('${item.id}', this.checked)" class="w-5 h-5 rounded-md accent-indigo-600 cursor-pointer shrink-0">
                     <div class="flex-1 min-w-0 cursor-pointer" onclick="openExpenseModal('${item.id}')">
                         <div class="flex items-center gap-1.5 flex-wrap">
                             <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700">${escapeHtml(item.category)}</span>
                             <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${payerStyle}">${escapeHtml(item.payer)}</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${isAllMembers ? 'bg-sky-50 text-sky-700' : 'bg-amber-50 text-amber-700'}">${escapeHtml(participantsLabel)}</span>
                             <span class="text-[10px] text-slate-400">${escapeHtml(item.day || '')}</span>
                         </div>
-                        <div class="font-bold text-sm text-slate-900 mt-1 truncate">${escapeHtml(item.title)}</div>
+                        <div class="font-bold text-sm mt-1 truncate ${isSettled ? 'line-through text-slate-400' : 'text-slate-900'}">${escapeHtml(item.title)}</div>
                     </div>
-                    <div class="text-right shrink-0 cursor-pointer" onclick="openExpenseModal('${item.id}')">
-                        <div class="font-extrabold text-sm text-slate-900">${origDisplay}</div>
-                        ${subDisplay ? `<div class="text-[10px] text-slate-400 font-medium">${subDisplay}</div>` : ''}
+                    <div class="text-right shrink-0 flex flex-col items-end gap-1">
+                        <div class="cursor-pointer" onclick="openExpenseModal('${item.id}')">
+                            <div class="font-extrabold text-sm ${isSettled ? 'line-through text-slate-400' : 'text-slate-900'}">${origDisplay}</div>
+                            ${subDisplay ? `<div class="text-[10px] text-slate-400 font-medium">${subDisplay}</div>` : ''}
+                        </div>
+                        <button type="button" onclick="toggleExpenseSettled('${item.id}', event)" class="text-[10px] font-bold px-2 py-0.5 rounded-md transition ${isSettled ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-slate-100 text-slate-500 hover:bg-emerald-50 hover:text-emerald-700'}">
+                            ${isSettled ? '✓ 정산완료' : '미정산'}
+                        </button>
                     </div>
                 </div>`;
             }).join('');
@@ -1974,6 +2093,17 @@
                 ...state.settings.members.map(m => `<option value="${escapeHtml(m)}">👤 ${escapeHtml(m)}</option>`)
             ].join('');
 
+            // 함께 쓴 사람 체크박스 동적 채움
+            const partContainer = document.getElementById('emParticipantsContainer');
+            partContainer.innerHTML = state.settings.members.map(m => `
+                <label class="flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 cursor-pointer transition select-none">
+                    <input type="checkbox" name="emParticipant" value="${escapeHtml(m)}" class="w-4 h-4 rounded accent-indigo-600 cursor-pointer">
+                    <span class="text-xs font-bold text-slate-700 truncate">${escapeHtml(m)}</span>
+                </label>
+            `).join('');
+
+            document.getElementById('emSettled').checked = false;
+
             if (expenseId) {
                 const item = state.expenses.find(e => e.id === expenseId);
                 if (item) {
@@ -1983,6 +2113,13 @@
                     document.getElementById('emCategory').value = item.category || '식비';
                     document.getElementById('emPayer').value = item.payer || '공용';
                     document.getElementById('emDay').value = item.day || '1일차 (1/15)';
+                    document.getElementById('emSettled').checked = Boolean(item.settled);
+
+                    if (Array.isArray(item.participants) && item.participants.length > 0) {
+                        partContainer.querySelectorAll('input[name="emParticipant"]').forEach(cb => {
+                            cb.checked = item.participants.includes(cb.value);
+                        });
+                    }
                 }
             }
             document.getElementById('expenseModal').classList.remove('hidden');
@@ -1991,6 +2128,16 @@
         window.handleSaveExpense = async function(e) {
             e.preventDefault();
             const id = document.getElementById('emId').value;
+            const checkedParticipants = Array.from(
+                document.querySelectorAll('#emParticipantsContainer input[name="emParticipant"]:checked')
+            ).map(cb => cb.value);
+
+            // 아무도 선택하지 않거나 전원을 선택한 경우 빈 배열([])로 저장하여 '전원' 처리
+            const participants = (checkedParticipants.length === 0 || checkedParticipants.length === state.settings.members.length)
+                ? []
+                : checkedParticipants;
+            const settled = document.getElementById('emSettled').checked;
+
             const payload = {
                 title: document.getElementById('emTitle').value.trim(),
                 amount: Number(document.getElementById('emAmount').value),
@@ -1998,6 +2145,8 @@
                 category: document.getElementById('emCategory').value,
                 payer: document.getElementById('emPayer').value,
                 day: document.getElementById('emDay').value,
+                participants,
+                settled,
                 createdAt: Date.now()
             };
 
@@ -2009,7 +2158,7 @@
                     } else {
                         const newId = 'local_ex_' + Date.now();
                         state.expenses.push({ id: newId, ...payload });
-                        state.selectedExpenseIds.add(newId);
+                        if (!settled) state.selectedExpenseIds.add(newId);
                     }
                     renderBudget();
                 } else {
@@ -2017,7 +2166,7 @@
                         await updateDoc(doc(getColRef('expenses'), id), payload);
                     } else {
                         const docRef = await addDoc(getColRef('expenses'), payload);
-                        state.selectedExpenseIds.add(docRef.id);
+                        if (!settled) state.selectedExpenseIds.add(docRef.id);
                     }
                 }
                 closeModal('expenseModal');
