@@ -3,6 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="TOKYO 2027">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230f172a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='56'%3E%E2%9B%A9%EF%B8%8F%3C/text%3E%3C/svg%3E">
     <title>TOKYO 2027 🇯🇵</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
@@ -36,6 +42,7 @@
                 <button type="button" onclick="openHeaderEditModal()" class="min-w-0 text-left group rounded-xl px-1.5 py-0.5 -mx-1.5 hover:bg-slate-800/80 transition" title="여행 제목 및 세부 내용 수정">
                     <div class="flex items-center gap-1.5">
                         <h1 id="headerTripTitle" class="text-base sm:text-lg font-extrabold tracking-tight truncate">TOKYO 2027 🇯🇵</h1>
+                        <span id="dDayBadge" class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-rose-500 text-white shrink-0">D-Day</span>
                         <i class="fa-solid fa-pen text-[10px] text-slate-400 group-hover:text-white transition shrink-0"></i>
                     </div>
                     <p id="headerTripSubtitle" class="text-[11px] text-slate-300 truncate">1/15(금) ~ 1/18(월) · 3박 4일 · 남자 셋</p>
@@ -46,7 +53,10 @@
                     <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
                     연결 중
                 </span>
-                <button type="button" onclick="openInfoModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-200 transition" title="여행 정보 및 초기화">
+                <button type="button" onclick="openCalcModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-amber-300 transition" title="엔화 · 면세 미니 계산기">
+                    <i class="fa-solid fa-calculator text-sm"></i>
+                </button>
+                <button type="button" onclick="openInfoModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-200 transition" title="여행 정보 및 예약 복사">
                     <i class="fa-solid fa-circle-info text-sm"></i>
                 </button>
             </div>
@@ -54,7 +64,40 @@
     </header>
 
     <!-- ==================== 메인 컨테이너 ==================== -->
-    <main class="max-w-2xl mx-auto px-4 pt-4">
+    <main class="max-w-2xl mx-auto px-4 pt-3.5">
+
+        <!-- 도쿄 실시간 날씨 & 옷차림 위젯 -->
+        <div id="weatherWidget" class="mb-3.5 bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span id="weatherIcon" class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-base shrink-0">
+                        <i class="fa-solid fa-cloud-sun"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-xs font-extrabold text-slate-900">도쿄 현재 날씨</span>
+                            <span id="weatherTemp" class="text-xs font-extrabold text-sky-600">불러오는 중...</span>
+                        </div>
+                        <p id="weatherTip" class="text-[11px] text-slate-500 truncate">기온과 강수확률을 확인하고 있어요</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <span id="weatherUpdatedAt" class="text-[10px] font-semibold text-slate-400 text-right leading-tight"></span>
+                    <button type="button" onclick="fetchTokyoWeather(true)" class="w-7 h-7 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center shrink-0 transition" title="날씨 새로고침">
+                        <i class="fa-solid fa-rotate-right text-[11px]"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 여행 일별 날씨 (1/15 ~ 1/18) -->
+            <div class="pt-2 border-t border-slate-100 space-y-1.5">
+                <div class="flex items-center justify-between text-[10px]">
+                    <span class="font-extrabold text-slate-600"><i class="fa-regular fa-calendar mr-1 text-indigo-500"></i>여행 일별 날씨 (1/15 ~ 1/18)</span>
+                    <span id="tripWeatherSource" class="font-bold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500">확인 중</span>
+                </div>
+                <div id="tripDailyWeather" class="grid grid-cols-4 gap-1.5"></div>
+            </div>
+        </div>
 
         <!-- ==================== 페이지 1: 여행 계획 ==================== -->
         <section id="page-itinerary" class="space-y-4">
@@ -88,6 +131,12 @@
                     </p>
                 </button>
                 <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="btnUndo" onclick="undoItinerary()" disabled class="w-8 h-8 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold shadow-sm transition disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center" title="이전 일정으로 되돌리기">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                    <button type="button" id="btnRedo" onclick="redoItinerary()" disabled class="w-8 h-8 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold shadow-sm transition disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center" title="되돌리기 취소 (다시 실행)">
+                        <i class="fa-solid fa-rotate-right"></i>
+                    </button>
                     <button type="button" onclick="openDayMap()" class="inline-flex items-center gap-1 px-3 py-2 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold shadow-sm transition">
                         <i class="fa-solid fa-map-location-dot text-rose-500"></i>
                         <span class="hidden sm:inline">일자별 지도</span>
@@ -126,8 +175,8 @@
             <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
                 <div class="flex items-center justify-between mb-2">
                     <div>
-                        <h2 class="text-base font-extrabold text-slate-900">여행 준비 체크리스트</h2>
-                        <p class="text-xs text-slate-500">예약 필수 · 준비물 · 확인사항을 함께 체크하세요</p>
+                        <h2 class="text-base font-extrabold text-slate-900">Checklist</h2>
+                        <p class="text-xs text-slate-500">예약은 공용 체크 · 준비물/확인사항은 멤버별 개별 체크</p>
                     </div>
                     <div class="text-right">
                         <span id="checklistPercent" class="text-lg font-extrabold text-rose-500">0%</span>
@@ -148,12 +197,18 @@
             </div>
 
             <!-- 항목 추가 폼 -->
-            <form onsubmit="addChecklistItem(event)" class="bg-white rounded-2xl p-3 shadow-sm border border-slate-100 flex flex-col sm:flex-row gap-2">
-                <select id="newClCategory" class="px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900">
-                    <option value="예약 필수">예약 필수</option>
-                    <option value="준비물" selected>준비물</option>
-                    <option value="확인사항">확인사항</option>
-                </select>
+            <form onsubmit="addChecklistItem(event)" class="bg-white rounded-2xl p-3 shadow-sm border border-slate-100 flex flex-col gap-2">
+                <div class="grid grid-cols-2 gap-2">
+                    <select id="newClCategory" onchange="onChecklistCategoryChange()" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                        <option value="예약 필수">예약 필수</option>
+                        <option value="준비물" selected>준비물</option>
+                        <option value="확인사항">확인사항</option>
+                    </select>
+                    <select id="newClScope" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                        <option value="personal" selected>개인별 체크 (각자)</option>
+                        <option value="shared">공용 체크 (다같이)</option>
+                    </select>
+                </div>
                 <div class="flex flex-1 gap-2">
                     <input type="text" id="newClText" required placeholder="추가할 준비물이나 예약 사항 입력..." class="flex-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900">
                     <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 transition">추가</button>
@@ -181,13 +236,28 @@
 
                 <!-- 개인별 정산 결과 -->
                 <div class="bg-white/10 rounded-2xl p-3.5 space-y-2.5">
-                    <div class="flex items-center justify-between text-xs">
+                    <div class="flex items-center justify-between gap-2 text-xs">
                         <span class="font-bold text-slate-200"><i class="fa-solid fa-calculator mr-1.5 text-emerald-400"></i>선택 항목 정산 결과</span>
-                        <span id="selectedCountLabel" class="text-slate-300">0건 선택 (정산완료 제외)</span>
+                        <div class="flex items-center gap-2">
+                            <span id="selectedCountLabel" class="text-slate-300 text-[11px]">0건 선택</span>
+                            <button type="button" onclick="copySettlementText()" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 text-[11px] font-extrabold transition shrink-0">
+                                <i class="fa-regular fa-copy mr-1"></i>카톡 복사
+                            </button>
+                        </div>
                     </div>
                     <div id="memberSummaryGrid" class="grid grid-cols-3 gap-2 text-center"></div>
                     <div id="transferPlan" class="pt-2 border-t border-white/10 space-y-1 text-xs text-emerald-300 font-semibold"></div>
                 </div>
+            </div>
+
+            <!-- 카테고리별 지출 비율 요약 바 -->
+            <div id="categorySummaryCard" class="hidden bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 space-y-2.5">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="font-extrabold text-slate-800"><i class="fa-solid fa-chart-pie text-rose-500 mr-1.5"></i>카테고리별 지출 비율</span>
+                    <span id="categorySummaryTotal" class="text-[11px] font-bold text-slate-500">전체 ₩0</span>
+                </div>
+                <div id="categoryRatioBar" class="w-full h-3 rounded-full bg-slate-100 overflow-hidden flex"></div>
+                <div id="categoryRatioLegend" class="flex flex-wrap gap-1.5 text-[11px]"></div>
             </div>
 
             <!-- 지출 추가 & 선택 도구 -->
@@ -227,15 +297,15 @@
         <div class="max-w-2xl mx-auto grid grid-cols-3 h-16">
             <button type="button" onclick="switchPage('itinerary')" id="nav-itinerary" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
                 <i class="fa-solid fa-calendar-days text-lg"></i>
-                <span class="text-[11px] font-bold">여행 계획</span>
+                <span class="text-[11px] font-bold">Schedule</span>
             </button>
             <button type="button" onclick="switchPage('checklist')" id="nav-checklist" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
                 <i class="fa-solid fa-list-check text-lg"></i>
-                <span class="text-[11px] font-bold">체크리스트</span>
+                <span class="text-[11px] font-bold">Checklist</span>
             </button>
             <button type="button" onclick="switchPage('budget')" id="nav-budget" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
                 <i class="fa-solid fa-wallet text-lg"></i>
-                <span class="text-[11px] font-bold">예산 · 정산</span>
+                <span class="text-[11px] font-bold">Budget</span>
             </button>
         </div>
     </nav>
@@ -285,10 +355,13 @@
                         <label class="block text-xs font-bold text-slate-600 mb-1">분류</label>
                         <select id="imCategory" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold">
                             <option value="이동">이동</option>
+                            <option value="공항">공항</option>
                             <option value="식사">식사</option>
                             <option value="쇼핑">쇼핑</option>
                             <option value="관광">관광</option>
                             <option value="숙소">숙소</option>
+                            <option value="휴식">휴식</option>
+                            <option value="기타">기타</option>
                         </select>
                     </div>
                 </div>
@@ -362,6 +435,15 @@
             </div>
             <form onsubmit="saveExpenseItem(event)" class="p-5 overflow-y-auto space-y-3.5 text-sm">
                 <input type="hidden" id="emId">
+                <input type="hidden" id="emItineraryId">
+                <!-- 연동된 일정 배너 -->
+                <div id="emLinkedItinerary" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-100 text-xs text-indigo-800">
+                    <div class="min-w-0 flex items-center gap-1.5">
+                        <i class="fa-solid fa-link text-indigo-500 shrink-0"></i>
+                        <span id="emLinkedItineraryText" class="font-bold truncate"></span>
+                    </div>
+                    <button type="button" onclick="clearLinkedItinerary()" class="text-[11px] font-bold text-indigo-500 hover:text-indigo-700 shrink-0">연동 해제</button>
+                </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">지출 내역 *</label>
                     <input type="text" id="emTitle" required placeholder="예: 야키니쿠 리키마루 저녁" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200">
@@ -448,9 +530,22 @@
                         <input type="text" id="setMember3" required class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-semibold">
                     </div>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">기준 환율 (100엔당 원화)</label>
-                    <input type="number" id="setRate" required min="500" max="2000" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 font-bold">
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="text-xs font-bold text-slate-700">기준 환율 (100엔당 원화)</label>
+                        <div class="inline-flex rounded-xl bg-slate-200/80 p-0.5 text-[11px] font-bold">
+                            <button type="button" id="rateModeAutoBtn" onclick="setRateMode('auto')" class="px-2.5 py-1 rounded-lg transition">자동 (실시간)</button>
+                            <button type="button" id="rateModeManualBtn" onclick="setRateMode('manual')" class="px-2.5 py-1 rounded-lg transition">수동 입력</button>
+                        </div>
+                    </div>
+                    <input type="hidden" id="setRateModeInput" value="auto">
+                    <div class="flex items-center gap-2">
+                        <input type="number" id="setRate" required min="500" max="2000" step="any" class="flex-1 px-3 py-2.5 rounded-xl bg-white border border-slate-200 font-bold">
+                        <button type="button" id="refreshRateBtn" onclick="fetchLiveExchangeRate(true)" class="px-3 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold shrink-0 transition" title="현재 환율 새로고침">
+                            <i class="fa-solid fa-arrows-rotate mr-1"></i>갱신
+                        </button>
+                    </div>
+                    <p id="rateStatusText" class="text-[11px] text-slate-500">자동 선택 시 현재 실시간 환율을 불러옵니다.</p>
                 </div>
                 <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">저장하기</button>
             </form>
@@ -501,27 +596,218 @@
 
     <!-- ==================== 모달 6: 여행 핵심 정보 & 초기화 ==================== -->
     <div id="infoModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-                <h3 class="font-extrabold text-base text-slate-900">여행 기본 정보</h3>
+                <h3 class="font-extrabold text-base text-slate-900">여행 핵심 정보 · 주소 복사</h3>
                 <button type="button" onclick="closeModal('infoModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <div class="p-5 space-y-3 text-xs text-slate-600">
-                <div class="p-3 rounded-2xl bg-slate-50 space-y-1.5">
-                    <div><strong class="text-slate-900">숙소:</strong> 사쿠라 크로스 호텔 우에노 이리야 별관</div>
-                    <div><strong class="text-slate-900">출국:</strong> 2027.01.15(금) 11:10 대구공항 → 13:20 나리타</div>
-                    <div><strong class="text-slate-900">귀국:</strong> 2027.01.18(월) 14:20 나리타공항 출발</div>
-                    <div><strong class="text-slate-900">이동:</strong> 첫날 공항 픽업, 이후 도쿄 대중교통 이용</div>
+            <div class="p-5 overflow-y-auto space-y-3.5 text-xs text-slate-600">
+                <!-- 호텔 주소 원터치 복사 카드 -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-extrabold text-slate-900"><i class="fa-solid fa-hotel text-rose-500 mr-1.5"></i>사쿠라 크로스 호텔 우에노 이리야 별관</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-2 rounded-xl border border-slate-100">
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-bold text-slate-400">일본어 주소 (택시/픽업용)</div>
+                            <div class="text-[11px] font-bold text-slate-800 truncate">〒110-0013 東京都台東区入谷1丁目21-7</div>
+                        </div>
+                        <button type="button" onclick="copyToClipboard('〒110-0013 東京都台東区入谷1丁目21-7', '일본어 주소가 복사되었습니다.')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[10px] font-bold shrink-0">복사</button>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-2 rounded-xl border border-slate-100">
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-bold text-slate-400">영문 주소</div>
+                            <div class="text-[11px] font-bold text-slate-800 truncate">1-21-7 Iriya, Taito-ku, Tokyo 110-0013, Japan</div>
+                        </div>
+                        <button type="button" onclick="copyToClipboard('1-21-7 Iriya, Taito-ku, Tokyo 110-0013, Japan', '영문 주소가 복사되었습니다.')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[10px] font-bold shrink-0">복사</button>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-2 rounded-xl border border-slate-100">
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-bold text-slate-400">호텔 연락처</div>
+                            <div class="text-[11px] font-bold text-slate-800">+81 50-1809-3956</div>
+                        </div>
+                        <button type="button" onclick="copyToClipboard('+81 50-1809-3956', '호텔 전화번호가 복사되었습니다.')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[10px] font-bold shrink-0">복사</button>
+                    </div>
                 </div>
+
+                <!-- 항공 & 핵심 예약번호 메모 -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-extrabold text-slate-900"><i class="fa-solid fa-ticket text-indigo-500 mr-1.5"></i>항공 · 핵심 예약번호 메모</span>
+                        <button type="button" onclick="copyBookingNotes()" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800">전체 복사</button>
+                    </div>
+                    <div class="text-[11px] text-slate-500 space-y-0.5">
+                        <div>출국: 2027.01.15(금) 11:10 대구 → 13:20 나리타</div>
+                        <div>귀국: 2027.01.18(월) 14:20 나리타 출발</div>
+                    </div>
+                    <textarea id="infoBookingNotes" rows="4" placeholder="항공편명, 픽업 업체, 식당/스카이라이너 예약번호 등을 적어두면 친구들과 함께 볼 수 있어요" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"></textarea>
+                    <button type="button" onclick="saveBookingNotes()" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">예약 메모 저장 (실시간 공유)</button>
+                </div>
+
+                <!-- 식당 · 쇼핑 필수 일본어 회화 카드 -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2">
+                    <div class="font-extrabold text-slate-900"><i class="fa-solid fa-language text-sky-500 mr-1.5"></i>식당 · 쇼핑 필수 일본어</div>
+                    <div class="grid grid-cols-1 gap-1.5">
+                        <div class="bg-white px-2.5 py-2 rounded-xl border border-slate-100 flex items-center justify-between gap-2">
+                            <div>
+                                <div class="text-[11px] font-extrabold text-slate-800">3명입니다</div>
+                                <div class="text-[11px] text-indigo-600 font-bold">3人です (산닌데스)</div>
+                            </div>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-50 text-orange-600 font-bold shrink-0">식당</span>
+                        </div>
+                        <div class="bg-white px-2.5 py-2 rounded-xl border border-slate-100 flex items-center justify-between gap-2">
+                            <div>
+                                <div class="text-[11px] font-extrabold text-slate-800">생맥주 3잔 주세요</div>
+                                <div class="text-[11px] text-indigo-600 font-bold">生ビール3つください (나마비루 밋츠 쿠다사이)</div>
+                            </div>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-50 text-orange-600 font-bold shrink-0">이자카야</span>
+                        </div>
+                        <div class="bg-white px-2.5 py-2 rounded-xl border border-slate-100 flex items-center justify-between gap-2">
+                            <div>
+                                <div class="text-[11px] font-extrabold text-slate-800">계산 부탁드립니다</div>
+                                <div class="text-[11px] text-indigo-600 font-bold">お会計お願いします (오카이케 오네가이시마스)</div>
+                            </div>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-50 text-orange-600 font-bold shrink-0">식당</span>
+                        </div>
+                        <div class="bg-white px-2.5 py-2 rounded-xl border border-slate-100 flex items-center justify-between gap-2">
+                            <div>
+                                <div class="text-[11px] font-extrabold text-slate-800">면세 가능한가요?</div>
+                                <div class="text-[11px] text-indigo-600 font-bold">免税できますか？ (멘제 데키마스카?)</div>
+                            </div>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-pink-50 text-pink-600 font-bold shrink-0">쇼핑</span>
+                        </div>
+                        <div class="bg-white px-2.5 py-2 rounded-xl border border-slate-100 flex items-center justify-between gap-2">
+                            <div>
+                                <div class="text-[11px] font-extrabold text-slate-800">봉투 하나 주세요</div>
+                                <div class="text-[11px] text-indigo-600 font-bold">袋を一つください (후쿠로오 히토츠 쿠다사이)</div>
+                            </div>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-pink-50 text-pink-600 font-bold shrink-0">쇼핑</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 긴급 연락처 카드 -->
+                <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200/70 space-y-1.5">
+                    <div class="font-extrabold text-rose-800"><i class="fa-solid fa-phone-volume mr-1.5"></i>일본 긴급 연락처</div>
+                    <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                        <div class="bg-white px-2.5 py-1.5 rounded-xl border border-rose-100">
+                            <div class="text-[10px] text-slate-400 font-bold">경찰 (범죄·분실)</div>
+                            <div class="font-extrabold text-slate-800">110</div>
+                        </div>
+                        <div class="bg-white px-2.5 py-1.5 rounded-xl border border-rose-100">
+                            <div class="text-[10px] text-slate-400 font-bold">구급차 · 화재</div>
+                            <div class="font-extrabold text-slate-800">119</div>
+                        </div>
+                    </div>
+                    <div class="bg-white px-2.5 py-1.5 rounded-xl border border-rose-100 flex items-center justify-between gap-2 text-[11px]">
+                        <div>
+                            <div class="text-[10px] text-slate-400 font-bold">주일 한국대사관 영사부 (도쿄)</div>
+                            <div class="font-extrabold text-slate-800">+81 3-3455-2601</div>
+                        </div>
+                        <button type="button" onclick="copyToClipboard('+81 3-3455-2601', '대사관 연락처가 복사되었습니다.')" class="px-2 py-1 rounded-lg bg-rose-500 text-white text-[10px] font-bold shrink-0">복사</button>
+                    </div>
+                </div>
+
                 <div class="flex items-center justify-between p-3 rounded-2xl bg-indigo-50 text-indigo-800">
                     <span><i class="fa-solid fa-cloud mr-1.5"></i>동기화 상태</span>
                     <strong id="infoSyncStatus">확인 중...</strong>
                 </div>
-                <button type="button" onclick="resetToDefaultData()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                <button type="button" onclick="closeModal('infoModal'); openUpdateModal();" class="w-full py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">
+                    <i class="fa-solid fa-sparkles mr-1.5"></i>최근 업데이트 내역 보기
+                </button>
+                <button type="button" onclick="openResetConfirmModal()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
                     기본 여행 일정/체크리스트 다시 불러오기
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 모달 6-2: 초기화 안전 확인창 ==================== -->
+    <div id="resetConfirmModal" class="hidden fixed inset-0 z-[55] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl p-5 space-y-4">
+            <div class="flex items-start gap-3">
+                <span class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-lg shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </span>
+                <div>
+                    <h3 class="font-extrabold text-base text-slate-900">기본 데이터로 초기화할까요?</h3>
+                    <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                        현재 수정·추가한 <strong>여행 일정과 체크리스트</strong>가 기본값으로 덮어씌워집니다. (일정은 초기화 직후 <strong>되돌리기</strong>로 복구할 수 있습니다.)
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+                <button type="button" onclick="closeModal('resetConfirmModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">취소</button>
+                <button type="button" onclick="confirmResetToDefaultData()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">초기화 진행</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 모달 7: 업데이트 내역 팝업 ==================== -->
+    <div id="updateModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 bg-gradient-to-r from-slate-900 to-indigo-900 text-white flex items-center justify-between">
+                <div>
+                    <span id="updateVersionBadge" class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-white/20 text-white mb-1">NEW UPDATE</span>
+                    <h3 class="font-extrabold text-base">업데이트 안내 ✨</h3>
+                </div>
+                <button type="button" onclick="dismissUpdateModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="updateLogContent" class="p-5 overflow-y-auto space-y-4 text-xs text-slate-600"></div>
+            <div class="p-4 border-t border-slate-100 bg-slate-50">
+                <button type="button" onclick="dismissUpdateModal()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+                    확인했어요
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 모달 8: 엔화 ↔ 원화 & 면세 미니 계산기 ==================== -->
+    <div id="calcModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 class="font-extrabold text-base text-slate-900">엔화 ↔ 원화 · 면세 계산기</h3>
+                    <p id="calcRateInfo" class="text-[11px] text-slate-500">적용 환율: 100엔 = 920원</p>
+                </div>
+                <button type="button" onclick="closeModal('calcModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 text-sm">
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">일본 엔화 (¥ JPY)</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-extrabold text-slate-400">¥</span>
+                            <input type="number" id="calcJpyInput" oninput="onCalcJpyInput()" placeholder="0" inputmode="decimal" class="w-full pl-8 pr-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-lg font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                        </div>
+                    </div>
+                    <!-- 빠른 금액 버튼 -->
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <button type="button" onclick="setCalcJpy(1000)" class="py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">¥1,000</button>
+                        <button type="button" onclick="setCalcJpy(3000)" class="py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">¥3,000</button>
+                        <button type="button" onclick="setCalcJpy(5500)" class="py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-xs font-bold text-amber-800">¥5,500</button>
+                        <button type="button" onclick="setCalcJpy(10000)" class="py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">¥10,000</button>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">한국 원화 (₩ KRW)</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-extrabold text-slate-400">₩</span>
+                            <input type="number" id="calcKrwInput" oninput="onCalcKrwInput()" placeholder="0" inputmode="decimal" class="w-full pl-8 pr-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-lg font-extrabold text-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 면세(Tax-Free) 안내 박스 -->
+                <div id="calcTaxFreeBox" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs space-y-1">
+                    <div class="font-bold text-slate-700"><i class="fa-solid fa-bag-shopping text-amber-500 mr-1.5"></i>일본 면세(Tax-Free) 계산</div>
+                    <p class="text-slate-500">엔화 금액을 입력하면 면세 기준(¥5,500) 충족 여부와 10% 면세 후 예상 가격을 알려드려요.</p>
+                </div>
             </div>
         </div>
     </div>
@@ -533,7 +819,124 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, writeBatch, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, writeBatch, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // 앱 버전 및 업데이트 내역 (업데이트 시 이 버전과 로그만 추가하면 팝업 자동 표시)
+        const APP_VERSION = '2.8';
+        const UPDATE_LOGS = [
+            {
+                version: 'v2.8',
+                date: '최신 업데이트',
+                items: [
+                    '일정을 추가·수정·삭제·초기화한 뒤 이전 상태로 복구할 수 있는 <strong>되돌리기(Undo) · 다시 실행(Redo)</strong> 버튼을 추가했습니다.',
+                    '상단 헤더에 출발일 기준 <strong>D-Day / DAY 1~4 자동 배지</strong>와 스마트폰 홈 화면 웹앱(PWA) 설정을 추가했습니다.',
+                    'Budget 탭에 <strong>카테고리별 지출 비율 요약 바</strong>를 추가하고, ⓘ 정보창에 <strong>필수 일본어 회화 · 긴급 연락처</strong>와 <strong>초기화 안전 확인창</strong>을 추가했습니다.'
+                ]
+            },
+            {
+                version: 'v2.7',
+                date: '업데이트',
+                items: [
+                    '1일차 기본 일정에 <strong>07:30 양포동 우체국(옥계) 출발</strong> 및 <strong>08:30 대구공항 도착 · 체크인 및 식사</strong> 일정을 추가했습니다.',
+                    '구미·옥계·양포동 등 국내 출발지도 구글맵에서 정확히 검색되도록 보정했습니다.'
+                ]
+            },
+            {
+                version: 'v2.6',
+                date: '업데이트',
+                items: [
+                    '일정 분류에 <strong>공항 · 휴식 · 기타</strong> 3가지 항목과 전용 배지 색상을 추가했습니다.',
+                    '새로 추가된 분류에서도 <strong>지출 입력 시 Budget 카테고리(공항→항공, 휴식→식비, 기타→기타)</strong>가 자동으로 연동됩니다.'
+                ]
+            },
+            {
+                version: 'v2.5',
+                date: '업데이트',
+                items: [
+                    '하단 탭 이름을 영문(<strong>Schedule · Checklist · Budget</strong>)으로 변경했습니다.',
+                    '<strong>Schedule 각 일정 카드에서 바로 지출을 입력</strong>해 Budget 탭과 실시간 연동되는 기능을 추가했습니다.'
+                ]
+            },
+            {
+                version: 'v2.4',
+                date: '업데이트',
+                items: [
+                    '도쿄 날씨 위젯에 <strong>날씨 업데이트 날짜·시간</strong> 표시를 추가했습니다.',
+                    '<strong>여행 일별(1/15~1/18) 날씨 카드</strong>를 추가했습니다. 여행 16일 전부터는 실제 일기예보가 자동 반영되며, 그 이전에는 1월 중순 평년 참고 기온을 표시합니다.'
+                ]
+            },
+            {
+                version: 'v2.3',
+                date: '업데이트',
+                items: [
+                    '상단에 <strong>도쿄 실시간 날씨 & 옷차림 위젯</strong>과 <strong>엔화 ↔ 원화 · 면세(¥5,500) 미니 계산기</strong>를 추가했습니다.',
+                    'Budget 탭 <strong>카톡 정산 복사</strong>, ⓘ 정보창 <strong>호텔 일본어/영문 주소 및 예약 메모 원터치 복사</strong>, 멤버 이름 변경 시 기존 지출 자동 연동을 추가했습니다.'
+                ]
+            },
+            {
+                version: 'v2.2',
+                date: '업데이트',
+                items: [
+                    '1일차 카페 이름을 <strong>Iriya Coffeestand</strong>로 수정하고 전체 업데이트 히스토리를 정리했습니다.'
+                ]
+            },
+            {
+                version: 'v2.1',
+                date: '업데이트',
+                items: [
+                    '체크리스트를 <strong>공용 체크(예약 필수)</strong>와 <strong>개인별 체크(준비물·확인사항)</strong>로 분리해 각자 자기 이름으로 따로 체크할 수 있도록 개선했습니다.',
+                    '새 버전 배포 시 변경 사항을 알려주는 <strong>업데이트 안내 팝업</strong>을 추가했습니다.'
+                ]
+            },
+            {
+                version: 'v2.0',
+                date: '업데이트',
+                items: [
+                    '예산 탭에서 <strong>실시간 자동 환율 / 수동 입력</strong> 전환 및 환율 갱신 기능을 추가했습니다.',
+                    '상단 <strong>여행 제목, 세부 내용 및 일자별 요약 문구</strong>를 직접 수정하고 실시간 공유할 수 있도록 개선했습니다.'
+                ]
+            },
+            {
+                version: 'v1.5',
+                date: '업데이트',
+                items: [
+                    '예산 지출 입력 시 <strong>함께 쓴 사람 선택</strong>(미선택 시 전원 적용) 기능을 추가했습니다.',
+                    '<strong>정산 완료 체크</strong> 및 일괄 처리 기능을 추가해 정산 완료된 항목은 여행 후 정산 금액에서 자동 제외되도록 개선했습니다.'
+                ]
+            },
+            {
+                version: 'v1.4',
+                date: '업데이트',
+                items: [
+                    '실제 여행 날짜와 시간에 맞춰 일정이 <strong>진행중(강조)</strong> 및 <strong>완료(무채색)</strong>로 자동 표시되도록 추가했습니다.',
+                    '일정 변동 시 각 카드에서 <strong>진행중 / 완료 / 자동</strong> 상태를 수동으로 바꿀 수 있는 버튼을 추가했습니다.'
+                ]
+            },
+            {
+                version: 'v1.3',
+                date: '업데이트',
+                items: [
+                    '일정 카드에서 <strong>일정 제목</strong>과 <strong>방문 장소</strong>를 분리해 표시하고, 이동경로에도 실제 장소명이 나오도록 개선했습니다.',
+                    '일정 추가/수정 시 <strong>출발 장소와 방문 장소</strong>를 나누어 입력하고, 앞뒤 일정의 장소가 자동 입력되도록 추가했습니다.'
+                ]
+            },
+            {
+                version: 'v1.2',
+                date: '업데이트',
+                items: [
+                    '이동 일정뿐만 아니라 <strong>모든 일정</strong>에서 이전 장소 → 방문 장소 이동경로와 <strong>앱 내 지도 미리보기(대중교통/도보 전환)</strong>를 볼 수 있도록 확장했습니다.',
+                    '도쿄 전철 노선 색상이 반영된 <strong>단계별 시각적 이동경로</strong> 타임라인을 추가했습니다.'
+                ]
+            },
+            {
+                version: 'v1.0',
+                date: '최초 출시',
+                items: [
+                    '2027 도쿄 3박 4일 노트 일정(1~4일차 + 디즈니씨 추천 동선)과 <strong>대체 시간대별 다중 시간표</strong>, 구글맵 연동 기능을 구축했습니다.',
+                    '<strong>여행 계획 · 체크리스트 · 예산 정산</strong> 3개 페이지와 <strong>Firebase 실시간 공유</strong> 기능을 구현했습니다.'
+                ]
+            }
+        ];
 
         // 사용자 제공 Firebase 설정 (Vercel 배포용) + 환경 변수 자동 대응
         const USER_FIREBASE_CONFIG = {
@@ -560,8 +963,11 @@
         const DEFAULT_SETTINGS = {
             members: ['친구1', '친구2', '친구3'],
             exchangeRate: 920,
+            exchangeRateMode: 'auto',
+            exchangeRateUpdatedAt: '',
             tripTitle: 'TOKYO 2027 🇯🇵',
             tripSubtitle: '1/15(금) ~ 1/18(월) · 3박 4일 · 남자 셋',
+            bookingNotes: '• 항공편: \n• 공항 픽업: \n• 마츠에 스시(1/16 12:00): \n• 야키니쿠 리키마루(1/16 16:45): \n• 스카이라이너(1/18 09:55): ',
             daySubheadings: {
                 1: DAY_META[1].sub,
                 2: DAY_META[2].sub,
@@ -573,9 +979,11 @@
         // 노트 기반 기본 여행 일정 (제목 / 출발장소 / 방문장소 / 다중 시간표 포함)
         const DEFAULT_ITINERARY = [
             // 1일차 (1/15)
-            { id: 'd1-1', day: 1, time: '11:10', category: '이동', title: '대구공항 출국', fromPlace: '대구국제공항', place: '나리타 국제공항', memo: '11:10 출발 → 13:20 나리타 도착 예정', statusOverride: 'auto', transport: { type: '항공편', route: '대구공항 → 나리타공항', duration: '약 2시간 10분', tip: '최소 2시간 전 수속 및 Visit Japan Web QR 준비', schedules: ['09:00 공항 도착 및 수속', '11:10 대구공항 이륙', '13:20 나리타공항 착륙'] } },
+            { id: 'd1-0a', day: 1, time: '07:30', category: '이동', title: '옥계 출발 → 대구공항 이동', fromPlace: '양포동 우체국', place: '대구국제공항', memo: '구미 옥계 양포동 우체국 07:30 출발 · 08:30 대구공항 도착 예정', statusOverride: 'auto', transport: { type: '차량 이동', route: '양포동 우체국 → 대구국제공항', duration: '약 1시간', tip: '오전 출근 시간대 정체를 고려해 07:30 정시 출발 추천', schedules: ['07:30 양포동 우체국 출발', '08:30 대구국제공항 도착 예정'] } },
+            { id: 'd1-0b', day: 1, time: '08:30', category: '공항', title: '대구공항 체크인 & 아침 식사', fromPlace: '양포동 우체국', place: '대구국제공항', memo: '수하물 위탁 및 출국 수속 후 공항 내 식사 (여권 · Visit Japan Web QR 확인)', statusOverride: 'auto' },
+            { id: 'd1-1', day: 1, time: '11:10', category: '공항', title: '대구공항 출국', fromPlace: '대구국제공항', place: '나리타 국제공항', memo: '11:10 출발 → 13:20 나리타 도착 예정', statusOverride: 'auto', transport: { type: '항공편', route: '대구공항 → 나리타공항', duration: '약 2시간 10분', tip: '최소 2시간 전 수속 및 Visit Japan Web QR 준비', schedules: ['09:00 공항 도착 및 수속', '11:10 대구공항 이륙', '13:20 나리타공항 착륙'] } },
             { id: 'd1-2', day: 1, time: '14:20', category: '이동', title: '공항 픽업 탑승 → 호텔 이동', fromPlace: '나리타 국제공항', place: HOTEL_NAME, memo: '입국 심사 후 픽업 기사님 미팅', statusOverride: 'auto', transport: { type: '공항 픽업 차량', route: '나리타공항 → 사쿠라 크로스 호텔 우에노 이리야 별관', duration: '약 1시간 10분', tip: '입국 지연 시 픽업 업체에 미리 연락', schedules: ['14:00 미팅 준비', '14:20 픽업 출발', '15:30 호텔 도착 예정'] } },
-            { id: 'd1-3', day: 1, time: '15:30', category: '숙소', title: '호텔 체크인 & 카페 휴식', fromPlace: '나리타 국제공항', place: HOTEL_NAME, memo: '체크인 후 Iriya Coffeestarch 커피 30분 휴식', statusOverride: 'auto' },
+            { id: 'd1-3', day: 1, time: '15:30', category: '숙소', title: '호텔 체크인 & 카페 휴식', fromPlace: '나리타 국제공항', place: HOTEL_NAME, memo: '체크인 후 Iriya Coffeestand 커피 30분 휴식', statusOverride: 'auto' },
             { id: 'd1-4', day: 1, time: '16:30', category: '이동', title: '긴자로 이동', fromPlace: HOTEL_NAME, place: '히가시긴자역', memo: '짐 정리 후 출발', statusOverride: 'auto', transport: { type: '히비야선 (나카메구로 방면)', route: '이리야역 → 히가시긴자역', duration: '약 20분 (직통)', tip: '배차 간격 3~5분으로 수시 운행', schedules: ['16:28 이리야역 → 16:48 히가시긴자', '16:34 이리야역 → 16:54 히가시긴자', '16:40 이리야역 → 17:00 히가시긴자', '16:46 이리야역 → 17:06 히가시긴자'] } },
             { id: 'd1-5', day: 1, time: '17:20', category: '식사', title: '츠지타 긴자 라멘 저녁', fromPlace: '히가시긴자역', place: '츠지타 긴자', memo: '츠케멘/라멘 맛집', statusOverride: 'auto' },
             { id: 'd1-6', day: 1, time: '18:30', category: '쇼핑', title: '긴자 · 유라쿠초 쇼핑', fromPlace: '츠지타 긴자', place: '유니클로 긴자점', memo: '유니클로 긴자점(12층), 세리아(EXITMELSA 5층), 마로니에 게이트2(유니클로·GU 1층·스탠다드 프로덕트 6층·다이소), 유라쿠초 마루이 1층 LUSH', statusOverride: 'auto' },
@@ -605,22 +1013,22 @@
             { id: 'd4-1', day: 4, time: '09:10', category: '숙소', title: '체크아웃 & 숙소 출발', fromPlace: HOTEL_NAME, place: '이리야역', memo: '여권, 면세품, 보조배터리(기내 반입) 최종 확인', statusOverride: 'auto' },
             { id: 'd4-2', day: 4, time: '09:41', category: '이동', title: '이리야역 → 게이세이 우에노역', fromPlace: '이리야역', place: '게이세이 우에노역', memo: '우에노역 하차 후 게이세이 우에노역까지 도보 8분', statusOverride: 'auto', transport: { type: '히비야선 (나카메구로 방면) + 도보 8분', route: '이리야역 → 우에노역 → 게이세이 우에노역', duration: '약 12분', tip: '여유 있게 09:25~09:35 열차 탑승 추천', schedules: ['09:26 이리야 → 09:28 우에노', '09:33 이리야 → 09:35 우에노', '09:41 이리야 → 09:43 우에노 (스카이라이너 09:55 빠듯)'] } },
             { id: 'd4-3', day: 4, time: '09:55', category: '이동', title: '게이세이 스카이라이너 탑승', fromPlace: '게이세이 우에노역', place: '나리타 국제공항', memo: '전 좌석 지정제 · 사전 예약 필수! 11:00 공항 도착 목표', statusOverride: 'auto', transport: { type: '게이세이 스카이라이너 (특급)', route: '게이세이 우에노역 → 나리타공항 제1/2터미널', duration: '약 41분', tip: '20분 간격 운행 · 놓치면 다음 열차로 변경 가능', schedules: ['09:40 우에노 → 10:21 나리타', '09:55 우에노 → 10:36 나리타 (목표)', '10:20 우에노 → 11:01 나리타', '10:40 우에노 → 11:21 나리타'] } },
-            { id: 'd4-4', day: 4, time: '11:00', category: '이동', title: '나리타공항 도착 & 귀국 (14:20)', fromPlace: '게이세이 우에노역', place: '나리타 국제공항', memo: '수속, 면세 쇼핑 및 점심 식사 후 14:20 비행기 탑승', statusOverride: 'auto' }
+            { id: 'd4-4', day: 4, time: '11:00', category: '공항', title: '나리타공항 도착 & 귀국 (14:20)', fromPlace: '게이세이 우에노역', place: '나리타 국제공항', memo: '수속, 면세 쇼핑 및 점심 식사 후 14:20 비행기 탑승', statusOverride: 'auto' }
         ];
 
         const DEFAULT_CHECKLIST = [
-            { id: 'cl-1', category: '예약 필수', text: '나리타공항 → 호텔 픽업 예약 확정 및 미팅장소 확인', done: false },
-            { id: 'cl-2', category: '예약 필수', text: '2일차 마츠에 스시 (시부야 스크램블 스퀘어 12층) 12:00 예약', done: false },
-            { id: 'cl-3', category: '예약 필수', text: '2일차 야키니쿠 리키마루 이케부쿠로점 16:45 (90분 코스) 예약', done: false },
-            { id: 'cl-4', category: '예약 필수', text: '3일차 도쿄 디즈니씨 티켓 구매 & 공식 앱 계정 연동', done: false },
-            { id: 'cl-5', category: '예약 필수', text: '4일차 게이세이 스카이라이너 (09:55) 사전 예약', done: false },
-            { id: 'cl-6', category: '확인사항', text: 'Visit Japan Web 입국·세관 QR 코드 사전 등록', done: false },
-            { id: 'cl-7', category: '확인사항', text: '여권 유효기간 확인 (6개월 이상) & 항공권 e-티켓 저장', done: false },
-            { id: 'cl-8', category: '확인사항', text: '트래블월렛 / 트래블로그 카드 엔화 충전 & 비상 현금', done: false },
-            { id: 'cl-9', category: '준비물', text: '일본 eSIM 또는 포켓와이파이', done: false },
-            { id: 'cl-10', category: '준비물', text: '110V 돼지코 어댑터 & 멀티탭', done: false },
-            { id: 'cl-11', category: '준비물', text: '보조배터리 (디즈니씨 필수 · 기내 수하물 보관)', done: false },
-            { id: 'cl-12', category: '준비물', text: '겨울 방한용품 (1월 도쿄 쌀쌀함 · 핫팩, 장갑, 편한 신발)', done: false }
+            { id: 'cl-1', category: '예약 필수', scope: 'shared', text: '나리타공항 → 호텔 픽업 예약 확정 및 미팅장소 확인', done: false, doneBy: {} },
+            { id: 'cl-2', category: '예약 필수', scope: 'shared', text: '2일차 마츠에 스시 (시부야 스크램블 스퀘어 12층) 12:00 예약', done: false, doneBy: {} },
+            { id: 'cl-3', category: '예약 필수', scope: 'shared', text: '2일차 야키니쿠 리키마루 이케부쿠로점 16:45 (90분 코스) 예약', done: false, doneBy: {} },
+            { id: 'cl-4', category: '예약 필수', scope: 'shared', text: '3일차 도쿄 디즈니씨 티켓 구매 & 공식 앱 계정 연동', done: false, doneBy: {} },
+            { id: 'cl-5', category: '예약 필수', scope: 'shared', text: '4일차 게이세이 스카이라이너 (09:55) 사전 예약', done: false, doneBy: {} },
+            { id: 'cl-6', category: '확인사항', scope: 'personal', text: 'Visit Japan Web 입국·세관 QR 코드 사전 등록', done: false, doneBy: {} },
+            { id: 'cl-7', category: '확인사항', scope: 'personal', text: '여권 유효기간 확인 (6개월 이상) & 항공권 e-티켓 저장', done: false, doneBy: {} },
+            { id: 'cl-8', category: '확인사항', scope: 'personal', text: '트래블월렛 / 트래블로그 카드 엔화 충전 & 비상 현금', done: false, doneBy: {} },
+            { id: 'cl-9', category: '준비물', scope: 'personal', text: '일본 eSIM 또는 포켓와이파이', done: false, doneBy: {} },
+            { id: 'cl-10', category: '준비물', scope: 'personal', text: '110V 돼지코 어댑터 & 멀티탭', done: false, doneBy: {} },
+            { id: 'cl-11', category: '준비물', scope: 'personal', text: '보조배터리 (디즈니씨 필수 · 기내 수하물 보관)', done: false, doneBy: {} },
+            { id: 'cl-12', category: '준비물', scope: 'personal', text: '겨울 방한용품 (1월 도쿄 쌀쌀함 · 핫팩, 장갑, 편한 신발)', done: false, doneBy: {} }
         ];
 
         // ==================== 앱 상태 ====================
@@ -636,57 +1044,486 @@
             selectedExpenseIds: new Set(),
             useLocalFallback: false,
             activeTransportCtx: null,
-            activeMapMode: 'transit'
+            activeMapMode: 'transit',
+            liveRateFetched: false,
+            updateShownThisSession: false,
+            undoStack: [],
+            redoStack: [],
+            isHistoryApplying: false
         };
 
-        // Firebase 초기화
-        let db = null;
+        // ==================== Firebase 초기화 & 경로 헬퍼 ====================
+        let app = null;
         let auth = null;
+        let db = null;
+
         try {
-            const app = initializeApp(firebaseConfig);
-            db = getFirestore(app);
+            app = initializeApp(firebaseConfig);
             auth = getAuth(app);
-        } catch (err) {
-            console.warn('Firebase init failed, using local mode:', err);
+            db = getFirestore(app);
+        } catch (fbErr) {
+            console.warn('Firebase initialization failed:', fbErr);
             state.useLocalFallback = true;
         }
 
-        const getColRef = (name) => collection(db, 'artifacts', appId, 'public', 'data', name);
-        const getDocRef = (name, id) => doc(db, 'artifacts', appId, 'public', 'data', name, id);
-        const getMetaDocRef = () => doc(db, 'artifacts', appId, 'public', 'data', 'meta', 'tripSettings');
-
-        // ==================== 유틸리티 ====================
-        function escapeHtml(str = '') {
-            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        function getColRef(colName) {
+            return collection(db, 'artifacts', appId, 'public', 'data', colName);
         }
 
-        function showToast(msg, type = 'info') {
-            const el = document.getElementById('toast');
-            el.textContent = msg;
-            el.className = `fixed top-20 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl text-xs font-bold text-white shadow-xl transition-all ${
-                type === 'error' ? 'bg-rose-600' : type === 'success' ? 'bg-emerald-600' : 'bg-slate-900'
-            }`;
-            el.classList.remove('hidden');
-            clearTimeout(window.__toastTimer);
-            window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+        function getDocRef(colName, docId) {
+            return doc(db, 'artifacts', appId, 'public', 'data', colName, docId);
         }
 
-        function updateSyncBadge(online) {
+        function getMetaDocRef() {
+            return doc(db, 'artifacts', appId, 'public', 'data', 'meta', 'tripConfig');
+        }
+
+        function updateSyncBadge(connected) {
             const badge = document.getElementById('syncBadge');
-            const info = document.getElementById('infoSyncStatus');
-            if (online) {
-                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span>실시간 공유됨`;
-                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-                if (info) info.textContent = 'Firebase 실시간 동기화 연결됨';
-            } else {
-                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span>오프라인 모드`;
-                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30';
-                if (info) info.textContent = '로컬 임시 모드 (Firestore 권한 확인 필요)';
+            const infoStatus = document.getElementById('infoSyncStatus');
+            if (badge) {
+                badge.innerHTML = connected
+                    ? `<span class="w-2 h-2 rounded-full bg-emerald-400"></span>실시간 공유`
+                    : `<span class="w-2 h-2 rounded-full bg-amber-400"></span>로컬 모드`;
+                badge.className = connected
+                    ? 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-950/80 text-emerald-300 border border-emerald-700/60'
+                    : 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-950/70 text-amber-200 border border-amber-700/60';
+            }
+            if (infoStatus) {
+                infoStatus.textContent = connected ? 'Firebase 실시간 연결됨' : '로컬 임시 저장 (오프라인/미연결)';
+            }
+        }
+
+        function escapeHtml(str = '') {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        let toastTimer = null;
+        function showToast(message, type = 'info') {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            const colors = {
+                success: 'bg-emerald-600',
+                error: 'bg-rose-600',
+                info: 'bg-slate-900'
+            };
+            el.className = `fixed top-20 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl text-xs font-bold text-white shadow-xl transition-all ${colors[type] || colors.info}`;
+            el.textContent = message;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.add('hidden');
+            }, 2400);
+        }
+
+        window.openResetConfirmModal = function() {
+            closeModal('infoModal');
+            document.getElementById('resetConfirmModal').classList.remove('hidden');
+        };
+
+        window.confirmResetToDefaultData = async function() {
+            closeModal('resetConfirmModal');
+            await resetToDefaultData();
+        };
+
+        window.resetToDefaultData = async function() {
+            try {
+                pushItineraryHistory();
+                if (state.useLocalFallback) {
+                    state.itinerary = JSON.parse(JSON.stringify(DEFAULT_ITINERARY));
+                    state.checklist = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+                    renderItinerary();
+                    renderChecklist();
+                } else {
+                    const batch = writeBatch(db);
+                    const oldItin = await getDocs(getColRef('itinerary'));
+                    oldItin.forEach(d => batch.delete(d.ref));
+                    const oldCl = await getDocs(getColRef('checklist'));
+                    oldCl.forEach(d => batch.delete(d.ref));
+                    DEFAULT_ITINERARY.forEach(item => batch.set(getDocRef('itinerary', item.id), item));
+                    DEFAULT_CHECKLIST.forEach(item => batch.set(getDocRef('checklist', item.id), item));
+                    await batch.commit();
+                }
+                showToast('기본 여행 일정과 체크리스트를 복원했습니다.', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('복원 중 오류가 발생했습니다.', 'error');
+            }
+        };
+
+        // ==================== 일정 되돌리기(Undo) / 다시 실행(Redo) ====================
+        function updateUndoRedoButtons() {
+            const undoBtn = document.getElementById('btnUndo');
+            const redoBtn = document.getElementById('btnRedo');
+            if (undoBtn) undoBtn.disabled = state.undoStack.length === 0 || state.isHistoryApplying;
+            if (redoBtn) redoBtn.disabled = state.redoStack.length === 0 || state.isHistoryApplying;
+        }
+
+        function pushItineraryHistory() {
+            const snapshot = JSON.parse(JSON.stringify(state.itinerary));
+            state.undoStack.push(snapshot);
+            if (state.undoStack.length > 20) state.undoStack.shift();
+            state.redoStack = [];
+            updateUndoRedoButtons();
+        }
+
+        async function applyItinerarySnapshot(snapshot) {
+            state.isHistoryApplying = true;
+            updateUndoRedoButtons();
+            try {
+                if (state.useLocalFallback) {
+                    state.itinerary = JSON.parse(JSON.stringify(snapshot));
+                    renderItinerary();
+                } else {
+                    const batch = writeBatch(db);
+                    const currentDocs = await getDocs(getColRef('itinerary'));
+                    currentDocs.forEach(d => batch.delete(d.ref));
+                    snapshot.forEach(item => {
+                        const { id, ...rest } = item;
+                        const docId = id || ('itin-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+                        batch.set(getDocRef('itinerary', docId), { ...rest, id: docId });
+                    });
+                    await batch.commit();
+                }
+            } finally {
+                state.isHistoryApplying = false;
+                updateUndoRedoButtons();
+            }
+        }
+
+        window.undoItinerary = async function() {
+            if (!state.undoStack.length || state.isHistoryApplying) return;
+            const currentSnapshot = JSON.parse(JSON.stringify(state.itinerary));
+            const prevSnapshot = state.undoStack.pop();
+            state.redoStack.push(currentSnapshot);
+            try {
+                await applyItinerarySnapshot(prevSnapshot);
+                showToast('이전 일정 상태로 되돌렸습니다.', 'info');
+            } catch (err) {
+                console.error(err);
+                state.undoStack.push(prevSnapshot);
+                state.redoStack.pop();
+                updateUndoRedoButtons();
+                showToast('되돌리기에 실패했습니다.', 'error');
+            }
+        };
+
+        window.redoItinerary = async function() {
+            if (!state.redoStack.length || state.isHistoryApplying) return;
+            const currentSnapshot = JSON.parse(JSON.stringify(state.itinerary));
+            const nextSnapshot = state.redoStack.pop();
+            state.undoStack.push(currentSnapshot);
+            try {
+                await applyItinerarySnapshot(nextSnapshot);
+                showToast('되돌리기를 취소(다시 실행)했습니다.', 'info');
+            } catch (err) {
+                console.error(err);
+                state.redoStack.push(nextSnapshot);
+                state.undoStack.pop();
+                updateUndoRedoButtons();
+                showToast('다시 실행에 실패했습니다.', 'error');
+            }
+        };
+
+        // ==================== 네비게이션 & 헤더 ====================
+        function renderHeader() {
+            const title = state.settings.tripTitle || DEFAULT_SETTINGS.tripTitle;
+            const subtitle = state.settings.tripSubtitle || DEFAULT_SETTINGS.tripSubtitle;
+            document.getElementById('headerTripTitle').textContent = title;
+            document.getElementById('headerTripSubtitle').textContent = subtitle;
+            document.title = title;
+
+            // D-Day / 여행 일차 배지 계산 (KST/JST 기준)
+            const dDayEl = document.getElementById('dDayBadge');
+            if (dDayEl) {
+                const now = new Date();
+                const jst = new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000);
+                const todayMidnight = Date.UTC(jst.getFullYear(), jst.getMonth(), jst.getDate());
+                const startMidnight = Date.UTC(2027, 0, 15);
+                const diffDays = Math.round((startMidnight - todayMidnight) / 86400000);
+
+                if (diffDays > 0) {
+                    dDayEl.textContent = `D-${diffDays}`;
+                    dDayEl.className = 'px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-rose-500 text-white shrink-0';
+                } else if (diffDays >= -3) {
+                    const tripDay = Math.abs(diffDays) + 1;
+                    dDayEl.textContent = `DAY ${tripDay}`;
+                    dDayEl.className = 'px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-500 text-white shrink-0';
+                } else {
+                    dDayEl.textContent = '추억 보관';
+                    dDayEl.className = 'px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-slate-700 text-slate-200 shrink-0';
+                }
             }
         }
 
         window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
-        window.openInfoModal = () => document.getElementById('infoModal').classList.remove('hidden');
+        window.openInfoModal = () => {
+            document.getElementById('infoBookingNotes').value = state.settings.bookingNotes ?? DEFAULT_SETTINGS.bookingNotes;
+            document.getElementById('infoModal').classList.remove('hidden');
+        };
+
+        // 클립보드 복사 유틸리티 (iFrame 및 모바일 환경 호환)
+        window.copyToClipboard = function(text, successMsg = '복사되었습니다.') {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg, 'success');
+            } catch (err) {
+                console.error('Copy failed:', err);
+                showToast('복사에 실패했습니다.', 'error');
+            } finally {
+                document.body.removeChild(ta);
+            }
+        };
+
+        // 구글맵 검색어 보정 (국내 공항/도시나 이미 지역명이 포함된 곳은 Tokyo 자동 추가 제외)
+        function formatMapQuery(place = '') {
+            const p = String(place).trim();
+            if (!p) return 'Tokyo';
+            const skipKeywords = ['구미', '옥계', '양포동', '우체국', '대구', '인천', '김포', '김해', '부산', '서울', '한국', 'Korea', 'Tokyo', '도쿄', 'Japan', '일본', '나리타', 'Narita', '마이하마', 'Maihama'];
+            if (skipKeywords.some(kw => p.toLowerCase().includes(kw.toLowerCase()))) return p;
+            return `${p} Tokyo`;
+        }
+
+        // ==================== 도쿄 실시간 날씨 위젯 (Open-Meteo) ====================
+        function getWeatherVisual(code) {
+            if (code >= 1 && code <= 3) return { desc: '구름 조금', icon: 'fa-cloud-sun text-sky-500', bg: 'bg-sky-50' };
+            if (code >= 45 && code <= 48) return { desc: '안개', icon: 'fa-smog text-slate-500', bg: 'bg-slate-100' };
+            if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return { desc: '비', icon: 'fa-cloud-rain text-blue-600', bg: 'bg-blue-50' };
+            if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) return { desc: '눈', icon: 'fa-snowflake text-cyan-500', bg: 'bg-cyan-50' };
+            if (code >= 95) return { desc: '뇌우', icon: 'fa-cloud-bolt text-indigo-600', bg: 'bg-indigo-50' };
+            return { desc: '맑음', icon: 'fa-sun text-amber-500', bg: 'bg-amber-50' };
+        }
+
+        function renderTripDailyWeather(dailyData) {
+            const container = document.getElementById('tripDailyWeather');
+            const sourceBadge = document.getElementById('tripWeatherSource');
+            if (!container || !sourceBadge) return;
+
+            const tripDays = [
+                { day: 1, label: '1/15(금)', dateStr: '2027-01-15', avgMin: 2, avgMax: 10, avgCode: 0, avgRain: 15 },
+                { day: 2, label: '1/16(토)', dateStr: '2027-01-16', avgMin: 2, avgMax: 10, avgCode: 1, avgRain: 20 },
+                { day: 3, label: '1/17(일)', dateStr: '2027-01-17', avgMin: 1, avgMax: 9, avgCode: 1, avgRain: 20 },
+                { day: 4, label: '1/18(월)', dateStr: '2027-01-18', avgMin: 2, avgMax: 10, avgCode: 0, avgRain: 15 }
+            ];
+
+            const times = dailyData?.time || [];
+            let liveMatchCount = 0;
+
+            const cardsHtml = tripDays.map(td => {
+                const idx = times.indexOf(td.dateStr);
+                const isLive = idx > -1;
+                if (isLive) liveMatchCount++;
+
+                const minT = isLive ? Math.round(dailyData.temperature_2m_min[idx]) : td.avgMin;
+                const maxT = isLive ? Math.round(dailyData.temperature_2m_max[idx]) : td.avgMax;
+                const code = isLive ? dailyData.weather_code[idx] : td.avgCode;
+                const rain = isLive ? (dailyData.precipitation_probability_max?.[idx] ?? 0) : td.avgRain;
+                const vis = getWeatherVisual(code);
+
+                return `
+                    <button type="button" onclick="switchPage('itinerary'); selectDay(${td.day});" class="rounded-xl p-2 bg-slate-50 hover:bg-indigo-50/70 border border-slate-100 hover:border-indigo-200 text-center transition flex flex-col items-center gap-0.5">
+                        <span class="text-[10px] font-extrabold text-slate-700">${td.label}</span>
+                        <i class="fa-solid ${vis.icon} text-sm my-0.5"></i>
+                        <span class="text-[10px] font-bold text-slate-800">${minT}° / ${maxT}°</span>
+                        <span class="text-[9px] font-semibold ${rain >= 40 ? 'text-blue-600' : 'text-slate-400'}">${isLive ? `강수 ${rain}%` : vis.desc}</span>
+                    </button>
+                `;
+            }).join('');
+
+            container.innerHTML = cardsHtml;
+
+            if (liveMatchCount === tripDays.length) {
+                sourceBadge.textContent = '실시간 예보';
+                sourceBadge.className = 'font-bold px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700';
+            } else if (liveMatchCount > 0) {
+                sourceBadge.textContent = '일부 실시간 예보';
+                sourceBadge.className = 'font-bold px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-700';
+            } else {
+                sourceBadge.textContent = '1월 평년 참고 (16일 전 자동 전환)';
+                sourceBadge.className = 'font-bold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500';
+            }
+        }
+
+        window.fetchTokyoWeather = async function(showFeedback = false) {
+            const tempEl = document.getElementById('weatherTemp');
+            const tipEl = document.getElementById('weatherTip');
+            const iconEl = document.getElementById('weatherIcon');
+            const updatedEl = document.getElementById('weatherUpdatedAt');
+            try {
+                const url = 'https://api.open-meteo.com/v1/forecast?latitude=35.6762&longitude=139.6503&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=16';
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('Weather API error');
+                const data = await res.json();
+
+                const curTemp = Math.round(data.current.temperature_2m);
+                const code = data.current.weather_code;
+                const minT = Math.round(data.daily.temperature_2m_min[0]);
+                const maxT = Math.round(data.daily.temperature_2m_max[0]);
+                const rainProb = data.daily.precipitation_probability_max[0] ?? 0;
+
+                const vis = getWeatherVisual(code);
+                let outfit = curTemp <= 5 ? '패딩·핫팩 필수!' : curTemp <= 11 ? '두꺼운 코트·목도리 추천' : curTemp <= 17 ? '가벼운 자켓·가디건' : '가벼운 옷차림 OK';
+                if (rainProb >= 40) outfit = `우산 챙기세요 (강수 ${rainProb}%) · ${outfit}`;
+
+                const now = new Date();
+                const updatedStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+                iconEl.className = `w-9 h-9 rounded-xl ${vis.bg} flex items-center justify-center text-base shrink-0`;
+                iconEl.innerHTML = `<i class="fa-solid ${vis.icon}"></i>`;
+                tempEl.textContent = `${curTemp}°C ${vis.desc} (${minT}°/${maxT}°)`;
+                tipEl.textContent = outfit;
+                if (updatedEl) updatedEl.innerHTML = `업데이트<br>${updatedStr}`;
+
+                renderTripDailyWeather(data.daily);
+                if (showFeedback) showToast('도쿄 날씨를 새로고침했습니다.', 'success');
+            } catch (err) {
+                console.warn('Weather fetch failed:', err);
+                tempEl.textContent = '조회 실패';
+                tipEl.textContent = '네트워크 상태를 확인 후 새로고침해 주세요';
+                renderTripDailyWeather(null);
+            }
+        };
+
+        // ==================== 엔화 ↔ 원화 · 면세 미니 계산기 ====================
+        window.openCalcModal = function() {
+            const rate = Number(state.settings.exchangeRate) || 920;
+            const modeLabel = state.settings.exchangeRateMode === 'auto' ? '실시간 자동' : '수동';
+            document.getElementById('calcRateInfo').textContent = `적용 환율: 100엔 = ${rate}원 (${modeLabel})`;
+            document.getElementById('calcModal').classList.remove('hidden');
+            onCalcJpyInput();
+        };
+
+        function updateCalcTaxFreeBox(jpy) {
+            const box = document.getElementById('calcTaxFreeBox');
+            const rate = Number(state.settings.exchangeRate) || 920;
+            if (!jpy || jpy <= 0) {
+                box.className = 'p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs space-y-1';
+                box.innerHTML = `<div class="font-bold text-slate-700"><i class="fa-solid fa-bag-shopping text-amber-500 mr-1.5"></i>일본 면세(Tax-Free) 계산</div><p class="text-slate-500">엔화 금액을 입력하면 면세 기준(¥5,500) 충족 여부와 10% 면세 후 예상 가격을 알려드려요.</p>`;
+                return;
+            }
+            if (jpy >= 5500) {
+                const taxFreeJpy = Math.round(jpy / 1.1);
+                const taxFreeKrw = Math.round(taxFreeJpy * (rate / 100));
+                const savedKrw = Math.round((jpy - taxFreeJpy) * (rate / 100));
+                box.className = 'p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs space-y-1';
+                box.innerHTML = `
+                    <div class="font-extrabold text-emerald-800"><i class="fa-solid fa-circle-check mr-1.5"></i>면세(Tax-Free) 가능! (¥5,500 이상)</div>
+                    <div class="text-emerald-700 font-bold">면세 적용 시 약 ¥${taxFreeJpy.toLocaleString()} (₩${taxFreeKrw.toLocaleString()})</div>
+                    <div class="text-[11px] text-emerald-600">약 ₩${savedKrw.toLocaleString()} 절약 (여권 지참 필수!)</div>
+                `;
+            } else {
+                const remain = Math.ceil(5500 - jpy);
+                box.className = 'p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs space-y-1';
+                box.innerHTML = `
+                    <div class="font-extrabold text-amber-800"><i class="fa-solid fa-bag-shopping mr-1.5"></i>면세까지 ¥${remain.toLocaleString()} 부족</div>
+                    <div class="text-[11px] text-amber-700">세금 포함 ¥5,500 이상 구매 시 10% 면세 혜택을 받을 수 있어요.</div>
+                `;
+            }
+        }
+
+        window.onCalcJpyInput = function() {
+            const jpy = Number(document.getElementById('calcJpyInput').value);
+            const rate = Number(state.settings.exchangeRate) || 920;
+            document.getElementById('calcKrwInput').value = jpy > 0 ? Math.round(jpy * (rate / 100)) : '';
+            updateCalcTaxFreeBox(jpy);
+        };
+
+        window.onCalcKrwInput = function() {
+            const krw = Number(document.getElementById('calcKrwInput').value);
+            const rate = Number(state.settings.exchangeRate) || 920;
+            const jpy = krw > 0 ? Math.round(krw / (rate / 100)) : 0;
+            document.getElementById('calcJpyInput').value = jpy > 0 ? jpy : '';
+            updateCalcTaxFreeBox(jpy);
+        };
+
+        window.setCalcJpy = function(amt) {
+            document.getElementById('calcJpyInput').value = amt;
+            onCalcJpyInput();
+        };
+
+        // ==================== 핵심 예약 메모 저장 & 복사 ====================
+        window.saveBookingNotes = async function() {
+            const notes = document.getElementById('infoBookingNotes').value;
+            const newSettings = { ...state.settings, bookingNotes: notes };
+            try {
+                state.settings = newSettings;
+                if (!state.useLocalFallback) {
+                    await setDoc(getMetaDocRef(), { settings: newSettings }, { merge: true });
+                }
+                showToast('예약 메모가 저장되었습니다.', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('저장에 실패했습니다.', 'error');
+            }
+        };
+
+        window.copyBookingNotes = function() {
+            const notes = document.getElementById('infoBookingNotes').value.trim();
+            if (!notes) {
+                showToast('복사할 예약 메모가 없습니다.', 'info');
+                return;
+            }
+            copyToClipboard(notes, '예약 메모가 복사되었습니다.');
+        };
+
+        // ==================== 업데이트 안내 팝업 ====================
+        window.openUpdateModal = function() {
+            document.getElementById('updateVersionBadge').textContent = `VERSION ${APP_VERSION}`;
+            document.getElementById('updateLogContent').innerHTML = UPDATE_LOGS.map((log, idx) => `
+                <div class="p-3.5 rounded-2xl ${idx === 0 ? 'bg-indigo-50/70 border border-indigo-100' : 'bg-slate-50 border border-slate-100'} space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-extrabold text-sm ${idx === 0 ? 'text-indigo-900' : 'text-slate-700'}">${escapeHtml(log.version)}</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${idx === 0 ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-600'}">${escapeHtml(log.date)}</span>
+                    </div>
+                    <ul class="space-y-1.5 list-disc list-inside text-slate-700 leading-relaxed">
+                        ${log.items.map(text => `<li>${text}</li>`).join('')}
+                    </ul>
+                </div>
+            `).join('');
+            document.getElementById('updateModal').classList.remove('hidden');
+        };
+
+        window.dismissUpdateModal = async function() {
+            state.updateShownThisSession = true;
+            closeModal('updateModal');
+            try {
+                if (!state.useLocalFallback && db && auth?.currentUser?.uid) {
+                    const prefRef = doc(db, 'artifacts', appId, 'users', auth.currentUser.uid, 'preferences', 'appState');
+                    await setDoc(prefRef, { lastSeenVersion: APP_VERSION }, { merge: true });
+                }
+            } catch (err) {
+                console.warn('Update version save skipped:', err);
+            }
+        };
+
+        async function checkAndShowUpdateModal() {
+            if (state.updateShownThisSession) return;
+            try {
+                if (!state.useLocalFallback && db && auth?.currentUser?.uid) {
+                    const prefRef = doc(db, 'artifacts', appId, 'users', auth.currentUser.uid, 'preferences', 'appState');
+                    const snap = await getDoc(prefRef);
+                    if (snap.exists() && snap.data().lastSeenVersion === APP_VERSION) {
+                        state.updateShownThisSession = true;
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.warn('Update version check skipped:', err);
+            }
+            state.updateShownThisSession = true;
+            openUpdateModal();
+        }
 
         // ==================== Firebase 데이터 동기화 ====================
         async function initAppData() {
@@ -730,12 +1567,18 @@
                     }
                     renderHeader();
                     renderItinerary();
+                    renderChecklist();
                     renderBudget();
+                    if (state.settings.exchangeRateMode === 'auto' && !state.liveRateFetched) {
+                        fetchLiveExchangeRate(false);
+                    }
                 }, () => enableLocalFallback());
 
-                // 실시간 구독 2: 여행 일정
+                // 업데이트 팝업 확인
+                checkAndShowUpdateModal();
+
+                // 실시간 구독 2: 일정
                 onSnapshot(getColRef('itinerary'), (snap) => {
-                    updateSyncBadge(true);
                     state.itinerary = snap.docs.map(d => ({ ...d.data(), id: d.id }));
                     renderItinerary();
                 }, () => enableLocalFallback());
@@ -754,6 +1597,7 @@
                     state.expenses.forEach(e => {
                         if (!prevIds.has(e.id) && !e.settled) state.selectedExpenseIds.add(e.id);
                     });
+                    renderItinerary();
                     renderBudget();
                 }, () => enableLocalFallback());
 
@@ -773,40 +1617,10 @@
             renderItinerary();
             renderChecklist();
             renderBudget();
-        }
-
-        window.resetToDefaultData = async function() {
-            try {
-                if (state.useLocalFallback) {
-                    state.itinerary = JSON.parse(JSON.stringify(DEFAULT_ITINERARY));
-                    state.checklist = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
-                    renderItinerary();
-                    renderChecklist();
-                } else {
-                    const batch = writeBatch(db);
-                    const oldItin = await getDocs(getColRef('itinerary'));
-                    oldItin.forEach(d => batch.delete(d.ref));
-                    const oldCl = await getDocs(getColRef('checklist'));
-                    oldCl.forEach(d => batch.delete(d.ref));
-                    DEFAULT_ITINERARY.forEach(item => batch.set(getDocRef('itinerary', item.id), item));
-                    DEFAULT_CHECKLIST.forEach(item => batch.set(getDocRef('checklist', item.id), item));
-                    await batch.commit();
-                }
-                closeModal('infoModal');
-                showToast('기본 여행 일정과 체크리스트를 복원했습니다.', 'success');
-            } catch (err) {
-                console.error(err);
-                showToast('복원 중 오류가 발생했습니다.', 'error');
+            checkAndShowUpdateModal();
+            if (state.settings.exchangeRateMode === 'auto' && !state.liveRateFetched) {
+                fetchLiveExchangeRate(false);
             }
-        };
-
-        // ==================== 네비게이션 & 헤더 ====================
-        function renderHeader() {
-            const title = state.settings.tripTitle || DEFAULT_SETTINGS.tripTitle;
-            const subtitle = state.settings.tripSubtitle || DEFAULT_SETTINGS.tripSubtitle;
-            document.getElementById('headerTripTitle').textContent = title;
-            document.getElementById('headerTripSubtitle').textContent = subtitle;
-            document.title = title;
         }
 
         window.switchPage = function(page) {
@@ -887,10 +1701,13 @@
 
             const catColors = {
                 '이동': 'bg-indigo-50 text-indigo-600',
+                '공항': 'bg-violet-50 text-violet-600',
                 '식사': 'bg-orange-50 text-orange-600',
                 '쇼핑': 'bg-pink-50 text-pink-600',
                 '관광': 'bg-sky-50 text-sky-600',
-                '숙소': 'bg-emerald-50 text-emerald-600'
+                '숙소': 'bg-emerald-50 text-emerald-600',
+                '휴식': 'bg-teal-50 text-teal-600',
+                '기타': 'bg-slate-100 text-slate-600'
             };
 
             listEl.innerHTML = items.map((item, idx) => {
@@ -912,8 +1729,32 @@
                         ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-300 text-slate-700"><i class="fa-solid fa-check"></i>완료${manual ? '(수동)' : ''}</span>`
                         : '';
 
-                const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(destPlace + ' Tokyo')}`;
+                const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(formatMapQuery(destPlace))}`;
                 const routeSummary = item.transport?.route || `${prevPlace} → ${destPlace}`;
+
+                // 이 일정과 연동된 지출 내역 조회
+                const linkedExpenses = state.expenses.filter(e => e.itineraryId === item.id);
+                const linkedTotalKrw = linkedExpenses.reduce((sum, e) => sum + toKrwAmount(e), 0);
+                const linkedExpensesHtml = linkedExpenses.length ? `
+                    <div class="mt-2.5 p-2.5 rounded-2xl bg-rose-50/60 border border-rose-100 space-y-1.5">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="font-extrabold text-rose-700"><i class="fa-solid fa-wallet mr-1"></i>이 일정 지출 (${linkedExpenses.length}건)</span>
+                            <span class="font-extrabold text-slate-800">총 ₩${linkedTotalKrw.toLocaleString()}</span>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${linkedExpenses.map(exp => {
+                                const amtText = exp.currency === 'JPY' ? `¥${Number(exp.amount).toLocaleString()}` : `₩${Number(exp.amount).toLocaleString()}`;
+                                return `
+                                    <button type="button" onclick="openExpenseModal('${exp.id}')" class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-white hover:bg-rose-50 border border-rose-200/70 text-[11px] font-bold text-slate-700 transition">
+                                        <span class="truncate max-w-[120px]">${escapeHtml(exp.title)}</span>
+                                        <span class="text-rose-600">${amtText}</span>
+                                        ${exp.settled ? '<i class="fa-solid fa-check text-emerald-500 text-[9px]"></i>' : ''}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                ` : '';
 
                 return `
                 <article class="rounded-3xl p-4 shadow-sm transition ${cardStyle}">
@@ -954,12 +1795,18 @@
                         <i class="fa-solid fa-chevron-right text-xs text-indigo-400 group-hover:translate-x-0.5 transition shrink-0"></i>
                     </button>
 
-                    <!-- 수동 상태 전환 버튼 -->
-                    <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-end gap-1.5">
-                        <span class="text-[10px] text-slate-400 mr-auto">상태 변경</span>
-                        <button type="button" onclick="setItemStatus('${item.id}', 'ongoing')" class="px-2 py-1 rounded-lg text-[10px] font-bold transition ${item.statusOverride === 'ongoing' ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-500 hover:bg-emerald-50 hover:text-emerald-700'}">진행중</button>
-                        <button type="button" onclick="setItemStatus('${item.id}', 'done')" class="px-2 py-1 rounded-lg text-[10px] font-bold transition ${item.statusOverride === 'done' ? 'bg-slate-700 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}">완료</button>
-                        <button type="button" onclick="setItemStatus('${item.id}', 'auto')" class="px-2 py-1 rounded-lg text-[10px] font-bold transition ${!item.statusOverride || item.statusOverride === 'auto' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}">자동</button>
+                    ${linkedExpensesHtml}
+
+                    <!-- 지출 입력 & 수동 상태 전환 버튼 -->
+                    <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-1.5 flex-wrap">
+                        <button type="button" onclick="openExpenseModalForItinerary('${item.id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-extrabold transition">
+                            <i class="fa-solid fa-won-sign text-[10px]"></i> 지출 입력
+                        </button>
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="setItemStatus('${item.id}', 'ongoing')" class="px-2 py-1 rounded-lg text-[10px] font-bold transition ${item.statusOverride === 'ongoing' ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-500 hover:bg-emerald-50 hover:text-emerald-700'}">진행중</button>
+                            <button type="button" onclick="setItemStatus('${item.id}', 'done')" class="px-2 py-1 rounded-lg text-[10px] font-bold transition ${item.statusOverride === 'done' ? 'bg-slate-700 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}">완료</button>
+                            <button type="button" onclick="setItemStatus('${item.id}', 'auto')" class="px-2 py-1 rounded-lg text-[10px] font-bold transition ${!item.statusOverride || item.statusOverride === 'auto' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}">자동</button>
+                        </div>
                     </div>
                 </article>`;
             }).join('');
@@ -969,6 +1816,7 @@
             const target = state.itinerary.find(i => i.id === id);
             if (!target) return;
             try {
+                pushItineraryHistory();
                 if (state.useLocalFallback) {
                     target.statusOverride = statusVal;
                     renderItinerary();
@@ -986,12 +1834,12 @@
             const places = [...new Set(items.map(i => i.place).filter(Boolean))];
             if (places.length < 2) {
                 const q = places[0] || HOTEL_NAME;
-                window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q + ' Tokyo')}`, '_blank');
+                window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(formatMapQuery(q))}`, '_blank');
                 return;
             }
-            const origin = encodeURIComponent(places[0] + ' Tokyo');
-            const dest = encodeURIComponent(places[places.length - 1] + ' Tokyo');
-            const waypoints = places.slice(1, -1).slice(0, 8).map(p => encodeURIComponent(p + ' Tokyo')).join('|');
+            const origin = encodeURIComponent(formatMapQuery(places[0]));
+            const dest = encodeURIComponent(formatMapQuery(places[places.length - 1]));
+            const waypoints = places.slice(1, -1).slice(0, 8).map(p => encodeURIComponent(formatMapQuery(p))).join('|');
             const url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}${waypoints ? `&waypoints=${waypoints}` : ''}&travelmode=transit`;
             window.open(url, '_blank');
         };
@@ -1039,8 +1887,8 @@
             const routeStr = t?.route || `${origin} → ${destination}`;
             const steps = routeStr.split('→').map(s => s.trim()).filter(Boolean);
             const dirflg = mode === 'walking' ? 'w' : 'r';
-            const embedUrl = `https://maps.google.com/maps?saddr=${encodeURIComponent(origin + ' Tokyo')}&daddr=${encodeURIComponent(destination + ' Tokyo')}&dirflg=${dirflg}&output=embed`;
-            const liveUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin + ' Tokyo')}&destination=${encodeURIComponent(destination + ' Tokyo')}&travelmode=${mode}`;
+            const embedUrl = `https://maps.google.com/maps?saddr=${encodeURIComponent(formatMapQuery(origin))}&daddr=${encodeURIComponent(formatMapQuery(destination))}&dirflg=${dirflg}&output=embed`;
+            const liveUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(formatMapQuery(origin))}&destination=${encodeURIComponent(formatMapQuery(destination))}&travelmode=${mode}`;
 
             const stepsHtml = steps.map((step, i) => `
                 <div class="flex items-start gap-2.5">
@@ -1183,14 +2031,14 @@
             };
 
             try {
+                pushItineraryHistory();
                 if (state.useLocalFallback) {
                     if (id) {
-                        const idx = state.itinerary.findIndex(i => i.id === id);
+                        const idx = state.itinerary.findIndex(item => item.id === id);
                         if (idx > -1) state.itinerary[idx] = { ...payload, id };
                     } else {
-                        state.itinerary.push({ ...payload, id: 'loc-' + Date.now() });
+                        state.itinerary.push({ ...payload, id: 'itin-' + Date.now() });
                     }
-                    state.selectedDay = payload.day;
                     renderItinerary();
                 } else {
                     if (id) {
@@ -1198,8 +2046,8 @@
                     } else {
                         await addDoc(getColRef('itinerary'), payload);
                     }
-                    state.selectedDay = payload.day;
                 }
+                state.selectedDay = payload.day;
                 closeModal('itineraryModal');
                 showToast('일정이 저장되었습니다.', 'success');
             } catch (err) {
@@ -1212,8 +2060,9 @@
             const id = document.getElementById('imId').value;
             if (!id) return;
             try {
+                pushItineraryHistory();
                 if (state.useLocalFallback) {
-                    state.itinerary = state.itinerary.filter(i => i.id !== id);
+                    state.itinerary = state.itinerary.filter(item => item.id !== id);
                     renderItinerary();
                 } else {
                     await deleteDoc(getDocRef('itinerary', id));
@@ -1222,7 +2071,7 @@
                 showToast('일정이 삭제되었습니다.', 'info');
             } catch (err) {
                 console.error(err);
-                showToast('삭제에 실패했습니다.', 'error');
+                showToast('일정 삭제에 실패했습니다.', 'error');
             }
         };
 
@@ -1232,60 +2081,137 @@
             renderChecklist();
         };
 
+        window.onChecklistCategoryChange = function() {
+            const cat = document.getElementById('newClCategory').value;
+            document.getElementById('newClScope').value = cat === '예약 필수' ? 'shared' : 'personal';
+        };
+
+        function getChecklistScope(item) {
+            if (item.scope === 'shared' || item.scope === 'personal') return item.scope;
+            return item.category === '예약 필수' ? 'shared' : 'personal';
+        }
+
+        function isChecklistItemDone(item, members) {
+            if (getChecklistScope(item) === 'shared') return Boolean(item.done);
+            const doneBy = item.doneBy || {};
+            return members.every((_, idx) => Boolean(doneBy[String(idx)]));
+        }
+
         function renderChecklist() {
             document.querySelectorAll('.cl-filter-btn').forEach(btn => {
                 const active = btn.dataset.clFilter === state.checklistFilter;
                 btn.className = active
-                    ? 'cl-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-slate-900 text-white'
+                    ? 'cl-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-slate-900 text-white shadow-sm'
                     : 'cl-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
             });
 
-            const total = state.checklist.length;
-            const doneCount = state.checklist.filter(c => c.done).length;
-            const pct = total ? Math.round((doneCount / total) * 100) : 0;
-            document.getElementById('checklistPercent').textContent = `${pct}%`;
-            document.getElementById('checklistCount').textContent = `${doneCount} / ${total} 완료`;
-            document.getElementById('checklistBar').style.width = `${pct}%`;
+            const members = state.settings.members || DEFAULT_SETTINGS.members;
+            let totalChecks = 0;
+            let doneChecks = 0;
+            state.checklist.forEach(item => {
+                if (getChecklistScope(item) === 'shared') {
+                    totalChecks += 1;
+                    if (item.done) doneChecks += 1;
+                } else {
+                    totalChecks += members.length;
+                    const doneBy = item.doneBy || {};
+                    members.forEach((_, idx) => {
+                        if (doneBy[String(idx)]) doneChecks += 1;
+                    });
+                }
+            });
 
-            const filtered = state.checklist
-                .filter(c => state.checklistFilter === '전체' || c.category === state.checklistFilter)
-                .sort((a, b) => Number(a.done) - Number(b.done));
+            const percent = totalChecks ? Math.round((doneChecks / totalChecks) * 100) : 0;
+            document.getElementById('checklistPercent').textContent = `${percent}%`;
+            document.getElementById('checklistCount').textContent = `${doneChecks} / ${totalChecks} 체크 완료`;
+            document.getElementById('checklistBar').style.width = `${percent}%`;
 
-            const badgeColors = {
+            const filtered = state.checklistFilter === '전체'
+                ? state.checklist
+                : state.checklist.filter(c => c.category === state.checklistFilter);
+
+            const sorted = [...filtered].sort((a, b) => Number(isChecklistItemDone(a, members)) - Number(isChecklistItemDone(b, members)));
+            const listEl = document.getElementById('checklistItems');
+
+            if (!sorted.length) {
+                listEl.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-slate-400 text-xs border border-dashed border-slate-200">해당 카테고리에 등록된 항목이 없습니다.</div>`;
+                return;
+            }
+
+            const catBadge = {
                 '예약 필수': 'bg-rose-50 text-rose-600',
                 '준비물': 'bg-sky-50 text-sky-600',
                 '확인사항': 'bg-amber-50 text-amber-700'
             };
 
-            const listEl = document.getElementById('checklistItems');
-            if (!filtered.length) {
-                listEl.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400">해당 카테고리에 항목이 없습니다.</div>`;
-                return;
-            }
+            listEl.innerHTML = sorted.map(item => {
+                const scope = getChecklistScope(item);
+                const fullyDone = isChecklistItemDone(item, members);
 
-            listEl.innerHTML = filtered.map(item => `
-                <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm flex items-center gap-3 ${item.done ? 'opacity-60' : ''}">
-                    <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklistItem('${item.id}', this.checked)" class="w-5 h-5 accent-rose-500 rounded shrink-0 cursor-pointer">
-                    <div class="flex-1 min-w-0">
-                        <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold mb-1 ${badgeColors[item.category] || 'bg-slate-100 text-slate-600'}">${escapeHtml(item.category)}</span>
-                        <div class="text-sm font-semibold ${item.done ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(item.text)}</div>
+                if (scope === 'shared') {
+                    return `
+                        <div class="bg-white rounded-2xl px-3.5 py-3 shadow-sm border border-slate-100 flex items-center gap-3 ${fullyDone ? 'opacity-60' : ''}">
+                            <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklistItem('${item.id}')" class="w-5 h-5 accent-rose-500 rounded cursor-pointer shrink-0">
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-1.5 mb-1">
+                                    <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${catBadge[item.category] || 'bg-slate-100 text-slate-600'}">${escapeHtml(item.category || '예약 필수')}</span>
+                                    <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-600">공용 체크</span>
+                                </div>
+                                <div class="text-sm font-semibold ${fullyDone ? 'line-through text-slate-400' : 'text-slate-800'} break-words">${escapeHtml(item.text)}</div>
+                            </div>
+                            <button type="button" onclick="deleteChecklistItem('${item.id}')" class="w-7 h-7 rounded-xl text-slate-300 hover:text-rose-500 hover:bg-rose-50 flex items-center justify-center transition shrink-0" title="삭제">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    `;
+                }
+
+                const doneBy = item.doneBy || {};
+                const checkedCount = members.filter((_, idx) => Boolean(doneBy[String(idx)])).length;
+
+                return `
+                    <div class="bg-white rounded-2xl px-3.5 py-3 shadow-sm border border-slate-100 space-y-2.5 ${fullyDone ? 'opacity-65' : ''}">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-1.5 mb-1 flex-wrap">
+                                    <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${catBadge[item.category] || 'bg-slate-100 text-slate-600'}">${escapeHtml(item.category || '준비물')}</span>
+                                    <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${fullyDone ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">개인별 ${checkedCount}/${members.length}</span>
+                                </div>
+                                <div class="text-sm font-semibold ${fullyDone ? 'line-through text-slate-400' : 'text-slate-800'} break-words">${escapeHtml(item.text)}</div>
+                            </div>
+                            <button type="button" onclick="deleteChecklistItem('${item.id}')" class="w-7 h-7 rounded-xl text-slate-300 hover:text-rose-500 hover:bg-rose-50 flex items-center justify-center transition shrink-0" title="삭제">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            ${members.map((m, idx) => {
+                                const isChecked = Boolean(doneBy[String(idx)]);
+                                return `
+                                    <button type="button" onclick="togglePersonalChecklistItem('${item.id}', ${idx})" class="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-bold border transition ${
+                                        isChecked
+                                            ? 'bg-emerald-500 text-white border-emerald-500 shadow-sm'
+                                            : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                                    }">
+                                        <i class="fa-solid ${isChecked ? 'fa-circle-check' : 'fa-circle'} text-[11px] ${isChecked ? 'text-white' : 'text-slate-300'}"></i>
+                                        <span class="truncate">${escapeHtml(m)}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
                     </div>
-                    <button type="button" onclick="deleteChecklistItem('${item.id}')" class="w-8 h-8 rounded-xl text-slate-300 hover:text-rose-500 hover:bg-rose-50 flex items-center justify-center transition shrink-0">
-                        <i class="fa-solid fa-trash-can text-xs"></i>
-                    </button>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
         window.addChecklistItem = async function(e) {
             e.preventDefault();
             const textInput = document.getElementById('newClText');
-            const payload = {
-                category: document.getElementById('newClCategory').value,
-                text: textInput.value.trim(),
-                done: false
-            };
-            if (!payload.text) return;
+            const text = textInput.value.trim();
+            const category = document.getElementById('newClCategory').value;
+            const scope = document.getElementById('newClScope').value || 'personal';
+            if (!text) return;
+
+            const payload = { category, scope, text, done: false, doneBy: {}, createdAt: Date.now() };
             try {
                 if (state.useLocalFallback) {
                     state.checklist.push({ ...payload, id: 'cl-' + Date.now() });
@@ -1294,23 +2220,45 @@
                     await addDoc(getColRef('checklist'), payload);
                 }
                 textInput.value = '';
+                showToast('체크리스트에 추가되었습니다.', 'success');
             } catch (err) {
                 console.error(err);
-                showToast('항목 추가에 실패했습니다.', 'error');
+                showToast('추가에 실패했습니다.', 'error');
             }
         };
 
-        window.toggleChecklistItem = async function(id, done) {
+        window.toggleChecklistItem = async function(id) {
+            const target = state.checklist.find(c => c.id === id);
+            if (!target) return;
+            const nextDone = !target.done;
             try {
                 if (state.useLocalFallback) {
-                    const item = state.checklist.find(c => c.id === id);
-                    if (item) item.done = done;
+                    target.done = nextDone;
                     renderChecklist();
                 } else {
-                    await updateDoc(getDocRef('checklist', id), { done });
+                    await updateDoc(getDocRef('checklist', id), { done: nextDone });
                 }
             } catch (err) {
                 console.error(err);
+                showToast('상태 변경에 실패했습니다.', 'error');
+            }
+        };
+
+        window.togglePersonalChecklistItem = async function(id, memberIdx) {
+            const target = state.checklist.find(c => c.id === id);
+            if (!target) return;
+            const key = String(memberIdx);
+            const nextDoneBy = { ...(target.doneBy || {}), [key]: !target.doneBy?.[key] };
+            try {
+                if (state.useLocalFallback) {
+                    target.doneBy = nextDoneBy;
+                    renderChecklist();
+                } else {
+                    await updateDoc(getDocRef('checklist', id), { doneBy: nextDoneBy });
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('개인 체크 변경에 실패했습니다.', 'error');
             }
         };
 
@@ -1322,211 +2270,311 @@
                 } else {
                     await deleteDoc(getDocRef('checklist', id));
                 }
+                showToast('항목이 삭제되었습니다.', 'info');
             } catch (err) {
                 console.error(err);
+                showToast('삭제에 실패했습니다.', 'error');
             }
         };
 
         // ==================== 페이지 3: 예산 & 정산 ====================
-        function toKrw(amount, currency) {
-            const rate = Number(state.settings.exchangeRate) || 920;
-            return currency === 'JPY' ? Math.round((Number(amount) / 100) * rate) : Math.round(Number(amount));
-        }
-
         window.filterBudget = function(cat) {
             state.budgetFilter = cat;
             renderBudget();
         };
 
-        window.toggleExpenseSelect = function(id, checked) {
-            if (checked) state.selectedExpenseIds.add(id);
-            else state.selectedExpenseIds.delete(id);
+        function toKrwAmount(exp) {
+            const rate = Number(state.settings.exchangeRate) || 920;
+            const amt = Number(exp.amount) || 0;
+            return exp.currency === 'JPY' ? Math.round(amt * (rate / 100)) : Math.round(amt);
+        }
+
+        function renderBudget() {
+            document.querySelectorAll('.bg-filter-btn').forEach(btn => {
+                const active = btn.dataset.bgFilter === state.budgetFilter;
+                btn.className = active
+                    ? 'bg-filter-btn px-3 py-1.5 rounded-full text-xs font-bold transition shrink-0 bg-slate-900 text-white shadow-sm'
+                    : 'bg-filter-btn px-3 py-1.5 rounded-full text-xs font-bold transition shrink-0 bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
+            });
+
+            const members = state.settings.members || DEFAULT_SETTINGS.members;
+            const rate = Number(state.settings.exchangeRate) || 920;
+            const modeLabel = state.settings.exchangeRateMode === 'auto' ? '실시간 자동' : '수동';
+
+            // 정산 완료된 항목은 선택 여부와 무관하게 정산 금액 계산에서 제외
+            const selectedUnsettled = state.expenses.filter(e => state.selectedExpenseIds.has(e.id) && !e.settled);
+            const totalKrw = selectedUnsettled.reduce((sum, e) => sum + toKrwAmount(e), 0);
+            const totalJpy = Math.round(totalKrw / (rate / 100));
+
+            document.getElementById('selectedTotalKrw').textContent = `₩${totalKrw.toLocaleString()}`;
+            document.getElementById('selectedTotalJpy').textContent = `약 ¥${totalJpy.toLocaleString()} (100엔 = ${rate}원 · ${modeLabel})`;
+            document.getElementById('selectedCountLabel').textContent = `${selectedUnsettled.length}건 선택 (정산완료 제외)`;
+
+            // 멤버별 지출액 & 부담액 계산
+            const paid = {};
+            const share = {};
+            members.forEach(m => { paid[m] = 0; share[m] = 0; });
+
+            selectedUnsettled.forEach(exp => {
+                const krw = toKrwAmount(exp);
+                const validShared = Array.isArray(exp.sharedWith) && exp.sharedWith.length
+                    ? exp.sharedWith.filter(m => members.includes(m))
+                    : [];
+                const participants = validShared.length ? validShared : members;
+                const perPerson = krw / participants.length;
+
+                if (exp.payer === '공용' || !members.includes(exp.payer)) {
+                    participants.forEach(p => {
+                        paid[p] += perPerson;
+                        share[p] += perPerson;
+                    });
+                } else {
+                    paid[exp.payer] += krw;
+                    participants.forEach(p => {
+                        share[p] += perPerson;
+                    });
+                }
+            });
+
+            const net = {};
+            members.forEach(m => { net[m] = Math.round(paid[m] - share[m]); });
+
+            document.getElementById('memberSummaryGrid').innerHTML = members.map(m => {
+                const n = net[m];
+                const netColor = n > 10 ? 'text-emerald-300' : n < -10 ? 'text-rose-300' : 'text-slate-300';
+                const netLabel = n > 10 ? `+₩${n.toLocaleString()}` : n < -10 ? `-₩${Math.abs(n).toLocaleString()}` : '₩0';
+                return `
+                    <div class="bg-white/10 rounded-xl p-2">
+                        <div class="text-[11px] font-bold text-slate-200 truncate">${escapeHtml(m)}</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">부담 ₩${Math.round(share[m]).toLocaleString()}</div>
+                        <div class="text-xs font-extrabold mt-0.5 ${netColor}">${netLabel}</div>
+                    </div>
+                `;
+            }).join('');
+
+            // 최소 송금 안내 계산
+            const debtors = members.filter(m => net[m] < -10).map(m => ({ name: m, amt: -net[m] })).sort((a, b) => b.amt - a.amt);
+            const creditors = members.filter(m => net[m] > 10).map(m => ({ name: m, amt: net[m] })).sort((a, b) => b.amt - a.amt);
+            const transfers = [];
+            let di = 0, ci = 0;
+            while (di < debtors.length && ci < creditors.length) {
+                const sendAmt = Math.min(debtors[di].amt, creditors[ci].amt);
+                if (sendAmt > 10) {
+                    transfers.push(`${escapeHtml(debtors[di].name)} → ${escapeHtml(creditors[ci].name)} : ₩${Math.round(sendAmt).toLocaleString()} 송금`);
+                }
+                debtors[di].amt -= sendAmt;
+                creditors[ci].amt -= sendAmt;
+                if (debtors[di].amt <= 10) di++;
+                if (creditors[ci].amt <= 10) ci++;
+            }
+
+            document.getElementById('transferPlan').innerHTML = transfers.length
+                ? transfers.map(t => `<div><i class="fa-solid fa-paper-plane mr-1.5"></i>${t}</div>`).join('')
+                : `<div class="text-slate-300 font-normal">정산할 송금 내역이 없습니다.</div>`;
+
+            // 카톡 복사용 최신 정산 스냅샷 저장
+            state.lastSettlementSummary = {
+                totalKrw,
+                totalJpy,
+                rate,
+                count: selectedUnsettled.length,
+                members,
+                share,
+                net,
+                transfers
+            };
+
+            // 카테고리별 지출 비율 요약 바 렌더링 (전체 지출 기준)
+            const catCard = document.getElementById('categorySummaryCard');
+            const catTotals = {};
+            let grandTotalKrw = 0;
+            state.expenses.forEach(exp => {
+                const k = toKrwAmount(exp);
+                const c = exp.category || '기타';
+                catTotals[c] = (catTotals[c] || 0) + k;
+                grandTotalKrw += k;
+            });
+
+            if (grandTotalKrw > 0 && catCard) {
+                catCard.classList.remove('hidden');
+                document.getElementById('categorySummaryTotal').textContent = `전체 지출 ₩${grandTotalKrw.toLocaleString()}`;
+                const catPalette = {
+                    '항공': { bar: 'bg-violet-500', dot: 'bg-violet-500' },
+                    '숙박': { bar: 'bg-emerald-500', dot: 'bg-emerald-500' },
+                    '식비': { bar: 'bg-orange-500', dot: 'bg-orange-500' },
+                    '교통': { bar: 'bg-indigo-500', dot: 'bg-indigo-500' },
+                    '쇼핑': { bar: 'bg-pink-500', dot: 'bg-pink-500' },
+                    '티켓': { bar: 'bg-sky-500', dot: 'bg-sky-500' },
+                    '기타': { bar: 'bg-slate-400', dot: 'bg-slate-400' }
+                };
+                const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+                document.getElementById('categoryRatioBar').innerHTML = sortedCats.map(([cat, amt]) => {
+                    const pct = Math.max(2, (amt / grandTotalKrw) * 100);
+                    const color = catPalette[cat]?.bar || 'bg-slate-400';
+                    return `<div class="${color} h-full transition-all" style="width:${pct}%" title="${escapeHtml(cat)}: ₩${amt.toLocaleString()}"></div>`;
+                }).join('');
+                document.getElementById('categoryRatioLegend').innerHTML = sortedCats.map(([cat, amt]) => {
+                    const pct = Math.round((amt / grandTotalKrw) * 100);
+                    const dot = catPalette[cat]?.dot || 'bg-slate-400';
+                    return `
+                        <button type="button" onclick="filterBudget('${escapeHtml(cat)}')" class="inline-flex items-center gap-1.5 px-2 py-1 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 text-slate-700 font-semibold transition">
+                            <span class="w-2 h-2 rounded-full ${dot} shrink-0"></span>
+                            <span>${escapeHtml(cat)}</span>
+                            <span class="font-extrabold text-slate-900">${pct}%</span>
+                            <span class="text-[10px] text-slate-400">₩${amt.toLocaleString()}</span>
+                        </button>
+                    `;
+                }).join('');
+            } else if (catCard) {
+                catCard.classList.add('hidden');
+            }
+
+            // 지출 내역 리스트 렌더링
+            const filtered = state.budgetFilter === '전체'
+                ? state.expenses
+                : state.expenses.filter(e => e.category === state.budgetFilter);
+            const sorted = [...filtered].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            const listEl = document.getElementById('expenseList');
+
+            if (!sorted.length) {
+                listEl.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-slate-400 text-xs border border-dashed border-slate-200">등록된 지출 내역이 없습니다. 우측 상단 <strong>지출 입력</strong> 버튼을 눌러보세요!</div>`;
+                return;
+            }
+
+            listEl.innerHTML = sorted.map(exp => {
+                const isSelected = state.selectedExpenseIds.has(exp.id);
+                const isSettled = Boolean(exp.settled);
+                const krw = toKrwAmount(exp);
+                const origLabel = exp.currency === 'JPY'
+                    ? `¥${Number(exp.amount).toLocaleString()} (₩${krw.toLocaleString()})`
+                    : `₩${Number(exp.amount).toLocaleString()}`;
+                const sharedList = Array.isArray(exp.sharedWith) && exp.sharedWith.length ? exp.sharedWith : null;
+                const sharedText = sharedList ? `함께: ${sharedList.join(', ')}` : '함께: 전원(다같이)';
+                const linkedItin = exp.itineraryId ? state.itinerary.find(i => i.id === exp.itineraryId) : null;
+
+                return `
+                    <div class="bg-white rounded-2xl p-3.5 shadow-sm border transition ${isSettled ? 'border-emerald-200 bg-emerald-50/20 opacity-75' : isSelected ? 'border-slate-900/30 ring-1 ring-slate-900/10' : 'border-slate-100'} flex items-start gap-3">
+                        <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleExpenseSelection('${exp.id}')" class="mt-1 w-5 h-5 accent-rose-500 rounded cursor-pointer shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">${escapeHtml(exp.category || '기타')}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${exp.payer === '공용' ? 'bg-indigo-50 text-indigo-600' : 'bg-amber-50 text-amber-700'}">결제: ${escapeHtml(exp.payer || '공용')}</span>
+                                ${linkedItin ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700"><i class="fa-regular fa-calendar mr-0.5"></i>${linkedItin.day}일차 연동</span>` : ''}
+                                ${isSettled ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700"><i class="fa-solid fa-check mr-0.5"></i>정산완료</span>` : ''}
+                            </div>
+                            <button type="button" onclick="openExpenseModal('${exp.id}')" class="mt-1 text-left w-full group">
+                                <div class="text-sm font-extrabold ${isSettled ? 'line-through text-slate-400' : 'text-slate-900 group-hover:text-rose-600'} truncate">${escapeHtml(exp.title)}</div>
+                                <div class="text-xs font-bold text-slate-700 mt-0.5">${origLabel}</div>
+                                <div class="text-[11px] text-slate-400 mt-0.5 truncate">${escapeHtml(sharedText)}</div>
+                            </button>
+                        </div>
+                        <div class="flex flex-col items-end gap-1.5 shrink-0">
+                            <button type="button" onclick="toggleExpenseSettled('${exp.id}')" class="px-2.5 py-1 rounded-xl text-[10px] font-bold transition ${isSettled ? 'bg-emerald-500 text-white hover:bg-emerald-600' : 'bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700'}">
+                                ${isSettled ? '✓ 정산완료' : '미정산'}
+                            </button>
+                            <button type="button" onclick="openExpenseModal('${exp.id}')" class="text-[11px] text-slate-400 hover:text-slate-700 px-2 py-0.5 rounded-lg hover:bg-slate-100">수정</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.toggleExpenseSelection = function(id) {
+            if (state.selectedExpenseIds.has(id)) state.selectedExpenseIds.delete(id);
+            else state.selectedExpenseIds.add(id);
             renderBudget();
         };
 
         window.selectExpensesMode = function(mode) {
-            if (mode === 'none') {
-                state.selectedExpenseIds.clear();
-            } else if (mode === 'all') {
+            state.selectedExpenseIds.clear();
+            if (mode === 'all') {
                 state.expenses.forEach(e => state.selectedExpenseIds.add(e.id));
             } else if (mode === 'unsettled') {
-                state.selectedExpenseIds.clear();
                 state.expenses.filter(e => !e.settled).forEach(e => state.selectedExpenseIds.add(e.id));
             }
             renderBudget();
         };
 
         window.toggleExpenseSettled = async function(id) {
-            const item = state.expenses.find(e => e.id === id);
-            if (!item) return;
-            const nextVal = !item.settled;
+            const target = state.expenses.find(e => e.id === id);
+            if (!target) return;
+            const nextSettled = !target.settled;
             try {
                 if (state.useLocalFallback) {
-                    item.settled = nextVal;
+                    target.settled = nextSettled;
+                    renderItinerary();
                     renderBudget();
                 } else {
-                    await updateDoc(getDocRef('expenses', id), { settled: nextVal });
+                    await updateDoc(getDocRef('expenses', id), { settled: nextSettled });
                 }
-                showToast(nextVal ? '정산 완료 처리되었습니다 (정산 계산 제외)' : '미정산으로 변경되었습니다.', 'info');
+                showToast(nextSettled ? '정산 완료 처리되었습니다.' : '미정산으로 변경되었습니다.', 'info');
             } catch (err) {
                 console.error(err);
+                showToast('상태 변경에 실패했습니다.', 'error');
             }
         };
 
         window.markSelectedSettled = async function() {
-            const ids = [...state.selectedExpenseIds].filter(id => {
-                const item = state.expenses.find(e => e.id === id);
-                return item && !item.settled;
-            });
-            if (!ids.length) {
-                showToast('정산 완료할 미정산 항목을 선택해 주세요.', 'info');
+            const targets = state.expenses.filter(e => state.selectedExpenseIds.has(e.id) && !e.settled);
+            if (!targets.length) {
+                showToast('정산 완료할 미정산 항목을 먼저 선택해 주세요.', 'info');
                 return;
             }
             try {
                 if (state.useLocalFallback) {
-                    ids.forEach(id => {
-                        const item = state.expenses.find(e => e.id === id);
-                        if (item) item.settled = true;
-                    });
+                    targets.forEach(t => { t.settled = true; });
+                    renderItinerary();
                     renderBudget();
                 } else {
                     const batch = writeBatch(db);
-                    ids.forEach(id => batch.update(getDocRef('expenses', id), { settled: true }));
+                    targets.forEach(t => batch.update(getDocRef('expenses', t.id), { settled: true }));
                     await batch.commit();
                 }
-                showToast(`${ids.length}건이 정산 완료 처리되었습니다.`, 'success');
+                showToast(`${targets.length}건이 정산 완료 처리되었습니다.`, 'success');
             } catch (err) {
                 console.error(err);
-                showToast('일괄 처리에 실패했습니다.', 'error');
+                showToast('일괄 정산 처리에 실패했습니다.', 'error');
             }
         };
 
-        function renderBudget() {
-            document.querySelectorAll('.bg-filter-btn').forEach(btn => {
-                const active = btn.dataset.bgFilter === state.budgetFilter;
-                btn.className = active
-                    ? 'bg-filter-btn px-3 py-1.5 rounded-full text-xs font-bold transition shrink-0 bg-slate-900 text-white'
-                    : 'bg-filter-btn px-3 py-1.5 rounded-full text-xs font-bold transition shrink-0 bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
-            });
-
-            const members = state.settings.members || DEFAULT_SETTINGS.members;
-            const rate = Number(state.settings.exchangeRate) || 920;
-
-            // 정산 계산 대상: 체크박스로 선택되었고 + 정산 완료가 아닌 항목만 포함
-            const activeItems = state.expenses.filter(e => state.selectedExpenseIds.has(e.id) && !e.settled);
-
-            let totalKrw = 0;
-            const paid = {};
-            const owed = {};
-            members.forEach(m => { paid[m] = 0; owed[m] = 0; });
-
-            activeItems.forEach(e => {
-                const krw = toKrw(e.amount, e.currency);
-                totalKrw += krw;
-
-                const participants = (Array.isArray(e.sharedWith) && e.sharedWith.length > 0)
-                    ? e.sharedWith.filter(m => members.includes(m))
-                    : members;
-                const splitList = participants.length ? participants : members;
-                const share = krw / splitList.length;
-
-                splitList.forEach(m => { owed[m] += share; });
-                if (members.includes(e.payer)) {
-                    paid[e.payer] += krw;
-                } else {
-                    // 공용 경비로 결제된 경우 참여자 전원 균등 분담(정산 차액 0)
-                    splitList.forEach(m => { paid[m] += share; });
+        function updateLinkedItineraryUI(itineraryId) {
+            const box = document.getElementById('emLinkedItinerary');
+            const textEl = document.getElementById('emLinkedItineraryText');
+            document.getElementById('emItineraryId').value = itineraryId || '';
+            if (itineraryId) {
+                const itin = state.itinerary.find(i => i.id === itineraryId);
+                if (itin) {
+                    textEl.textContent = `${itin.day}일차 ${itin.time} · ${itin.title}`;
+                    box.classList.remove('hidden');
+                    return;
                 }
-            });
-
-            document.getElementById('selectedTotalKrw').textContent = `₩${totalKrw.toLocaleString()}`;
-            document.getElementById('selectedTotalJpy').textContent = `약 ¥${Math.round((totalKrw / rate) * 100).toLocaleString()} (환율 100엔 = ${rate}원)`;
-            document.getElementById('selectedCountLabel').textContent = `${activeItems.length}건 정산 중 (정산완료 자동 제외)`;
-
-            // 멤버별 부담/차액 카드
-            const net = members.map(m => ({ name: m, paid: Math.round(paid[m]), owed: Math.round(owed[m]), diff: Math.round(paid[m] - owed[m]) }));
-            document.getElementById('memberSummaryGrid').innerHTML = net.map(n => `
-                <div class="bg-white/10 rounded-xl p-2">
-                    <div class="text-[11px] font-bold text-slate-200 truncate">${escapeHtml(n.name)}</div>
-                    <div class="text-[10px] text-slate-400">부담 ₩${n.owed.toLocaleString()}</div>
-                    <div class="text-xs font-extrabold mt-0.5 ${n.diff > 0 ? 'text-emerald-300' : n.diff < 0 ? 'text-rose-300' : 'text-slate-300'}">
-                        ${n.diff > 0 ? '+' : ''}₩${n.diff.toLocaleString()}
-                    </div>
-                </div>
-            `).join('');
-
-            // 최적 송금 안내 계산
-            const debtors = net.filter(n => n.diff < -10).map(n => ({ ...n, remain: -n.diff }));
-            const creditors = net.filter(n => n.diff > 10).map(n => ({ ...n, remain: n.diff }));
-            const transfers = [];
-            let i = 0, j = 0;
-            while (i < debtors.length && j < creditors.length) {
-                const amt = Math.min(debtors[i].remain, creditors[j].remain);
-                if (amt > 10) {
-                    transfers.push(`${escapeHtml(debtors[i].name)} → ${escapeHtml(creditors[j].name)} : ₩${Math.round(amt).toLocaleString()}`);
-                }
-                debtors[i].remain -= amt;
-                creditors[j].remain -= amt;
-                if (debtors[i].remain <= 10) i++;
-                if (creditors[j].remain <= 10) j++;
             }
-            document.getElementById('transferPlan').innerHTML = transfers.length
-                ? transfers.map(t => `<div><i class="fa-solid fa-paper-plane mr-1.5"></i>${t}</div>`).join('')
-                : `<div class="text-slate-300 font-normal">정산할 차액이 없습니다.</div>`;
-
-            // 지출 리스트 렌더링
-            const filtered = state.expenses
-                .filter(e => state.budgetFilter === '전체' || e.category === state.budgetFilter)
-                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-            const listEl = document.getElementById('expenseList');
-            if (!filtered.length) {
-                listEl.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center text-xs text-slate-400 border border-dashed border-slate-200">입력된 지출 내역이 없습니다. <strong>지출 입력</strong> 버튼을 눌러보세요!</div>`;
-                return;
-            }
-
-            listEl.innerHTML = filtered.map(e => {
-                const checked = state.selectedExpenseIds.has(e.id);
-                const krw = toKrw(e.amount, e.currency);
-                const sharedLabel = (Array.isArray(e.sharedWith) && e.sharedWith.length > 0 && e.sharedWith.length < members.length)
-                    ? `함께: ${e.sharedWith.join(', ')}`
-                    : '다같이 (전원)';
-
-                return `
-                <div class="bg-white rounded-2xl p-3.5 border shadow-sm transition ${e.settled ? 'border-emerald-200 bg-emerald-50/30 opacity-80' : checked ? 'border-slate-900' : 'border-slate-100'}">
-                    <div class="flex items-start gap-3">
-                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleExpenseSelect('${e.id}', this.checked)" class="w-5 h-5 mt-0.5 accent-slate-900 rounded shrink-0 cursor-pointer">
-                        <div class="flex-1 min-w-0 cursor-pointer" onclick="openExpenseModal('${e.id}')">
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">${escapeHtml(e.category)}</span>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${e.payer === '공용' ? 'bg-indigo-50 text-indigo-600' : 'bg-rose-50 text-rose-600'}">${escapeHtml(e.payer)} 결제</span>
-                                <span class="text-[10px] font-semibold text-slate-500">${escapeHtml(sharedLabel)}</span>
-                            </div>
-                            <div class="text-sm font-extrabold mt-1 ${e.settled ? 'line-through text-slate-500' : 'text-slate-900'}">${escapeHtml(e.title)}</div>
-                        </div>
-                        <div class="text-right shrink-0 space-y-1">
-                            <div class="text-sm font-extrabold text-slate-900">${e.currency === 'JPY' ? `¥${Number(e.amount).toLocaleString()}` : `₩${Number(e.amount).toLocaleString()}`}</div>
-                            ${e.currency === 'JPY' ? `<div class="text-[10px] text-slate-400">₩${krw.toLocaleString()}</div>` : ''}
-                            <button type="button" onclick="toggleExpenseSettled('${e.id}')" class="px-2 py-0.5 rounded-lg text-[10px] font-bold transition ${e.settled ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-500 hover:bg-emerald-100 hover:text-emerald-700'}">
-                                ${e.settled ? '✓ 정산완료' : '미정산'}
-                            </button>
-                        </div>
-                    </div>
-                </div>`;
-            }).join('');
+            box.classList.add('hidden');
         }
 
-        window.openExpenseModal = function(id = null) {
+        window.clearLinkedItinerary = function() {
+            updateLinkedItineraryUI('');
+        };
+
+        window.openExpenseModalForItinerary = function(itemId) {
+            openExpenseModal(null, itemId);
+        };
+
+        window.openExpenseModal = function(id = null, presetItineraryId = null) {
             const members = state.settings.members || DEFAULT_SETTINGS.members;
             const payerSelect = document.getElementById('emPayer');
-            payerSelect.innerHTML = [...members, '공용'].map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m === '공용' ? '공용 경비' : m)}</option>`).join('');
+            payerSelect.innerHTML = [
+                ...members.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`),
+                `<option value="공용">공용 (공금)</option>`
+            ].join('');
 
+            const sharedContainer = document.getElementById('emSharedWithContainer');
             const existing = id ? state.expenses.find(e => e.id === id) : null;
-            const sharedSet = new Set(existing?.sharedWith || []);
+            const selectedShared = new Set(Array.isArray(existing?.sharedWith) ? existing.sharedWith : []);
 
-            document.getElementById('emSharedWithContainer').innerHTML = members.map(m => `
-                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer">
-                    <input type="checkbox" name="emSharedMember" value="${escapeHtml(m)}" ${sharedSet.has(m) ? 'checked' : ''} class="accent-rose-500">
+            sharedContainer.innerHTML = members.map(m => `
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer hover:bg-slate-50">
+                    <input type="checkbox" name="emSharedWith" value="${escapeHtml(m)}" ${selectedShared.has(m) ? 'checked' : ''} class="w-4 h-4 accent-slate-900 rounded">
                     <span>${escapeHtml(m)}</span>
                 </label>
             `).join('');
@@ -1534,23 +2582,27 @@
             if (existing) {
                 document.getElementById('emHeading').textContent = '지출 수정';
                 document.getElementById('emId').value = existing.id;
-                document.getElementById('emTitle').value = existing.title;
-                document.getElementById('emCategory').value = existing.category;
-                payerSelect.value = existing.payer;
-                document.getElementById('emAmount').value = existing.amount;
-                document.getElementById('emCurrency').value = existing.currency;
-                document.getElementById('emSettled').checked = !!existing.settled;
+                document.getElementById('emTitle').value = existing.title || '';
+                document.getElementById('emCategory').value = existing.category || '식비';
+                payerSelect.value = existing.payer || members[0];
+                document.getElementById('emAmount').value = existing.amount || '';
+                document.getElementById('emCurrency').value = existing.currency || 'JPY';
+                document.getElementById('emSettled').checked = Boolean(existing.settled);
                 document.getElementById('emDeleteBtn').classList.remove('hidden');
+                updateLinkedItineraryUI(existing.itineraryId || '');
             } else {
-                document.getElementById('emHeading').textContent = '지출 입력';
+                const presetItin = presetItineraryId ? state.itinerary.find(i => i.id === presetItineraryId) : null;
+                const catMap = { '식사': '식비', '이동': '교통', '공항': '항공', '쇼핑': '쇼핑', '숙소': '숙소', '관광': '티켓', '휴식': '식비', '기타': '기타' };
+                document.getElementById('emHeading').textContent = presetItin ? '일정 지출 입력' : '지출 입력';
                 document.getElementById('emId').value = '';
-                document.getElementById('emTitle').value = '';
-                document.getElementById('emCategory').value = '식비';
+                document.getElementById('emTitle').value = presetItin ? (presetItin.title || presetItin.place || '') : '';
+                document.getElementById('emCategory').value = presetItin ? (catMap[presetItin.category] || '기타') : '식비';
                 payerSelect.value = members[0];
                 document.getElementById('emAmount').value = '';
                 document.getElementById('emCurrency').value = 'JPY';
                 document.getElementById('emSettled').checked = false;
                 document.getElementById('emDeleteBtn').classList.add('hidden');
+                updateLinkedItineraryUI(presetItineraryId || '');
             }
             document.getElementById('expenseModal').classList.remove('hidden');
         };
@@ -1558,7 +2610,8 @@
         window.saveExpenseItem = async function(e) {
             e.preventDefault();
             const id = document.getElementById('emId').value;
-            const sharedWith = [...document.querySelectorAll('input[name="emSharedMember"]:checked')].map(el => el.value);
+            const sharedChecked = [...document.querySelectorAll('input[name="emSharedWith"]:checked')].map(el => el.value);
+            const existing = state.expenses.find(item => item.id === id);
 
             const payload = {
                 title: document.getElementById('emTitle').value.trim(),
@@ -1566,66 +2619,89 @@
                 payer: document.getElementById('emPayer').value,
                 amount: Number(document.getElementById('emAmount').value),
                 currency: document.getElementById('emCurrency').value,
-                sharedWith, // 빈 배열이면 전원(다같이) 적용
+                sharedWith: sharedChecked,
                 settled: document.getElementById('emSettled').checked,
-                createdAt: Date.now()
+                itineraryId: document.getElementById('emItineraryId').value || null,
+                createdAt: existing?.createdAt || Date.now()
             };
 
             try {
                 if (state.useLocalFallback) {
                     if (id) {
-                        const idx = state.expenses.findIndex(x => x.id === id);
+                        const idx = state.expenses.findIndex(item => item.id === id);
                         if (idx > -1) state.expenses[idx] = { ...payload, id };
                     } else {
                         const newId = 'exp-' + Date.now();
                         state.expenses.push({ ...payload, id: newId });
                         if (!payload.settled) state.selectedExpenseIds.add(newId);
                     }
+                    renderItinerary();
                     renderBudget();
                 } else {
                     if (id) {
                         await setDoc(getDocRef('expenses', id), payload, { merge: true });
                     } else {
-                        const ref = await addDoc(getColRef('expenses'), payload);
-                        if (!payload.settled) state.selectedExpenseIds.add(ref.id);
+                        const docRef = await addDoc(getColRef('expenses'), payload);
+                        if (!payload.settled) state.selectedExpenseIds.add(docRef.id);
                     }
                 }
                 closeModal('expenseModal');
-                showToast('지출 내역이 저장되었습니다.', 'success');
+                showToast('지출 내역이 Budget 탭에 반영되었습니다.', 'success');
             } catch (err) {
                 console.error(err);
-                showToast('저장에 실패했습니다.', 'error');
+                showToast('지출 저장에 실패했습니다.', 'error');
             }
+        };
+
+        window.copySettlementText = function() {
+            const s = state.lastSettlementSummary;
+            if (!s || !s.count) {
+                showToast('복사할 미정산 항목을 먼저 선택해 주세요.', 'info');
+                return;
+            }
+            const title = state.settings.tripTitle || 'TOKYO 2027';
+            const lines = [
+                `[${title} 정산 안내]`,
+                `• 선택 미정산 내역: ${s.count}건`,
+                `• 총액: ₩${s.totalKrw.toLocaleString()} (약 ¥${s.totalJpy.toLocaleString()} / 100엔=${s.rate}원)`,
+                '',
+                '[1인별 부담 금액]',
+                ...s.members.map(m => `• ${m}: ₩${Math.round(s.share[m]).toLocaleString()}`),
+                '',
+                '[송금 안내]',
+                ...(s.transfers.length ? s.transfers.map(t => `• ${t.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')}`) : ['• 송금할 내역이 없습니다.'])
+            ];
+            copyToClipboard(lines.join('\n'), '카톡 공유용 정산 결과가 복사되었습니다!');
         };
 
         window.deleteExpenseItem = async function() {
             const id = document.getElementById('emId').value;
             if (!id) return;
             try {
+                state.selectedExpenseIds.delete(id);
                 if (state.useLocalFallback) {
-                    state.expenses = state.expenses.filter(e => e.id !== id);
-                    state.selectedExpenseIds.delete(id);
+                    state.expenses = state.expenses.filter(item => item.id !== id);
+                    renderItinerary();
                     renderBudget();
                 } else {
                     await deleteDoc(getDocRef('expenses', id));
-                    state.selectedExpenseIds.delete(id);
                 }
                 closeModal('expenseModal');
                 showToast('지출 내역이 삭제되었습니다.', 'info');
             } catch (err) {
                 console.error(err);
+                showToast('삭제에 실패했습니다.', 'error');
             }
         };
 
-        // ==================== 설정 모달 (멤버/환율 & 제목/세부내용) ====================
+        // ==================== 여행 제목 & 세부 내용 수정 ====================
         window.openHeaderEditModal = function() {
-            const subs = state.settings.daySubheadings || DEFAULT_SETTINGS.daySubheadings;
             document.getElementById('editTripTitle').value = state.settings.tripTitle || DEFAULT_SETTINGS.tripTitle;
             document.getElementById('editTripSubtitle').value = state.settings.tripSubtitle || DEFAULT_SETTINGS.tripSubtitle;
-            document.getElementById('editDaySub1').value = subs[1] ?? DAY_META[1].sub;
-            document.getElementById('editDaySub2').value = subs[2] ?? DAY_META[2].sub;
-            document.getElementById('editDaySub3').value = subs[3] ?? DAY_META[3].sub;
-            document.getElementById('editDaySub4').value = subs[4] ?? DAY_META[4].sub;
+            const subs = state.settings.daySubheadings || DEFAULT_SETTINGS.daySubheadings;
+            [1, 2, 3, 4].forEach(d => {
+                document.getElementById(`editDaySub${d}`).value = subs[d] !== undefined ? subs[d] : DAY_META[d].sub;
+            });
             document.getElementById('headerEditModal').classList.remove('hidden');
         };
 
@@ -1650,10 +2726,92 @@
                 renderHeader();
                 renderItinerary();
                 closeModal('headerEditModal');
-                showToast('여행 제목과 세부 내용이 저장되었습니다.', 'success');
+                showToast('여행 제목과 세부 내용이 수정되었습니다.', 'success');
             } catch (err) {
                 console.error(err);
                 showToast('저장에 실패했습니다.', 'error');
+            }
+        };
+
+        // ==================== 실시간 환율 조회 & 멤버/환율 설정 ====================
+        window.fetchLiveExchangeRate = async function(showFeedback = false) {
+            const statusEl = document.getElementById('rateStatusText');
+            const refreshBtn = document.getElementById('refreshRateBtn');
+            if (statusEl) statusEl.textContent = '실시간 환율을 불러오는 중...';
+            if (refreshBtn) refreshBtn.disabled = true;
+
+            try {
+                let krwPerJpy = null;
+                // 1차: Frankfurter API (ECB 기준)
+                try {
+                    const res = await fetch('https://api.frankfurter.app/latest?from=JPY&to=KRW');
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data?.rates?.KRW) krwPerJpy = Number(data.rates.KRW);
+                    }
+                } catch (_) {}
+
+                // 2차 백업: open.er-api.com
+                if (!krwPerJpy) {
+                    const res2 = await fetch('https://open.er-api.com/v6/latest/JPY');
+                    if (res2.ok) {
+                        const data2 = await res2.json();
+                        if (data2?.rates?.KRW) krwPerJpy = Number(data2.rates.KRW);
+                    }
+                }
+
+                if (!krwPerJpy) throw new Error('환율 데이터를 가져올 수 없습니다.');
+
+                const rate100 = Number((krwPerJpy * 100).toFixed(1));
+                const now = new Date();
+                const updatedAt = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+                state.liveRateFetched = true;
+                state.settings.exchangeRate = rate100;
+                state.settings.exchangeRateUpdatedAt = updatedAt;
+
+                const modalOpen = !document.getElementById('settingsModal').classList.contains('hidden');
+                if (modalOpen && document.getElementById('setRateModeInput').value === 'auto') {
+                    document.getElementById('setRate').value = rate100;
+                }
+                if (statusEl) statusEl.textContent = `실시간 환율 적용됨: 100엔 = ${rate100}원 (${updatedAt} 기준)`;
+                renderBudget();
+                if (showFeedback) showToast(`현재 환율(100엔 = ${rate100}원)을 불러왔습니다.`, 'success');
+            } catch (err) {
+                console.warn('Live exchange rate fetch failed:', err);
+                if (statusEl) statusEl.textContent = '실시간 환율 조회 실패 — 기존 환율 유지 또는 수동 입력을 이용해 주세요.';
+                if (showFeedback) showToast('실시간 환율을 불러오지 못했습니다.', 'error');
+            } finally {
+                if (refreshBtn) refreshBtn.disabled = false;
+            }
+        };
+
+        window.setRateMode = function(mode) {
+            document.getElementById('setRateModeInput').value = mode;
+            const autoBtn = document.getElementById('rateModeAutoBtn');
+            const manualBtn = document.getElementById('rateModeManualBtn');
+            const rateInput = document.getElementById('setRate');
+            const refreshBtn = document.getElementById('refreshRateBtn');
+            const statusEl = document.getElementById('rateStatusText');
+
+            if (mode === 'auto') {
+                autoBtn.className = 'px-2.5 py-1 rounded-lg transition bg-white text-indigo-600 shadow-sm';
+                manualBtn.className = 'px-2.5 py-1 rounded-lg transition text-slate-500';
+                rateInput.readOnly = true;
+                rateInput.className = 'flex-1 px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-200 font-bold text-slate-600 cursor-not-allowed';
+                refreshBtn.classList.remove('hidden');
+                statusEl.textContent = state.settings.exchangeRateUpdatedAt
+                    ? `실시간 환율 적용됨: 100엔 = ${state.settings.exchangeRate}원 (${state.settings.exchangeRateUpdatedAt} 기준)`
+                    : '자동 선택 시 현재 실시간 환율을 불러옵니다.';
+                fetchLiveExchangeRate(false);
+            } else {
+                autoBtn.className = 'px-2.5 py-1 rounded-lg transition text-slate-500';
+                manualBtn.className = 'px-2.5 py-1 rounded-lg transition bg-white text-slate-900 shadow-sm';
+                rateInput.readOnly = false;
+                rateInput.className = 'flex-1 px-3 py-2.5 rounded-xl bg-white border border-slate-200 font-bold text-slate-900';
+                refreshBtn.classList.add('hidden');
+                statusEl.textContent = '원하는 기준 환율(100엔당 원화)을 직접 입력해 주세요.';
+                rateInput.focus();
             }
         };
 
@@ -1663,28 +2821,71 @@
             document.getElementById('setMember2').value = m[1] || '친구2';
             document.getElementById('setMember3').value = m[2] || '친구3';
             document.getElementById('setRate').value = state.settings.exchangeRate || 920;
+            const mode = state.settings.exchangeRateMode || 'auto';
             document.getElementById('settingsModal').classList.remove('hidden');
+            setRateMode(mode);
         };
 
         window.saveSettings = async function(e) {
             e.preventDefault();
+            const mode = document.getElementById('setRateModeInput').value || 'auto';
+            const oldMembers = state.settings.members || DEFAULT_SETTINGS.members;
+            const newMembers = [
+                document.getElementById('setMember1').value.trim() || '친구1',
+                document.getElementById('setMember2').value.trim() || '친구2',
+                document.getElementById('setMember3').value.trim() || '친구3'
+            ];
+
+            // 변경된 멤버 이름 매핑 생성 (기존 지출 내역 자동 연동용)
+            const renameMap = {};
+            oldMembers.forEach((oldName, idx) => {
+                if (oldName && newMembers[idx] && oldName !== newMembers[idx]) {
+                    renameMap[oldName] = newMembers[idx];
+                }
+            });
+
             const newSettings = {
                 ...state.settings,
-                members: [
-                    document.getElementById('setMember1').value.trim() || '친구1',
-                    document.getElementById('setMember2').value.trim() || '친구2',
-                    document.getElementById('setMember3').value.trim() || '친구3'
-                ],
+                members: newMembers,
+                exchangeRateMode: mode,
                 exchangeRate: Number(document.getElementById('setRate').value) || 920
             };
+
             try {
                 state.settings = newSettings;
-                if (!state.useLocalFallback) {
-                    await setDoc(getMetaDocRef(), { settings: newSettings }, { merge: true });
+                const changedExpenses = [];
+                if (Object.keys(renameMap).length) {
+                    state.expenses.forEach(exp => {
+                        let modified = false;
+                        const nextPayer = renameMap[exp.payer] || exp.payer;
+                        if (nextPayer !== exp.payer) modified = true;
+                        const nextShared = Array.isArray(exp.sharedWith)
+                            ? exp.sharedWith.map(name => {
+                                if (renameMap[name]) { modified = true; return renameMap[name]; }
+                                return name;
+                            })
+                            : [];
+                        if (modified) {
+                            exp.payer = nextPayer;
+                            exp.sharedWith = nextShared;
+                            changedExpenses.push({ id: exp.id, payer: nextPayer, sharedWith: nextShared });
+                        }
+                    });
                 }
+
+                if (!state.useLocalFallback) {
+                    const batch = writeBatch(db);
+                    batch.set(getMetaDocRef(), { settings: newSettings }, { merge: true });
+                    changedExpenses.forEach(ce => {
+                        batch.update(getDocRef('expenses', ce.id), { payer: ce.payer, sharedWith: ce.sharedWith });
+                    });
+                    await batch.commit();
+                }
+
+                renderChecklist();
                 renderBudget();
                 closeModal('settingsModal');
-                showToast('멤버 및 환율 설정이 저장되었습니다.', 'success');
+                showToast(`설정이 저장되었습니다. (${mode === 'auto' ? '실시간 자동 환율' : '수동 환율'})`, 'success');
             } catch (err) {
                 console.error(err);
                 showToast('설정 저장에 실패했습니다.', 'error');
@@ -1698,7 +2899,9 @@
 
         // 앱 시작
         renderHeader();
+        updateUndoRedoButtons();
         switchPage('itinerary');
+        fetchTokyoWeather(false);
         initAppData();
     </script>
 </body>
