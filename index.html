@@ -357,7 +357,7 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">일차</label>
-                        <select id="imDay" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold">
+                        <select id="imDay" onchange="autoFillItineraryPlaces()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold">
                             <option value="1">1일차 (1/15 금)</option>
                             <option value="2">2일차 (1/16 토)</option>
                             <option value="3">3일차 (1/17 일)</option>
@@ -366,14 +366,14 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">시간 (예: 14:30)</label>
-                        <input type="time" id="imTime" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold">
+                        <input type="time" id="imTime" required onchange="autoFillItineraryPlaces()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold">
                     </div>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">일정 제목 *</label>
-                    <input type="text" id="imTitle" placeholder="예: 츠지타 긴자 라멘" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="col-span-2">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">일정 제목 *</label>
+                        <input type="text" id="imTitle" placeholder="예: 츠지타 긴자 라멘" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                    </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">카테고리</label>
                         <select id="imCategory" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold">
@@ -384,9 +384,23 @@
                             <option value="숙소">🏨 숙소</option>
                         </select>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">방문 장소 (구글맵 연동)</label>
-                        <input type="text" id="imLocation" placeholder="예: 츠지타 긴자" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-location-dot text-rose-500 mr-1"></i>출발 · 방문 장소</span>
+                        <button type="button" onclick="autoFillItineraryPlaces(true)" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2 py-0.5 rounded-lg transition">
+                            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>앞뒤 일정 자동입력
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 mb-1">출발 장소 (이전 일정 자동)</label>
+                            <input type="text" id="imOrigin" oninput="this.dataset.userEdited='true'" placeholder="예: 이전 방문 장소" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 mb-1">방문 장소 (구글맵 연동)</label>
+                            <input type="text" id="imLocation" oninput="this.dataset.userEdited='true'" placeholder="예: 츠지타 긴자" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs">
+                        </div>
                     </div>
                 </div>
                 <div>
@@ -1243,12 +1257,16 @@
                 const mapQuery = item.mapQuery || item.location || item.title;
                 const hasTransport = item.transport && (item.transport.type || item.transport.route);
                 const prevItem = idx > 0 ? items[idx - 1] : null;
-                const prevMapQuery = prevItem
-                    ? (prevItem.mapQuery || prevItem.location || prevItem.title)
-                    : (Number(item.day) > 1 ? 'Sakura Cross Hotel Ueno Iriya Annex' : '');
-                const prevPlaceLabel = prevItem
-                    ? (prevItem.location || prevItem.title)
-                    : (Number(item.day) > 1 ? '사쿠라 크로스 호텔 우에노 이리야 별관' : '');
+                const prevMapQuery = item.origin
+                    ? item.origin
+                    : (prevItem
+                        ? (prevItem.mapQuery || prevItem.location || prevItem.title)
+                        : (Number(item.day) > 1 ? 'Sakura Cross Hotel Ueno Iriya Annex' : ''));
+                const prevPlaceLabel = item.origin
+                    ? item.origin
+                    : (prevItem
+                        ? (prevItem.location || prevItem.title)
+                        : (Number(item.day) > 1 ? '사쿠라 크로스 호텔 우에노 이리야 별관' : ''));
                 const currPlaceLabel = placeName || item.title;
                 const canShowAutoRoute = Boolean(prevMapQuery && prevMapQuery !== mapQuery);
                 const notesHtml = item.notes
@@ -1390,8 +1408,8 @@
             if (hasTransport) {
                 t = item.transport;
             } else {
-                const originName = prevItem ? (prevItem.location || prevItem.title) : '사쿠라 크로스 호텔 우에노 이리야 별관';
-                const originQuery = prevItem ? (prevItem.mapQuery || prevItem.location || prevItem.title) : 'Sakura Cross Hotel Ueno Iriya Annex';
+                const originName = item.origin || (prevItem ? (prevItem.location || prevItem.title) : '사쿠라 크로스 호텔 우에노 이리야 별관');
+                const originQuery = item.origin || (prevItem ? (prevItem.mapQuery || prevItem.location || prevItem.title) : 'Sakura Cross Hotel Ueno Iriya Annex');
                 const destName = item.location || item.title;
                 const destQuery = item.mapQuery || item.location || item.title;
                 t = {
@@ -1458,70 +1476,117 @@
 
             // 2) 앱 내 경로 지도 미리보기 (대중교통 / 도보 전환 지원)
             const dirFlg = travelMode === 'walking' ? 'w' : 'r';
-            const mapEmbedUrl = `https://maps.google.com/maps?saddr=${encodeURIComponent(origin)}&daddr=${encodeURIComponent(dest)}&dirflg=${dirFlg}&hl=ko&output=embed`;
+            const mapEmbedUrl = `https://maps.google.com/maps?saddr=${encodeURIComponent(origin)}&daddr=${encodeURIComponent(dest)}&dirflg=${dirFlg}&output=embed`;
             const mapPreviewHtml = `
                 <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-100">
-                    <div class="px-3.5 py-2 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-map text-blue-600 mr-1.5"></i>경로 지도 미리보기</span>
+                    <div class="px-3 py-2 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold text-slate-600"><i class="fa-solid fa-map text-blue-600 mr-1"></i>경로 지도 미리보기</span>
                         <div class="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-slate-200">
-                            <button type="button" onclick="openTransportModal('${item.id}', 'transit')" class="px-2 py-1 rounded-md text-[10px] font-bold transition ${travelMode === 'transit' ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100'}">🚇 대중교통</button>
-                            <button type="button" onclick="openTransportModal('${item.id}', 'walking')" class="px-2 py-1 rounded-md text-[10px] font-bold transition ${travelMode === 'walking' ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100'}">🚶 도보</button>
+                            <button type="button" onclick="openTransportModal('${itemId}', 'transit')" class="px-2 py-0.5 rounded-md text-[10px] font-bold transition ${travelMode === 'transit' ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:text-slate-800'}">🚇 대중교통</button>
+                            <button type="button" onclick="openTransportModal('${itemId}', 'walking')" class="px-2 py-0.5 rounded-md text-[10px] font-bold transition ${travelMode === 'walking' ? 'bg-emerald-600 text-white' : 'text-slate-500 hover:text-slate-800'}">🚶 도보</button>
                         </div>
                     </div>
                     <iframe src="${mapEmbedUrl}" class="w-full h-48 border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                 </div>
             `;
 
-            // 3) 시간대별 추천 열차 / 대체 시간표
-            const schedulesHtml = (t.schedules && t.schedules.length > 0) ? `
-                <div>
-                    <div class="text-xs font-bold text-slate-500 mb-2 flex items-center gap-1.5">
-                        <i class="fa-regular fa-clock text-indigo-600"></i>
-                        시간대별 추천 열차 / 대체 시간표
-                    </div>
+            // 3) 다중 시간표 렌더링
+            const schedulesHtml = (t.schedules && t.schedules.length > 0)
+                ? `
                     <div class="space-y-2">
-                        ${t.schedules.map(s => `
-                            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
-                                <div>
-                                    <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 mb-1">${escapeHtml(s.label)}</span>
-                                    <div class="text-xs text-slate-600">${escapeHtml(s.note)}</div>
+                        <div class="text-xs font-bold text-slate-700 flex items-center justify-between">
+                            <span><i class="fa-regular fa-clock text-indigo-600 mr-1.5"></i>시간대별 추천 이동편</span>
+                            <span class="text-[11px] text-slate-400 font-medium">일정 변동 시 참고</span>
+                        </div>
+                        <div class="space-y-1.5">
+                            ${t.schedules.map(s => `
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                                    <div>
+                                        <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 mb-1">${escapeHtml(s.label || '추천')}</span>
+                                        <div class="text-xs text-slate-600">${escapeHtml(s.note || '')}</div>
+                                    </div>
+                                    <div class="font-extrabold text-sm text-slate-900 whitespace-nowrap">${escapeHtml(s.time || '')}</div>
                                 </div>
-                                <div class="font-extrabold text-sm text-slate-900 whitespace-nowrap ml-2">${escapeHtml(s.time)}</div>
-                            </div>
-                        `).join('')}
+                            `).join('')}
+                        </div>
                     </div>
-                </div>
-            ` : '';
+                `
+                : '';
 
             document.getElementById('tmBody').innerHTML = `
                 <div class="grid grid-cols-2 gap-2.5">
-                    <div class="p-3 rounded-2xl bg-sky-50 border border-sky-100">
-                        <div class="text-[11px] font-bold text-sky-700">이동 수단</div>
-                        <div class="font-bold text-slate-900 mt-0.5 text-xs">${escapeHtml(t.type || '-')}</div>
+                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="text-[11px] text-slate-400 font-semibold">이동 수단</div>
+                        <div class="font-bold text-slate-900 text-xs mt-0.5">${escapeHtml(t.type || '대중교통')}</div>
                     </div>
-                    <div class="p-3 rounded-2xl bg-amber-50 border border-amber-100">
-                        <div class="text-[11px] font-bold text-amber-700">예상 소요시간</div>
-                        <div class="font-bold text-slate-900 mt-0.5 text-xs">${escapeHtml(t.duration || '-')}</div>
+                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="text-[11px] text-slate-400 font-semibold">예상 소요시간</div>
+                        <div class="font-bold text-indigo-600 text-xs mt-0.5">${escapeHtml(t.duration || '지도에서 확인')}</div>
                     </div>
                 </div>
-                ${visualRouteHtml}
-                ${mapPreviewHtml}
                 ${t.detail ? `
-                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                        <div class="text-xs font-bold text-slate-700 mb-1"><i class="fa-solid fa-circle-info text-blue-500 mr-1"></i>이동 가이드</div>
-                        <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(t.detail)}</p>
+                    <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+                        <div class="font-bold text-amber-800 mb-1"><i class="fa-solid fa-lightbulb mr-1"></i>이동 & 환승 팁</div>
+                        ${escapeHtml(t.detail)}
                     </div>
                 ` : ''}
+                ${visualRouteHtml}
+                ${mapPreviewHtml}
                 ${schedulesHtml}
             `;
 
             document.getElementById('transportModal').classList.remove('hidden');
         };
 
+        // 앞뒤 일정 기준 출발 장소 / 방문 장소 자동 채우기
+        window.autoFillItineraryPlaces = function(force = false) {
+            const originInput = document.getElementById('imOrigin');
+            const locInput = document.getElementById('imLocation');
+            const day = Number(document.getElementById('imDay').value);
+            const time = document.getElementById('imTime').value || '12:00';
+            const currentId = document.getElementById('imId').value;
+
+            const dayItems = state.itinerary
+                .filter(i => Number(i.day) === day && i.id !== currentId)
+                .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+
+            let prevItem = null;
+            let nextItem = null;
+            for (const it of dayItems) {
+                const itTime = it.time === '24:00' ? '23:59' : (it.time || '');
+                if (itTime <= time) {
+                    prevItem = it;
+                } else if (!nextItem && itTime > time) {
+                    nextItem = it;
+                }
+            }
+
+            const autoOrigin = prevItem
+                ? (prevItem.location || prevItem.title || '')
+                : (day > 1 ? '사쿠라 크로스 호텔 우에노 이리야 별관' : '');
+            const autoDest = nextItem
+                ? (nextItem.location || nextItem.title || '')
+                : '';
+
+            if (force || originInput.dataset.userEdited !== 'true') {
+                originInput.value = autoOrigin;
+                if (force) originInput.dataset.userEdited = 'false';
+            }
+            if (force || locInput.dataset.userEdited !== 'true') {
+                locInput.value = autoDest;
+                if (force) locInput.dataset.userEdited = 'false';
+            }
+        };
+
         // 일정 추가/수정 모달 열기
         window.openItineraryModal = function(itemId = null) {
             const form = document.getElementById('itineraryForm');
             form.reset();
+            const originInput = document.getElementById('imOrigin');
+            const locInput = document.getElementById('imLocation');
+            originInput.dataset.userEdited = 'false';
+            locInput.dataset.userEdited = 'false';
+
             document.getElementById('imId').value = itemId || '';
             document.getElementById('imDay').value = state.selectedDay;
             document.getElementById('imDeleteBtn').classList.toggle('hidden', !itemId);
@@ -1534,7 +1599,14 @@
                     document.getElementById('imTime').value = item.time === '24:00' ? '23:59' : (item.time || '12:00');
                     document.getElementById('imTitle').value = item.title || '';
                     document.getElementById('imCategory').value = item.category || '관광';
-                    document.getElementById('imLocation').value = item.location || '';
+                    if (item.origin) {
+                        originInput.value = item.origin;
+                        originInput.dataset.userEdited = 'true';
+                    }
+                    if (item.location) {
+                        locInput.value = item.location;
+                        locInput.dataset.userEdited = 'true';
+                    }
                     document.getElementById('imNotes').value = item.notes || '';
                     if (item.transport) {
                         document.getElementById('imTransType').value = item.transport.type || '';
@@ -1545,9 +1617,12 @@
                             document.getElementById('imTransTimes').value = item.transport.schedules.map(s => s.time).join(', ');
                         }
                     }
+                    // 비어 있는 출발/방문 장소만 앞뒤 일정 기준으로 자동 채움
+                    autoFillItineraryPlaces(false);
                 }
             } else {
                 document.getElementById('imTime').value = '12:00';
+                autoFillItineraryPlaces(true);
             }
 
             document.getElementById('itineraryModal').classList.remove('hidden');
@@ -1556,6 +1631,8 @@
         window.handleSaveItinerary = async function(e) {
             e.preventDefault();
             const id = document.getElementById('imId').value;
+            const originVal = document.getElementById('imOrigin').value.trim();
+            const locationVal = document.getElementById('imLocation').value.trim();
             const transType = document.getElementById('imTransType').value.trim();
             const transRoute = document.getElementById('imTransRoute').value.trim();
             const transTimesRaw = document.getElementById('imTransTimes').value.trim();
@@ -1568,8 +1645,10 @@
                 transport = {
                     type: transType || '대중교통',
                     duration: document.getElementById('imTransDuration').value.trim(),
-                    route: transRoute,
+                    route: transRoute || (originVal && locationVal ? `${originVal} → ${locationVal}` : ''),
                     detail: document.getElementById('imTransDetail').value.trim(),
+                    origin: originVal || undefined,
+                    dest: locationVal || undefined,
                     schedules
                 };
             }
@@ -1579,7 +1658,8 @@
                 time: document.getElementById('imTime').value,
                 title: document.getElementById('imTitle').value.trim(),
                 category: document.getElementById('imCategory').value,
-                location: document.getElementById('imLocation').value.trim(),
+                origin: originVal,
+                location: locationVal,
                 notes: document.getElementById('imNotes').value.trim(),
                 transport
             };
