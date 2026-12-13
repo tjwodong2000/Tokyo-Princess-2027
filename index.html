@@ -345,20 +345,41 @@
                 <button type="button" onclick="closeModal('scheduleModal')" class="w-8 h-8 rounded-full bg-[var(--bg-cream)] flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <input type="hidden" id="schedEditId">
-            <div class="grid grid-cols-2 gap-2">
-                <div>
-                    <label class="text-[11px] font-bold text-[var(--ink-muted)]">일차</label>
-                    <select id="schedDay" class="w-full mt-1 px-3 py-2 rounded-xl text-xs font-bold bg-[var(--bg-cream)] border border-[var(--line-soft)]">
-                        <option value="1">1일차 (1/15 금)</option>
-                        <option value="2">2일차 (1/16 토)</option>
-                        <option value="3">3일차 (1/17 일)</option>
-                        <option value="4">4일차 (1/18 월)</option>
-                    </select>
+            <div>
+                <label class="text-[11px] font-bold text-[var(--ink-muted)]">일차</label>
+                <select id="schedDay" class="w-full mt-1 px-3 py-2 rounded-xl text-xs font-bold bg-[var(--bg-cream)] border border-[var(--line-soft)]">
+                    <option value="1">1일차 (1/15 금)</option>
+                    <option value="2">2일차 (1/16 토)</option>
+                    <option value="3">3일차 (1/17 일)</option>
+                    <option value="4">4일차 (1/18 월)</option>
+                </select>
+            </div>
+            <div>
+                <div class="flex items-center justify-between">
+                    <label class="text-[11px] font-bold text-[var(--ink-muted)]">시간 (오전/오후 · 시 · 분)</label>
+                    <span id="schedTimePreview" class="text-[10px] font-extrabold text-[var(--tab-schedule)]">24시간 표기: 12:00</span>
                 </div>
-                <div>
-                    <label class="text-[11px] font-bold text-[var(--ink-muted)]">시간 (예: 14:20, 24:00)</label>
-                    <input id="schedTime" type="text" placeholder="14:20" class="w-full mt-1 px-3 py-2 rounded-xl text-xs font-bold bg-[var(--bg-cream)] border border-[var(--line-soft)]">
+                <div class="mt-1 flex items-center gap-1.5">
+                    <div class="inline-flex rounded-xl bg-[var(--bg-cream)] p-0.5 border border-[var(--line-soft)] shrink-0">
+                        <button id="schedAmBtn" type="button" onclick="setSchedPeriod('AM')" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all">오전</button>
+                        <button id="schedPmBtn" type="button" onclick="setSchedPeriod('PM')" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all">오후</button>
+                    </div>
+                    <select id="schedHour12" onchange="onSchedHourChange()" class="flex-1 px-2.5 py-2 rounded-xl text-xs font-extrabold text-center bg-[var(--bg-cream)] border border-[var(--line-soft)]"></select>
+                    <span class="text-xs font-black text-[var(--ink-muted)]">:</span>
+                    <div class="flex items-center bg-[var(--bg-cream)] border border-[var(--line-soft)] rounded-xl px-2 py-1.5 w-20 shrink-0">
+                        <input id="schedMinute" type="number" inputmode="numeric" min="0" max="59" placeholder="00" oninput="onSchedMinuteInput()" onblur="onSchedMinuteBlur()" class="w-full text-xs font-extrabold text-center bg-transparent outline-none">
+                        <span class="text-[11px] font-bold text-[var(--ink-muted)] shrink-0">분</span>
+                    </div>
                 </div>
+            </div>
+            <div class="flex items-center gap-1 flex-wrap">
+                <span class="text-[10px] font-bold text-[var(--ink-muted)] mr-0.5">빠른 조절</span>
+                <button type="button" onclick="adjustSchedTime(-30)" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-[var(--bg-cream)] border border-[var(--line-soft)] text-[var(--ink-body)] hover:bg-[var(--surface-ivory)]">-30분</button>
+                <button type="button" onclick="adjustSchedTime(-10)" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-[var(--bg-cream)] border border-[var(--line-soft)] text-[var(--ink-body)] hover:bg-[var(--surface-ivory)]">-10분</button>
+                <button type="button" onclick="adjustSchedTime(10)" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-[var(--bg-cream)] border border-[var(--line-soft)] text-[var(--ink-body)] hover:bg-[var(--surface-ivory)]">+10분</button>
+                <button type="button" onclick="adjustSchedTime(30)" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-[var(--bg-cream)] border border-[var(--line-soft)] text-[var(--ink-body)] hover:bg-[var(--surface-ivory)]">+30분</button>
+                <button type="button" onclick="setSchedMinuteQuick(0)" class="px-2 py-1 rounded-lg text-[10px] font-extrabold bg-[var(--tab-schedule-soft)] border border-[var(--tab-schedule-line)] text-[var(--tab-schedule)]">:00</button>
+                <button type="button" onclick="setSchedMinuteQuick(30)" class="px-2 py-1 rounded-lg text-[10px] font-extrabold bg-[var(--tab-schedule-soft)] border border-[var(--tab-schedule-line)] text-[var(--tab-schedule)]">:30</button>
             </div>
             <div>
                 <label class="text-[11px] font-bold text-[var(--ink-muted)]">일정 제목</label>
@@ -663,6 +684,7 @@
                 <li><b>이전 장소 → 현재 장소 이동 박스 복원</b>: 모든 일정에 직전 장소에서의 이동 흐름과 경로 조회 연결</li>
                 <li><b>체크리스트 '예약 필수' 공통 1회 체크</b>: 모두가 따로 체크하지 않고 1번만 완료하면 전원 공유</li>
                 <li><b>스크롤 플로팅 버튼 복원</b>: 아래로 내리면 우측 하단에 '현재 일정' &amp; '맨 위로' 버튼 표시</li>
+                <li><b>시간 선택기 개선</b>: 오전/오후 + 1~12시 드롭다운 + 분 입력으로 간편한 일정 추가</li>
             </ul>
             <button type="button" onclick="dismissWhatsNew()" class="w-full py-2.5 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-[#d46a92] to-[#c75b86] shadow-sm">확인하고 시작하기 🎀</button>
         </div>
@@ -692,7 +714,7 @@
         };
 
         const UPDATE_LOGS = [
-            { ver:'v5.1.0', text:'1일차 긴자 쇼핑 4곳 개별 카드 분리, 카드별 이전장소→현재장소 이동 표시 복원, 체크리스트 예약 필수 공통 1회 체크 복원, 스크롤 플로팅(현재일정/맨위로) 버튼 복원' },
+            { ver:'v5.1.0', text:'1일차 긴자 쇼핑 4곳 개별 카드 분리, 카드별 이전장소→현재장소 이동 표시 복원, 체크리스트 예약 필수 공통 1회 체크 복원, 스크롤 플로팅(현재일정/맨위로) 버튼 복원, 오전/오후+1~12시+분 입력 시간 선택기 적용' },
             { ver:'v5.0.0', text:'2일차 시부야(파르코·타워레코드·러쉬) 및 이케부쿠로(선샤인 시티·파르코 Ani birth) 세부 카드 분리, 일정 빠른 완료 토글, 새 버전 팝업 & 전체 히스토리 복구' },
             { ver:'v4.2.2', text:'1일차 출발·4일차 귀국 대구국제공항 정확히 반영, 최종 송금 정산 완료 항목 제외(남은 정산 금액) 복구' },
             { ver:'v4.2.1', text:'2027일본_.pdf 원본 1~4일차 일정·지하철 노선·사쿠라 크로스 호텔 우에노 이리야 별관 반영' },
@@ -831,6 +853,7 @@
         let lastStatusKey = '';
         let splashTimer = null;
         let splashDismissed = false;
+        let schedPeriod = 'AM';
 
         // Firebase 상태
         let db = null;
@@ -964,7 +987,6 @@
             if (!Array.isArray(merged.memos)) merged.memos = [];
             if (!Number(merged.exchangeRate)) merged.exchangeRate = 920;
 
-            // 스키마 마이그레이션: v5.1.0 1일차 긴자 + 2일차 시부야/이케부쿠로 세부 분리 일정 자동 업데이트 (예산·메모·멤버·정산 보존)
             if (merged.schemaVersion !== DATA_SCHEMA_VERSION) {
                 merged.schedules = getDefaultSchedules();
                 merged.schemaVersion = DATA_SCHEMA_VERSION;
@@ -1231,6 +1253,61 @@
             return { fromLabel, toLabel };
         }
 
+        // 지도 · 경로 · 스크롤 보조 함수
+        window.openGoogleMapPlace = function(query) {
+            if (!query) return;
+            window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`, '_blank', 'noopener');
+        };
+
+        window.openMapBySchedId = function(id) {
+            const s = state.schedules.find(x => x.id === id);
+            if (!s) return;
+            openGoogleMapPlace(s.location || s.to || s.title);
+        };
+
+        window.openDirBySchedId = function(id) {
+            const s = state.schedules.find(x => x.id === id);
+            if (!s) return;
+            const dayItems = state.schedules
+                .filter(x => Number(x.day) === Number(s.day))
+                .sort((a,b) => parseMinutes(a.time) - parseMinutes(b.time));
+            const idx = dayItems.findIndex(x => x.id === id);
+            const pair = resolveMovementPair(s, idx, dayItems);
+            const origin = pair ? pair.fromLabel : (s.from || '');
+            const dest = pair ? pair.toLabel : (s.to || s.location || s.title);
+            const url = origin
+                ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(dest)}&travelmode=transit`
+                : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dest)}`;
+            window.open(url, '_blank', 'noopener');
+        };
+
+        window.scrollToScheduleCard = function(id) {
+            const el = document.getElementById(`card-${id}`);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+
+        window.scrollToCurrentSchedule = function() {
+            const dayItems = state.schedules
+                .filter(s => Number(s.day) === activeDay)
+                .sort((a,b) => parseMinutes(a.time) - parseMinutes(b.time));
+            if (!dayItems.length) return showToast('표시할 일정이 없어요');
+            const ongoing = dayItems.find(it => getScheduleStatus(it, dayItems) === 'ongoing');
+            const upcoming = dayItems.find(it => getScheduleStatus(it, dayItems) === 'upcoming');
+            const target = ongoing || upcoming || dayItems[0];
+            scrollToScheduleCard(target.id);
+            showToast(ongoing ? '현재 진행 중인 일정으로 이동했어요' : '다음 예정 일정으로 이동했어요');
+        };
+
+        window.toggleScheduleDone = function(id) {
+            const s = state.schedules.find(x => x.id === id);
+            if (!s) return;
+            pushUndo();
+            s.manualDone = !s.manualDone;
+            persistState();
+            renderSchedule();
+            showToast(s.manualDone ? '일정을 완료 처리했어요 ✓' : '일정 완료를 해제했어요');
+        };
+
         // 일정 렌더링
         window.selectDay = function(d) {
             activeDay = Number(d);
@@ -1251,135 +1328,256 @@
                 .filter(s => Number(s.day) === activeDay)
                 .sort((a,b) => parseMinutes(a.time) - parseMinutes(b.time));
 
-            const statuses = dayItems.map(item => getScheduleStatus(item, dayItems));
-            const doneCnt = statuses.filter(s => s === 'done').length;
-            const ongoingCnt = statuses.filter(s => s === 'ongoing').length;
-
-            // 하루 요약 & 미니 타임라인
+            const doneCount = dayItems.filter(it => getScheduleStatus(it, dayItems) === 'done').length;
             const summary = document.getElementById('dailyTimelineSummary');
-            summary.innerHTML = `
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-black text-[var(--ink-deep)]">${activeDay}일차 타임라인 · 총 ${dayItems.length}개 일정</span>
-                    <span class="text-[10px] font-bold text-[var(--ink-muted)]">${ongoingCnt ? '진행중 1 · ' : ''}완료 ${doneCnt}/${dayItems.length}</span>
-                </div>
-                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                    ${dayItems.map((it, i) => {
-                        const st = statuses[i];
-                        const cls = st === 'ongoing'
-                            ? 'bg-emerald-50 border-emerald-400 text-emerald-700'
-                            : st === 'done'
-                                ? 'bg-gray-100 border-gray-200 text-gray-400 line-through'
-                                : 'bg-[var(--tab-schedule-soft)] border-[var(--tab-schedule-line)] text-[var(--tab-schedule)]';
-                        return `<button type="button" onclick="scrollToScheduleCard('${it.id}')" class="shrink-0 px-2.5 py-1 rounded-full border text-[10px] font-extrabold ${cls}">
-                            ${esc(it.time)} ${esc(it.title.length > 11 ? it.title.slice(0,11)+'…' : it.title)}
-                        </button>`;
-                    }).join('')}
-                </div>`;
+            if (!dayItems.length) {
+                summary.innerHTML = `<p class="text-xs font-bold text-[var(--ink-muted)] text-center py-1">등록된 일정이 없어요.</p>`;
+            } else {
+                summary.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-[var(--ink-deep)]">${activeDay}일차 타임라인 (${DAY_META[activeDay].shortDate})</span>
+                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--tab-schedule-soft)] text-[var(--tab-schedule)]">완료 ${doneCount}/${dayItems.length}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                        ${dayItems.map(it => {
+                            const st = getScheduleStatus(it, dayItems);
+                            const chipCls = st === 'ongoing'
+                                ? 'bg-emerald-500 text-white border-emerald-500'
+                                : st === 'done'
+                                    ? 'bg-gray-100 text-gray-400 border-gray-200 line-through'
+                                    : 'bg-[var(--bg-cream)] text-[var(--ink-body)] border-[var(--line-soft)] hover:border-[var(--tab-schedule-line)]';
+                            return `<button type="button" onclick="scrollToScheduleCard('${it.id}')" class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold border transition-all ${chipCls}">
+                                <span class="font-black">${esc(it.time)}</span> ${esc(it.title.length > 12 ? it.title.slice(0,12)+'…' : it.title)}
+                            </button>`;
+                        }).join('')}
+                    </div>`;
+            }
 
-            // 카드 목록
             const list = document.getElementById('scheduleList');
             if (!dayItems.length) {
-                list.innerHTML = `<div class="soft-card p-6 text-center text-xs font-bold text-[var(--ink-muted)]">등록된 일정이 없어요. 우측 상단 '일정 추가'를 눌러 추가해 보세요!</div>`;
+                list.innerHTML = `<div class="soft-card p-6 text-center text-xs font-bold text-[var(--ink-muted)]">이 날의 일정을 추가해 보세요!</div>`;
                 refreshIcons();
                 return;
             }
 
+            const catColors = {
+                '이동': 'bg-sky-50 text-sky-700 border-sky-200',
+                '식사': 'bg-amber-50 text-amber-700 border-amber-200',
+                '관광': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                '쇼핑': 'bg-pink-50 text-pink-700 border-pink-200',
+                '숙소': 'bg-purple-50 text-purple-700 border-purple-200'
+            };
+
             list.innerHTML = dayItems.map((item, idx) => {
-                const st = statuses[idx];
-                const isDone = st === 'done';
-                const cardCls = st === 'ongoing' ? 'schedule-ongoing' : isDone ? 'schedule-done' : '';
-                const resBadge = item.reserveStatus === 'needed'
-                    ? `<button type="button" onclick="toggleScheduleReserve('${item.id}')" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-50 text-rose-600 border border-rose-200">● 예약필요</button>`
-                    : item.reserveStatus === 'done'
-                        ? `<button type="button" onclick="toggleScheduleReserve('${item.id}')" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ 예약완료</button>`
-                        : '';
+                const st = getScheduleStatus(item, dayItems);
+                const cardCls = st === 'ongoing' ? 'schedule-ongoing' : (st === 'done' ? 'schedule-done' : '');
                 const movePair = resolveMovementPair(item, idx, dayItems);
+                const legsCount = Array.isArray(item.subwayLegs) ? item.subwayLegs.length : 0;
+                const reserveBadge = item.reserveStatus === 'needed'
+                    ? `<button type="button" onclick="toggleScheduleReserve('${item.id}')" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100">● 예약필요</button>`
+                    : item.reserveStatus === 'done'
+                        ? `<button type="button" onclick="toggleScheduleReserve('${item.id}')" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100">✓ 예약완료</button>`
+                        : '';
 
                 return `
-                <article id="card-${item.id}" class="soft-card p-3.5 space-y-2 transition-all ${cardCls}">
+                <article id="card-${item.id}" class="soft-card p-3.5 space-y-2.5 transition-all ${cardCls}">
                     <div class="flex items-start justify-between gap-2">
                         <div class="flex items-center gap-1.5 flex-wrap">
-                            <span class="px-2 py-0.5 rounded-lg text-xs font-black bg-[var(--tab-schedule-soft)] text-[var(--tab-schedule)]">${esc(item.time)}</span>
-                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[var(--bg-cream)] text-[var(--ink-body)] border border-[var(--line-soft)]">${esc(item.category)}</span>
-                            ${st === 'ongoing' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500 text-white">진행중</span>' : ''}
-                            ${item.manualDone ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-gray-600 text-white">완료됨</span>' : ''}
-                            ${resBadge}
+                            <span class="px-2 py-0.5 rounded-lg text-xs font-black bg-[var(--tab-schedule-soft)] text-[var(--tab-schedule)] border border-[var(--tab-schedule-line)]">${esc(item.time)}</span>
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold border ${catColors[item.category] || 'bg-gray-50 text-gray-600 border-gray-200'}">${esc(item.category)}</span>
+                            ${st === 'ongoing' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500 text-white">● 진행중</span>' : ''}
+                            ${st === 'done' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-200 text-gray-600">✓ 완료</span>' : ''}
+                            ${reserveBadge}
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
-                            <button type="button" onclick="toggleScheduleDone('${item.id}')" title="${item.manualDone ? '완료 해제' : '빠른 완료 체크'}" class="w-7 h-7 rounded-lg flex items-center justify-center border transition-all ${item.manualDone ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-[var(--bg-cream)] border-[var(--line-soft)] text-[var(--ink-muted)] hover:text-emerald-600'}">
+                            <button type="button" onclick="toggleScheduleDone('${item.id}')" title="완료 체크" class="w-7 h-7 rounded-lg border flex items-center justify-center transition-all ${item.manualDone ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-[var(--bg-cream)] border-[var(--line-soft)] text-[var(--ink-muted)] hover:text-emerald-600'}">
                                 <i data-lucide="check" class="w-3.5 h-3.5"></i>
                             </button>
-                            <button type="button" onclick="openScheduleModal('${item.id}')" title="수정" class="w-7 h-7 rounded-lg bg-[var(--bg-cream)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-deep)]"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                            <button type="button" onclick="deleteSchedule('${item.id}')" title="삭제" class="w-7 h-7 rounded-lg bg-[var(--bg-cream)] flex items-center justify-center text-[var(--ink-muted)] hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                            <button type="button" onclick="openScheduleModal('${item.id}')" title="수정" class="w-7 h-7 rounded-lg bg-[var(--bg-cream)] border border-[var(--line-soft)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-deep)]">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button type="button" onclick="deleteSchedule('${item.id}')" title="삭제" class="w-7 h-7 rounded-lg bg-[var(--bg-cream)] border border-[var(--line-soft)] flex items-center justify-center text-[var(--ink-muted)] hover:text-rose-600">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
                         </div>
                     </div>
 
-                    <h3 class="text-sm font-black text-[var(--ink-deep)] leading-snug ${item.manualDone ? 'line-through' : ''}">${esc(item.title)}</h3>
-                    ${item.memo ? `<p class="text-xs text-[var(--ink-body)] whitespace-pre-line leading-relaxed">${esc(item.memo)}</p>` : ''}
+                    <div class="space-y-1">
+                        <h3 class="text-sm font-black text-[var(--ink-deep)] leading-snug">${esc(item.title)}</h3>
+                        ${item.memo ? `<p class="text-xs text-[var(--ink-body)] whitespace-pre-line leading-relaxed">${esc(item.memo)}</p>` : ''}
+                    </div>
 
                     ${movePair ? `
                     <div class="soft-panel px-2.5 py-2 flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-1.5 min-w-0 text-[11px] font-bold text-[var(--ink-body)]">
-                            <i data-lucide="footprints" class="w-3.5 h-3.5 text-[var(--tab-schedule)] shrink-0"></i>
-                            <span class="truncate">${esc(movePair.fromLabel)}</span>
-                            <span class="text-[var(--tab-schedule)] font-black shrink-0">→</span>
-                            <span class="truncate text-[var(--ink-deep)]">${esc(movePair.toLabel)}</span>
+                        <div class="min-w-0 text-[11px] font-bold text-[var(--ink-body)] truncate">
+                            <span class="mr-1">👣</span>${esc(movePair.fromLabel)} <span class="text-[var(--tab-schedule)] font-black">→</span> ${esc(movePair.toLabel)}
                         </div>
-                        <button type="button" onclick="openDirBySchedId('${item.id}')" class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-white border border-[var(--tab-schedule-line)] text-[var(--tab-schedule)] hover:bg-[var(--tab-schedule-soft)]">경로 조회 ↗</button>
+                        <button type="button" onclick="openDirBySchedId('${item.id}')" class="shrink-0 px-2 py-1 rounded-lg text-[10px] font-extrabold bg-white border border-[var(--line-soft)] text-[var(--tab-schedule)] hover:bg-[var(--tab-schedule-soft)]">경로 조회 ↗</button>
                     </div>` : ''}
 
                     <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
-                        ${item.location ? `<button type="button" onclick="openMapBySchedId('${item.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[var(--bg-cream)] border border-[var(--line-soft)] text-[var(--ink-body)] hover:bg-[var(--surface-ivory)]">📍 지도 보기 ↗</button>` : ''}
-                        ${(item.subwayLegs && item.subwayLegs.length > 0) || item.category === '이동' ? `<button type="button" onclick="openSubwayModal('${item.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white border border-[var(--line-soft)] text-[var(--ink-deep)]">🚇 노선·시간 (${item.subwayLegs?.length || 0})</button>` : ''}
+                        ${item.location ? `
+                        <button type="button" onclick="openMapBySchedId('${item.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[var(--bg-cream)] border border-[var(--line-soft)] text-[var(--ink-body)] hover:bg-[var(--surface-ivory)] inline-flex items-center gap-1">
+                            <i data-lucide="map-pin" class="w-3 h-3 text-[var(--tab-schedule)]"></i> 지도 보기 ↗
+                        </button>` : ''}
+                        <button type="button" onclick="openSubwayModal('${item.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border inline-flex items-center gap-1 ${legsCount > 0 ? 'bg-[var(--tab-schedule-soft)] border-[var(--tab-schedule-line)] text-[var(--tab-schedule)]' : 'bg-[var(--bg-cream)] border-[var(--line-soft)] text-[var(--ink-muted)]'}">
+                            <i data-lucide="train-front" class="w-3 h-3"></i> 노선·시간${legsCount > 0 ? ` (${legsCount})` : ''}
+                        </button>
                     </div>
                 </article>`;
             }).join('');
+
             refreshIcons();
         }
 
-        window.toggleScheduleDone = function(id) {
-            const s = state.schedules.find(x => x.id === id);
-            if (!s) return;
-            pushUndo();
-            s.manualDone = !s.manualDone;
-            persistState();
-            renderSchedule();
-            showToast(s.manualDone ? '일정을 완료 처리했어요 ✓' : '완료 표시를 해제했어요');
-        };
-
-        window.scrollToScheduleCard = function(id) {
-            const el = document.getElementById(`card-${id}`);
-            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        };
-
-        window.scrollToCurrentSchedule = function() {
-            const ongoing = document.querySelector('.schedule-ongoing');
-            if (ongoing) {
-                ongoing.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                showToast('현재 진행 중인 일정으로 이동했어요');
-            } else {
-                const first = document.querySelector('#scheduleList article:not(.schedule-done)') || document.querySelector('#scheduleList article');
-                if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                showToast('다음 예정 일정으로 이동했어요');
+        // 일정 시간 선택기(오전/오후 + 1~12시 드롭다운 + 분 직접 입력) 초기화 및 제어
+        function populateSchedHourSelect() {
+            const hSel = document.getElementById('schedHour12');
+            if (!hSel) return;
+            const prev = hSel.value;
+            const hours = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+            const options = hours.map(h => `<option value="${h}">${h}시</option>`);
+            if (schedPeriod === 'PM') {
+                options.push('<option value="24">자정(24시)</option>');
             }
+            hSel.innerHTML = options.join('');
+            if (prev && [...hSel.options].some(o => o.value === prev)) {
+                hSel.value = prev;
+            } else {
+                hSel.value = '12';
+            }
+        }
+
+        function updateSchedPeriodUI() {
+            const amBtn = document.getElementById('schedAmBtn');
+            const pmBtn = document.getElementById('schedPmBtn');
+            if (amBtn) {
+                amBtn.className = `px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all ${schedPeriod === 'AM' ? 'bg-[var(--tab-schedule)] text-white shadow-xs' : 'text-[var(--ink-muted)]'}`;
+            }
+            if (pmBtn) {
+                pmBtn.className = `px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all ${schedPeriod === 'PM' ? 'bg-[var(--tab-schedule)] text-white shadow-xs' : 'text-[var(--ink-muted)]'}`;
+            }
+        }
+
+        function updateSchedTimePreview() {
+            const el = document.getElementById('schedTimePreview');
+            if (el) el.textContent = `24시간 표기: ${getSchedTimePicker()}`;
+        }
+
+        window.setSchedPeriod = function(period) {
+            schedPeriod = period === 'PM' ? 'PM' : 'AM';
+            populateSchedHourSelect();
+            updateSchedPeriodUI();
+            window.onSchedHourChange();
         };
 
-        window.openGoogleMapPlace = function(q) {
-            window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`, '_blank');
+        window.onSchedHourChange = function() {
+            const hSel = document.getElementById('schedHour12');
+            const mInp = document.getElementById('schedMinute');
+            if (hSel && mInp) {
+                if (schedPeriod === 'PM' && hSel.value === '24') {
+                    mInp.value = '00';
+                    mInp.disabled = true;
+                } else {
+                    mInp.disabled = false;
+                }
+            }
+            updateSchedTimePreview();
         };
-        window.openMapBySchedId = function(id) {
-            const item = state.schedules.find(s => s.id === id);
-            if (item && item.location) openGoogleMapPlace(item.location);
+
+        window.onSchedMinuteInput = function() {
+            const mInp = document.getElementById('schedMinute');
+            if (!mInp) return;
+            if (mInp.value !== '') {
+                let v = parseInt(mInp.value, 10);
+                if (Number.isFinite(v)) {
+                    if (v > 59) mInp.value = '59';
+                    else if (v < 0) mInp.value = '0';
+                }
+            }
+            updateSchedTimePreview();
         };
-        window.openDirBySchedId = function(id) {
-            const item = state.schedules.find(s => s.id === id);
-            if (!item) return;
-            const dayItems = state.schedules.filter(s => Number(s.day) === Number(item.day)).sort((a,b) => parseMinutes(a.time) - parseMinutes(b.time));
-            const idx = dayItems.findIndex(x => x.id === id);
-            const prev = idx > 0 ? dayItems[idx - 1] : null;
-            const origin = item.from || (prev ? (prev.location || prev.to || prev.title) : 'Sakura Cross Hotel Ueno Iriya Annex');
-            const dest = item.to || item.location || item.title || 'Tokyo';
-            window.open(`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(dest)}&travelmode=transit`, '_blank');
+
+        window.onSchedMinuteBlur = function() {
+            const mInp = document.getElementById('schedMinute');
+            if (!mInp) return;
+            const v = parseInt(mInp.value, 10);
+            const clamped = Number.isFinite(v) ? Math.max(0, Math.min(59, v)) : 0;
+            mInp.value = String(clamped).padStart(2, '0');
+            updateSchedTimePreview();
+        };
+
+        function setSchedTimePicker(timeStr = '12:00') {
+            const [rawH, rawM] = String(timeStr || '12:00').split(':').map(n => parseInt(n, 10));
+            const h24 = Number.isFinite(rawH) ? Math.max(0, Math.min(24, rawH)) : 12;
+            const m = h24 === 24 ? 0 : (Number.isFinite(rawM) ? Math.max(0, Math.min(59, rawM)) : 0);
+
+            let h12 = 12;
+            if (h24 === 24) {
+                schedPeriod = 'PM';
+                h12 = 24;
+            } else if (h24 === 0) {
+                schedPeriod = 'AM';
+                h12 = 12;
+            } else if (h24 < 12) {
+                schedPeriod = 'AM';
+                h12 = h24;
+            } else if (h24 === 12) {
+                schedPeriod = 'PM';
+                h12 = 12;
+            } else {
+                schedPeriod = 'PM';
+                h12 = h24 - 12;
+            }
+
+            populateSchedHourSelect();
+            updateSchedPeriodUI();
+
+            const hSel = document.getElementById('schedHour12');
+            const mInp = document.getElementById('schedMinute');
+            if (hSel) hSel.value = String(h12);
+            if (mInp) {
+                mInp.value = String(m).padStart(2, '0');
+                mInp.disabled = (h24 === 24);
+            }
+            updateSchedTimePreview();
+        }
+
+        function getSchedTimePicker() {
+            const h12 = parseInt(document.getElementById('schedHour12')?.value || '12', 10);
+            const rawM = parseInt(document.getElementById('schedMinute')?.value || '0', 10);
+            let m = Number.isFinite(rawM) ? Math.max(0, Math.min(59, rawM)) : 0;
+            let h24 = 12;
+
+            if (schedPeriod === 'PM' && h12 === 24) {
+                h24 = 24;
+                m = 0;
+            } else if (schedPeriod === 'AM') {
+                h24 = h12 === 12 ? 0 : h12;
+            } else {
+                h24 = h12 === 12 ? 12 : h12 + 12;
+            }
+            return `${String(h24).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        }
+
+        window.adjustSchedTime = function(deltaMin) {
+            const [h, m] = getSchedTimePicker().split(':').map(Number);
+            const total = Math.max(0, Math.min(24 * 60, h * 60 + m + deltaMin));
+            const nextH = Math.floor(total / 60);
+            const nextM = total % 60;
+            setSchedTimePicker(`${String(nextH).padStart(2, '0')}:${String(nextM).padStart(2, '0')}`);
+        };
+
+        window.setSchedMinuteQuick = function(min) {
+            const hSel = document.getElementById('schedHour12');
+            const mInp = document.getElementById('schedMinute');
+            if (!hSel || !mInp) return;
+            if (schedPeriod === 'PM' && hSel.value === '24' && min > 0) {
+                hSel.value = '11';
+                mInp.disabled = false;
+            }
+            mInp.value = String(min).padStart(2, '0');
+            updateSchedTimePreview();
         };
 
         // 일정 추가/수정/삭제 & 예약 연동
@@ -1388,7 +1586,19 @@
             document.getElementById('scheduleModalTitle').textContent = item ? '일정 수정' : '일정 추가';
             document.getElementById('schedEditId').value = item ? item.id : '';
             document.getElementById('schedDay').value = item ? String(item.day) : String(activeDay);
-            document.getElementById('schedTime').value = item ? item.time : '12:00';
+            if (item) {
+                setSchedTimePicker(item.time);
+            } else {
+                const dayItems = state.schedules
+                    .filter(s => Number(s.day) === activeDay)
+                    .sort((a, b) => parseMinutes(a.time) - parseMinutes(b.time));
+                if (dayItems.length) {
+                    const lastMin = Math.min(24 * 60, parseMinutes(dayItems[dayItems.length - 1].time) + 30);
+                    setSchedTimePicker(`${String(Math.floor(lastMin / 60)).padStart(2, '0')}:${String(lastMin % 60).padStart(2, '0')}`);
+                } else {
+                    setSchedTimePicker('12:00');
+                }
+            }
             document.getElementById('schedTitle').value = item ? item.title : '';
             document.getElementById('schedCategory').value = item ? item.category : '관광';
             document.getElementById('schedReserve').value = item ? item.reserveStatus : 'none';
@@ -1426,7 +1636,7 @@
             const payload = {
                 id: editId || uid('s'),
                 day: Number(document.getElementById('schedDay').value),
-                time: document.getElementById('schedTime').value.trim() || '09:00',
+                time: getSchedTimePicker(),
                 title,
                 category: document.getElementById('schedCategory').value,
                 reserveStatus: document.getElementById('schedReserve').value,
@@ -2213,6 +2423,8 @@
 
         // 앱 초기화
         function init() {
+            populateSchedHourSelect();
+            updateSchedPeriodUI();
             loadLocalState();
             applyThemeColors();
             switchTab('schedule');
