@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Princesses in Tokyo · 도쿄 여행 플래너 v5.3.0</title>
+    <title>Princesses in Tokyo · 도쿄 여행 플래너 v5.4.0</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -196,7 +196,7 @@
                     <div id="splashBarFill" class="h-full rounded-full bg-gradient-to-r from-pink-400 via-fuchsia-400 to-purple-400 splash-bar-fill"></div>
                 </div>
                 <div class="flex items-center justify-between mt-2 text-[10px] font-bold text-[#8c789a]">
-                    <span>v5.3.0 준비 중...</span>
+                    <span>v5.4.0 준비 중...</span>
                     <span class="text-pink-500">터치하여 바로 시작 →</span>
                 </div>
             </div>
@@ -212,7 +212,7 @@
                         <span class="text-pink-400 text-xs font-black">୨୧</span>
                         <h1 id="headerTitle" class="font-brand text-[17px] sm:text-lg font-bold brand-gradient truncate">Princesses in Tokyo</h1>
                         <span class="text-pink-400 text-xs font-black">୨୧</span>
-                        <span id="headerVersionBadge" class="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-pink-100 text-pink-600 border border-pink-200">v5.3.0</span>
+                        <span id="headerVersionBadge" class="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-pink-100 text-pink-600 border border-pink-200">v5.4.0</span>
                     </div>
                     <div class="flex items-center gap-2 mt-0.5 flex-wrap">
                         <p id="headerSubtitle" class="text-[11px] font-semibold text-[var(--ink-muted)] truncate">2027.01.15 - 01.18 · 대구 ↔ 도쿄 3박 4일</p>
@@ -238,30 +238,35 @@
 
     <!-- 메인 컨테이너 -->
     <main class="max-w-xl mx-auto px-4 pt-3 space-y-3">
-        <!-- 도쿄 날씨 위젯 (접기/펼치기 지원) -->
-        <section id="weatherCard" class="soft-card p-3">
+        <!-- 도쿄 날씨 위젯 (슬림 상단 요약 + 1~4일차 4열 한 줄 배치) -->
+        <section id="weatherCard" class="soft-card p-2.5">
             <div class="flex items-center justify-between gap-2">
-                <button type="button" onclick="toggleWeatherCollapse()" class="flex items-center gap-2 text-left min-w-0">
-                    <span class="w-7 h-7 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-500 shrink-0">
-                        <i data-lucide="cloud-sun" class="w-4 h-4"></i>
+                <button type="button" onclick="toggleWeatherCollapse()" class="flex items-center gap-1.5 text-left min-w-0 flex-1">
+                    <span class="w-6 h-6 rounded-lg bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-500 shrink-0">
+                        <i data-lucide="cloud-sun" class="w-3.5 h-3.5"></i>
                     </span>
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-xs font-extrabold text-[var(--ink-deep)]">도쿄 날씨</span>
-                            <span id="weatherSummaryInline" class="text-[11px] font-bold text-[var(--ink-muted)] truncate">불러오는 중...</span>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-[11px] font-extrabold text-[var(--ink-deep)]">도쿄 날씨</span>
+                            <span id="weatherSummaryInline" class="text-[10.5px] font-bold text-[var(--ink-muted)] truncate">불러오는 중...</span>
                         </div>
                     </div>
                 </button>
                 <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" onclick="fetchTokyoWeather(true)" title="날씨 새로고침" class="w-7 h-7 rounded-lg bg-[var(--bg-cream)] border border-[var(--line-soft)] flex items-center justify-center text-[var(--ink-muted)]">
-                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    <button type="button" onclick="fetchTokyoWeather(true)" title="날씨 새로고침" class="w-6 h-6 rounded-lg bg-[var(--bg-cream)] border border-[var(--line-soft)] flex items-center justify-center text-[var(--ink-muted)]">
+                        <i data-lucide="refresh-cw" class="w-3 h-3"></i>
                     </button>
-                    <button type="button" onclick="toggleWeatherCollapse()" title="접기/펼치기" class="w-7 h-7 rounded-lg bg-[var(--bg-cream)] border border-[var(--line-soft)] flex items-center justify-center text-[var(--ink-muted)]">
-                        <i id="weatherChevron" data-lucide="chevron-up" class="w-3.5 h-3.5 transition-transform"></i>
+                    <button type="button" onclick="toggleWeatherCollapse()" title="접기/펼치기" class="w-6 h-6 rounded-lg bg-[var(--bg-cream)] border border-[var(--line-soft)] flex items-center justify-center text-[var(--ink-muted)]">
+                        <i id="weatherChevron" data-lucide="chevron-up" class="w-3 h-3 transition-transform"></i>
                     </button>
                 </div>
             </div>
-            <div id="weatherBody" class="mt-2.5 grid grid-cols-4 gap-1.5"></div>
+            <div id="weatherBody" class="mt-2 space-y-1.5">
+                <div id="weatherCurrentBox" class="p-2 rounded-xl bg-[var(--bg-cream)] border border-[var(--line-soft)] space-y-1.5">
+                    <p class="text-[11px] font-bold text-[var(--ink-muted)] text-center">도쿄 날씨를 불러오는 중...</p>
+                </div>
+                <div id="weatherDailyGrid" class="grid grid-cols-4 gap-1.5"></div>
+            </div>
         </section>
 
         <!-- 탭 1: 일정 -->
@@ -730,7 +735,7 @@
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <h3 class="text-sm font-black text-[var(--ink-deep)]">설정 및 앱 정보</h3>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-pink-100 text-pink-600">v5.3.0</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-pink-100 text-pink-600">v5.4.0</span>
                 </div>
                 <button type="button" onclick="closeModal('infoModal')" class="w-7 h-7 rounded-lg bg-[var(--bg-cream)] flex items-center justify-center text-[var(--ink-muted)]">
                     <i data-lucide="x" class="w-4 h-4"></i>
@@ -822,7 +827,7 @@
             <div class="space-y-2 p-3 rounded-xl bg-[var(--bg-cream)] border border-[var(--line-soft)]">
                 <div class="flex items-center justify-between">
                     <p class="text-xs font-extrabold text-[var(--ink-deep)]">📋 업데이트 내역</p>
-                    <button type="button" onclick="openWhatsNewModal(true)" class="text-[10px] font-extrabold text-pink-600 underline">v5.3.0 안내 보기</button>
+                    <button type="button" onclick="openWhatsNewModal(true)" class="text-[10px] font-extrabold text-pink-600 underline">v5.4.0 안내 보기</button>
                 </div>
                 <div id="updateLogList" class="space-y-2 text-[11px]"></div>
                 <button id="btnToggleMoreLogs" type="button" onclick="toggleMoreUpdateLogs()" class="w-full py-1.5 rounded-lg text-[11px] font-extrabold bg-white border border-[var(--line-soft)] text-[var(--ink-muted)]">
@@ -836,16 +841,16 @@
     <div id="whatsNewModal" class="modal-backdrop" onclick="handleBackdropClose(event, 'whatsNewModal')">
         <div class="modal-panel p-5 space-y-3">
             <div class="flex items-center justify-between">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-pink-100 text-pink-600 border border-pink-200">✨ NEW UPDATE · v5.3.0</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-pink-100 text-pink-600 border border-pink-200">✨ NEW UPDATE · v5.4.0</span>
                 <button type="button" onclick="closeWhatsNew()" class="w-7 h-7 rounded-lg bg-[var(--bg-cream)] flex items-center justify-center text-[var(--ink-muted)]">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-            <h3 class="text-base font-black text-[var(--ink-deep)]">Princesses in Tokyo v5.3.0 업데이트!</h3>
+            <h3 class="text-base font-black text-[var(--ink-deep)]">Princesses in Tokyo v5.4.0 업데이트!</h3>
             <ul class="space-y-1.5 text-xs font-semibold text-[var(--ink-muted)] leading-relaxed">
-                <li>• <strong class="text-[var(--ink-deep)]">일정 상태 선택 버튼 개선</strong>: 일정 추가/수정 창에서 <code>🕒 자동 / ○ 예정 / ● 진행중 / ✓ 완료</code>를 버튼으로 바로 선택할 수 있어요.</li>
-                <li>• <strong class="text-[var(--ink-deep)]">전역 일정 표시 설정 추가</strong>: 설정(<code>ⓘ</code>)에서 시간 기준 자동 감지, 진행중 초록 네온 강조, 완료 흐림 표시를 각각 켜고 끌 수 있어요.</li>
-                <li>• <strong class="text-[var(--ink-deep)]">원터치 자동 복원</strong>: 수동으로 바꿔둔 일정도 카드 배지나 설정 버튼으로 <code>🕒 자동</code> 상태로 손쉽게 되돌릴 수 있어요.</li>
+                <li>• <strong class="text-[var(--ink-deep)]">현재 날씨 요약 복원</strong>: 도쿄 현재 기온·날씨 상태·강수확률·추천 옷차림과 업데이트 날짜·시간을 한눈에 보여드려요.</li>
+                <li>• <strong class="text-[var(--ink-deep)]">일차별 날씨 좌/우 가운데맞춤</strong>: 왼쪽에 <code>일차 + 날씨 아이콘</code>, 오른쪽에 <code>날짜·요일 / 최저·최고기온 / 강수확률</code>을 각각 가운데 정렬해 깔끔하게 배치했어요.</li>
+                <li>• <strong class="text-[var(--ink-deep)]">파일 앞·뒤 여분 기호 정리</strong>: 배포 환경에서 불필요한 문자가 보이지 않도록 깨끗하게 정리했어요.</li>
             </ul>
             <button type="button" onclick="closeWhatsNew()" class="w-full py-2.5 rounded-xl text-xs font-extrabold text-white" style="background: var(--tab-schedule);">확인했어요 🎀</button>
         </div>
@@ -859,7 +864,7 @@
         import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        const APP_VERSION = "5.3.0";
+        const APP_VERSION = "5.4.0";
         const STORAGE_KEY = "princesses_tokyo_state_v5";
         const WHATS_NEW_KEY = "princesses_tokyo_seen_version";
 
@@ -875,10 +880,10 @@
         };
 
         const DAY_META = {
-            1: { date: "2027-01-15", shortDate: "1/15 금", label: "1일차" },
-            2: { date: "2027-01-16", shortDate: "1/16 토", label: "2일차" },
-            3: { date: "2027-01-17", shortDate: "1/17 일", label: "3일차" },
-            4: { date: "2027-01-18", shortDate: "1/18 월", label: "4일차" }
+            1: { date: "2027-01-15", shortDate: "1/15 금", dateWithDay: "1/15 (금)", label: "1일차" },
+            2: { date: "2027-01-16", shortDate: "1/16 토", dateWithDay: "1/16 (토)", label: "2일차" },
+            3: { date: "2027-01-17", shortDate: "1/17 일", dateWithDay: "1/17 (일)", label: "3일차" },
+            4: { date: "2027-01-18", shortDate: "1/18 월", dateWithDay: "1/18 (월)", label: "4일차" }
         };
 
         const DEFAULT_THEME_COLORS = {
@@ -901,7 +906,8 @@
         ];
 
         const UPDATE_LOGS = [
-            { ver: "v5.3.0", date: "현재 버전", desc: "일정 수정 모달 4버튼 상태 선택(🕒 자동 / ○ 예정 / ● 진행중 / ✓ 완료), 설정 내 자동 감지·진행중·완료 표시 ON/OFF 및 전체 자동 복원 추가" },
+            { ver: "v5.4.0", date: "현재 버전", desc: "도쿄 날씨 위젯 복원: 현재 날씨·강수확률·옷차림·업데이트 일시 표시 및 좌(일차+아이콘)/우(날짜·요일+최저/최고기온+강수확률) 가운데맞춤 일차별 날씨 카드" },
+            { ver: "v5.3.0", date: "이전", desc: "일정 수정 모달 4버튼 상태 선택(🕒 자동 / ○ 예정 / ● 진행중 / ✓ 완료), 설정 내 자동 감지·진행중·완료 표시 ON/OFF 및 전체 자동 복원 추가" },
             { ver: "v5.2.0", date: "이전", desc: "파일 손상 완전 복구, 일정 진행중·예정·완료 배지 및 원터치 전환 복원, 오전/오후 + 1~12시 드롭다운 + 분 입력 시간 선택기" },
             { ver: "v5.1.0", date: "이전", desc: "1일차 긴자 쇼핑 4곳 세부 분리, 카드별 이전→현재 이동 박스 복원, 체크리스트 예약 필수 공통 1회 체크, 스크롤 플로팅 버튼 복원" },
             { ver: "v5.0.0", date: "이전", desc: "2일차 시부야·이케부쿠로 세부 일정 분리, 일정 빠른 완료 체크, What's New 팝업 & 전체 업데이트 내역 복구" },
@@ -1301,11 +1307,83 @@
         // ===================== 날씨 위젯 =====================
         function weatherCodeToMeta(code) {
             if (code === 0) return { icon: "☀️", text: "맑음" };
-            if (code <= 3) return { icon: "⛅", text: "구름" };
+            if (code <= 3) return { icon: "⛅", text: "구름 조금" };
             if (code <= 48) return { icon: "🌫️", text: "안개" };
             if (code <= 67) return { icon: "🌧️", text: "비" };
             if (code <= 77) return { icon: "❄️", text: "눈" };
             return { icon: "🌦️", text: "소나기" };
+        }
+
+        function getOutfitRecommendation(temp, rainProb) {
+            let outfit = "";
+            if (temp <= 5) outfit = "패딩·두꺼운 코트, 목도리·장갑·핫팩 필수";
+            else if (temp <= 10) outfit = "겨울 코트·경량패딩 + 니트/기모 이너";
+            else if (temp <= 15) outfit = "트렌치코트·자켓 + 가디건 레이어드";
+            else if (temp <= 20) outfit = "얇은 가디건·맨투맨·긴팔 추천";
+            else outfit = "반팔·얇은 셔츠, 가벼운 겉옷";
+            if (rainProb >= 40) outfit += " · ☔ 우산 챙기기";
+            return outfit;
+        }
+
+        function formatUpdateDateTime() {
+            const now = new Date();
+            const kst = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Seoul" }));
+            const m = kst.getMonth() + 1;
+            const d = kst.getDate();
+            const hh = String(kst.getHours()).padStart(2, "0");
+            const mm = String(kst.getMinutes()).padStart(2, "0");
+            return `${m}/${d} ${hh}:${mm} 업데이트`;
+        }
+
+        function renderWeatherContent({ curTemp, curCode, curRain, dailyList, updatedLabel, isFallback = false }) {
+            const inline = document.getElementById("weatherSummaryInline");
+            const curBox = document.getElementById("weatherCurrentBox");
+            const dailyGrid = document.getElementById("weatherDailyGrid");
+            const curMeta = weatherCodeToMeta(curCode);
+            const outfit = getOutfitRecommendation(curTemp, curRain);
+
+            inline.textContent = `${curMeta.icon} ${Math.round(curTemp)}° · 💧${Math.round(curRain)}%`;
+
+            curBox.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="text-xl leading-none shrink-0">${curMeta.icon}</span>
+                        <span class="text-base font-black text-[var(--ink-deep)] leading-none">${Math.round(curTemp)}°C</span>
+                        <span class="text-[11px] font-extrabold text-[var(--ink-deep)]">${curMeta.text}</span>
+                        <span class="text-[10.5px] font-extrabold text-sky-600">💧${Math.round(curRain)}%</span>
+                    </div>
+                    <span class="text-[9.5px] font-bold text-[var(--ink-muted)] shrink-0 whitespace-nowrap">${isFallback ? "1월평균 · " : ""}${esc(updatedLabel)}</span>
+                </div>
+                <div class="px-2 py-1 rounded-lg bg-white border border-[var(--line-soft)] flex items-center gap-1.5">
+                    <span class="text-[9.5px] font-black px-1.5 py-0.5 rounded bg-[var(--active-soft)] text-[var(--active-accent)] shrink-0">👕 옷차림</span>
+                    <p class="text-[10.5px] font-bold text-[var(--ink-deep)] leading-tight truncate">${esc(outfit)}</p>
+                </div>
+            `;
+
+            dailyGrid.innerHTML = dailyList.map((d, idx) => {
+                const dayNum = idx + 1;
+                const meta = weatherCodeToMeta(d.code);
+                const dayInfo = DAY_META[dayNum];
+                const compactDate = dayInfo.dateWithDay.replace(/\s+/g, "");
+                return `
+                    <div class="px-1 py-2 rounded-xl bg-[var(--bg-cream)] border border-[var(--line-soft)] flex items-stretch justify-evenly gap-1 min-w-0">
+                        <!-- 왼쪽: 일차(오른쪽 날짜와 상단 높이 맞춤) + 날씨 아이콘 (가운데맞춤) -->
+                        <div class="flex flex-col items-center justify-between text-center shrink-0">
+                            <span class="text-[9.5px] font-black text-[var(--active-accent)] leading-tight">${dayInfo.label}</span>
+                            <span class="flex-1 flex items-center justify-center text-xl leading-none mt-0.5">${meta.icon}</span>
+                        </div>
+                        <div class="w-px self-stretch bg-[var(--line-soft)] my-0.5 shrink-0"></div>
+                        <!-- 오른쪽: 날짜·요일 + 최저/최고기온 + 강수확률 (가운데맞춤) -->
+                        <div class="flex flex-col items-center justify-between text-center min-w-0 space-y-1 tracking-tighter">
+                            <p class="text-[9px] font-extrabold text-[var(--ink-deep)] leading-tight whitespace-nowrap">${compactDate}</p>
+                            <p class="text-[10px] font-black leading-tight whitespace-nowrap">
+                                <span class="text-sky-600">${Math.round(d.min)}°</span><span class="text-[var(--ink-muted)] font-bold">/</span><span class="text-rose-500">${Math.round(d.max)}°</span>
+                            </p>
+                            <p class="text-[9px] font-extrabold text-sky-600 leading-tight whitespace-nowrap">💧${Math.round(d.rain)}%</p>
+                        </div>
+                    </div>
+                `;
+            }).join("");
         }
 
         window.toggleWeatherCollapse = function() {
@@ -1316,37 +1394,44 @@
         };
 
         window.fetchTokyoWeather = async function(manual = false) {
-            const body = document.getElementById("weatherBody");
-            const inline = document.getElementById("weatherSummaryInline");
+            const updatedLabel = formatUpdateDateTime();
             try {
-                const res = await fetch("https://api.open-meteo.com/v1/forecast?latitude=35.6762&longitude=139.6503&daily=weathercode,temperature_2m_max,temperature_2m_min&timezone=Asia%2FTokyo&forecast_days=4");
+                const url = "https://api.open-meteo.com/v1/forecast?latitude=35.6762&longitude=139.6503&current=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=4";
+                const res = await fetch(url);
                 const data = await res.json();
-                const d = data.daily;
-                if (!d || !d.weathercode) throw new Error("no weather");
-                const firstMeta = weatherCodeToMeta(d.weathercode[0]);
-                inline.textContent = `${firstMeta.icon} ${firstMeta.text} ${Math.round(d.temperature_2m_min[0])}° / ${Math.round(d.temperature_2m_max[0])}°`;
-                body.innerHTML = [0, 1, 2, 3].map(i => {
-                    const meta = weatherCodeToMeta(d.weathercode[i]);
-                    return `
-                        <div class="rounded-xl p-2 text-center bg-[var(--bg-cream)] border border-[var(--line-soft)]">
-                            <p class="text-[10px] font-extrabold text-[var(--ink-muted)]">${i + 1}일차 (${DAY_META[i + 1].shortDate.split(" ")[0]})</p>
-                            <p class="text-lg leading-tight my-0.5">${meta.icon}</p>
-                            <p class="text-[10px] font-extrabold text-[var(--ink-deep)]">
-                                <span class="text-sky-600">${Math.round(d.temperature_2m_min[i])}°</span> / <span class="text-rose-500">${Math.round(d.temperature_2m_max[i])}°</span>
-                            </p>
-                        </div>
-                    `;
-                }).join("");
+                const cur = data?.current;
+                const d = data?.daily;
+                if (!d || !d.weather_code) throw new Error("no weather");
+
+                const curTemp = typeof cur?.temperature_2m === "number" ? cur.temperature_2m : ((d.temperature_2m_min[0] + d.temperature_2m_max[0]) / 2);
+                const curCode = typeof cur?.weather_code === "number" ? cur.weather_code : d.weather_code[0];
+                const curRain = typeof cur?.precipitation_probability === "number"
+                    ? cur.precipitation_probability
+                    : (d.precipitation_probability_max?.[0] ?? 10);
+
+                const dailyList = [0, 1, 2, 3].map(i => ({
+                    code: d.weather_code[i] ?? 1,
+                    min: d.temperature_2m_min[i] ?? 2,
+                    max: d.temperature_2m_max[i] ?? 10,
+                    rain: d.precipitation_probability_max?.[i] ?? 10
+                }));
+
+                renderWeatherContent({ curTemp, curCode, curRain, dailyList, updatedLabel, isFallback: false });
                 if (manual) showToast("도쿄 날씨를 새로고침했어요 ⛅");
             } catch (e) {
-                inline.textContent = "⛅ 도쿄 1월 평균 2° / 10°";
-                body.innerHTML = [1, 2, 3, 4].map(day => `
-                    <div class="rounded-xl p-2 text-center bg-[var(--bg-cream)] border border-[var(--line-soft)]">
-                        <p class="text-[10px] font-extrabold text-[var(--ink-muted)]">${day}일차 (${DAY_META[day].shortDate.split(" ")[0]})</p>
-                        <p class="text-lg leading-tight my-0.5">⛅</p>
-                        <p class="text-[10px] font-extrabold text-[var(--ink-deep)]"><span class="text-sky-600">2°</span> / <span class="text-rose-500">10°</span></p>
-                    </div>
-                `).join("");
+                renderWeatherContent({
+                    curTemp: 7,
+                    curCode: 1,
+                    curRain: 10,
+                    dailyList: [
+                        { code: 0, min: 2, max: 10, rain: 10 },
+                        { code: 1, min: 3, max: 11, rain: 20 },
+                        { code: 0, min: 2, max: 9, rain: 10 },
+                        { code: 2, min: 3, max: 10, rain: 20 }
+                    ],
+                    updatedLabel,
+                    isFallback: true
+                });
             }
         };
 
