@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Princesses in Tokyo · 도쿄 여행 플래너 v5.6.0</title>
+    <title>Princesses in Tokyo · 도쿄 여행 플래너 v5.6.1</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -196,7 +196,7 @@
                     <div id="splashBarFill" class="h-full rounded-full bg-gradient-to-r from-pink-400 via-fuchsia-400 to-purple-400 splash-bar-fill"></div>
                 </div>
                 <div class="flex items-center justify-between mt-2 text-[10px] font-bold text-[#8c789a]">
-                    <span>v5.6.0 준비 중...</span>
+                    <span>v5.6.1 준비 중...</span>
                     <span class="text-pink-500">터치하여 바로 시작 →</span>
                 </div>
             </div>
@@ -212,7 +212,7 @@
                         <span class="text-pink-400 text-xs font-black">୨୧</span>
                         <h1 id="headerTitle" class="font-brand text-[17px] sm:text-lg font-bold brand-gradient truncate">Princesses in Tokyo</h1>
                         <span class="text-pink-400 text-xs font-black">୨୧</span>
-                        <span id="headerVersionBadge" class="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-pink-100 text-pink-600 border border-pink-200">v5.6.0</span>
+                        <span id="headerVersionBadge" class="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-pink-100 text-pink-600 border border-pink-200">v5.6.1</span>
                     </div>
                     <div class="flex items-center gap-2 mt-0.5 flex-wrap">
                         <p id="headerSubtitle" class="text-[11px] font-semibold text-[var(--ink-muted)] truncate">2027.01.15 - 01.18 · 대구 ↔ 도쿄 3박 4일</p>
@@ -674,6 +674,15 @@
                 <div id="expSplitWrap" class="grid grid-cols-3 gap-1.5 mt-1"></div>
                 <p id="expSplitPreview" class="text-[10.5px] font-bold text-[var(--ink-muted)] mt-1.5 px-1"></p>
             </div>
+            <div>
+                <label class="text-[11px] font-bold text-[var(--ink-muted)]">정산 여부</label>
+                <input type="hidden" id="expSettled" value="false" />
+                <div class="grid grid-cols-2 gap-1.5 mt-1">
+                    <button type="button" id="btnExpSettledFalse" onclick="setExpSettledOption(false)" class="py-2 px-2 rounded-xl text-[11px] font-extrabold border transition-all text-center">○ 미정산 (정산 포함)</button>
+                    <button type="button" id="btnExpSettledTrue" onclick="setExpSettledOption(true)" class="py-2 px-2 rounded-xl text-[11px] font-extrabold border transition-all text-center">✓ 정산완료 (정산 제외)</button>
+                </div>
+                <p class="text-[10px] font-semibold text-[var(--ink-muted)] mt-1 px-1">이미 돈을 주고받은 지출은 '정산완료'를 선택하면 송금 정산에서 제외돼요.</p>
+            </div>
             <div class="flex gap-2 pt-1">
                 <button type="button" onclick="closeModal('expenseModal')" class="flex-1 py-2.5 rounded-xl text-xs font-extrabold bg-[var(--bg-cream)] text-[var(--ink-muted)]">취소</button>
                 <button type="button" onclick="saveExpense()" class="flex-1 py-2.5 rounded-xl text-xs font-extrabold text-white" style="background: var(--tab-budget);">저장</button>
@@ -741,7 +750,7 @@
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <h3 class="text-sm font-black text-[var(--ink-deep)]">설정 및 앱 정보</h3>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-pink-100 text-pink-600">v5.6.0</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-pink-100 text-pink-600">v5.6.1</span>
                 </div>
                 <button type="button" onclick="closeModal('infoModal')" class="w-7 h-7 rounded-lg bg-[var(--bg-cream)] flex items-center justify-center text-[var(--ink-muted)]">
                     <i data-lucide="x" class="w-4 h-4"></i>
@@ -833,7 +842,7 @@
             <div class="space-y-2 p-3 rounded-xl bg-[var(--bg-cream)] border border-[var(--line-soft)]">
                 <div class="flex items-center justify-between">
                     <p class="text-xs font-extrabold text-[var(--ink-deep)]">📋 업데이트 내역</p>
-                    <button type="button" onclick="openWhatsNewModal(true)" class="text-[10px] font-extrabold text-pink-600 underline">v5.6.0 안내 보기</button>
+                    <button type="button" onclick="openWhatsNewModal(true)" class="text-[10px] font-extrabold text-pink-600 underline">v5.6.1 안내 보기</button>
                 </div>
                 <div id="updateLogList" class="space-y-2 text-[11px]"></div>
                 <button id="btnToggleMoreLogs" type="button" onclick="toggleMoreUpdateLogs()" class="w-full py-1.5 rounded-lg text-[11px] font-extrabold bg-white border border-[var(--line-soft)] text-[var(--ink-muted)]">
@@ -847,16 +856,16 @@
     <div id="whatsNewModal" class="modal-backdrop" onclick="handleBackdropClose(event, 'whatsNewModal')">
         <div class="modal-panel p-5 space-y-3">
             <div class="flex items-center justify-between">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-pink-100 text-pink-600 border border-pink-200">✨ NEW UPDATE · v5.6.0</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-pink-100 text-pink-600 border border-pink-200">✨ NEW UPDATE · v5.6.1</span>
                 <button type="button" onclick="closeWhatsNew()" class="w-7 h-7 rounded-lg bg-[var(--bg-cream)] flex items-center justify-center text-[var(--ink-muted)]">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-            <h3 class="text-base font-black text-[var(--ink-deep)]">Princesses in Tokyo v5.6.0 업데이트!</h3>
+            <h3 class="text-base font-black text-[var(--ink-deep)]">Princesses in Tokyo v5.6.1 업데이트!</h3>
             <ul class="space-y-1.5 text-xs font-semibold text-[var(--ink-muted)] leading-relaxed">
+                <li>• <strong class="text-[var(--ink-deep)]">지출 입력·수정 시 정산 여부 선택</strong>: 지출을 기록할 때 바로 '미정산(정산 포함)' 또는 '정산완료(정산 제외)'를 고를 수 있어요.</li>
                 <li>• <strong class="text-[var(--ink-deep)]">송금 정산 금액 고정 & 오계산 수정</strong>: 정산 완료 시 당시 송금 금액을 정확히 기록해, 이후 새 지출을 추가해도 송금 대상과 잔액이 꼬이지 않아요.</li>
-                <li>• <strong class="text-[var(--ink-deep)]">개별 지출 카드 `정산완료` 토글</strong>: 이미 정산이 끝난 항공권 같은 개별 지출은 카드에서 바로 정산 완료 처리할 수 있어요.</li>
-                <li>• <strong class="text-[var(--ink-deep)]">일정 ↔ 예산 양방향 연동</strong>: 각 일정 카드에서 바로 지출을 입력하고 예산 탭과 연동할 수 있어요.</li>
+                <li>• <strong class="text-[var(--ink-deep)]">개인 단독 결제 구분</strong>: 본인 결제·본인 부담 지출은 '개인결제'로 깔끔하게 표시돼요.</li>
             </ul>
             <button type="button" onclick="closeWhatsNew()" class="w-full py-2.5 rounded-xl text-xs font-extrabold text-white" style="background: var(--tab-schedule);">확인했어요 🎀</button>
         </div>
@@ -870,7 +879,7 @@
         import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        const APP_VERSION = "5.6.0";
+        const APP_VERSION = "5.6.1";
         const STORAGE_KEY = "princesses_tokyo_state_v5";
         const WHATS_NEW_KEY = "princesses_tokyo_seen_version";
 
@@ -912,8 +921,8 @@
         ];
 
         const UPDATE_LOGS = [
-            { ver: "v5.6.0", date: "현재 버전", desc: "송금 정산 완료 시 실제 송금 금액 고정 기록(추가 지출 시 송금 대상 오계산 버그 수정) 및 개별 지출 카드별 '정산완료' 토글 추가" },
-            { ver: "v5.5.0", date: "이전", desc: "각 일정 카드에서 지출 바로 입력 및 예산 탭 양방향 연동 복원, 공주별 실제 지출/결제 분리 정산 및 N빵 미리보기 오류 수정" },
+            { ver: "v5.6.1", date: "현재 버전", desc: "지출 추가·수정 모달에 정산 여부(미정산/정산완료) 선택 버튼 추가 및 개인 단독 결제 구분 표시" },
+            { ver: "v5.6.0", date: "이전", desc: "송금 정산 완료 시 실제 송금 금액 고정 기록(추가 지출 시 송금 대상 오계산 버그 수정) 및 개별 지출 카드별 '정산완료' 토글 추가" },
             { ver: "v5.2.0", date: "이전", desc: "파일 손상 완전 복구, 일정 진행중·예정·완료 배지 및 원터치 전환 복원, 오전/오후 + 1~12시 드롭다운 + 분 입력 시간 선택기" },
             { ver: "v5.1.0", date: "이전", desc: "1일차 긴자 쇼핑 4곳 세부 분리, 카드별 이전→현재 이동 박스 복원, 체크리스트 예약 필수 공통 1회 체크, 스크롤 플로팅 버튼 복원" },
             { ver: "v5.0.0", date: "이전", desc: "2일차 시부야·이케부쿠로 세부 일정 분리, 일정 빠른 완료 체크, What's New 팝업 & 전체 업데이트 내역 복구" },
@@ -2345,6 +2354,7 @@
                     const splitLabel = splits.length === state.members.length
                         ? "전원 N빵"
                         : splits.map(idx => stripPrincess(state.members[idx] || "")).join("·");
+                    const isSelfOnly = splits.length === 1 && splits[0] === Number(e.payer);
                     const linkedSched = e.linkedScheduleId ? state.schedules.find(s => s.id === e.linkedScheduleId) : null;
                     return `
                         <div class="soft-card p-3 flex items-center justify-between gap-2 ${e.settled ? "opacity-75 bg-gray-50/70" : ""}">
@@ -2353,7 +2363,10 @@
                                     <span class="px-1.5 py-0.5 rounded-md text-[10px] font-black bg-[var(--tab-budget-soft)] text-[var(--tab-budget)]">${dayStr}</span>
                                     <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[var(--bg-cream)] text-[var(--ink-muted)]">${esc(e.category)}</span>
                                     ${linkedSched ? `<button type="button" onclick="goToLinkedSchedule('${linkedSched.id}')" class="px-1.5 py-0.5 rounded-md text-[10px] font-black bg-[var(--tab-schedule-soft)] text-[var(--tab-schedule)] border border-[var(--tab-schedule-line)]">📅 일정연동 ↗</button>` : ""}
-                                    <button type="button" onclick="toggleExpenseSettled('${e.id}')" class="px-1.5 py-0.5 rounded-md text-[10px] font-black border transition-all ${e.settled ? "bg-emerald-100 text-emerald-700 border-emerald-200" : "bg-white text-[var(--ink-muted)] border-[var(--line-soft)]"}">${e.settled ? "✓ 정산완료" : "정산전"}</button>
+                                    ${isSelfOnly
+                                        ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-gray-100 text-gray-500">개인결제</span>`
+                                        : `<button type="button" onclick="toggleExpenseSettled('${e.id}')" class="px-1.5 py-0.5 rounded-md text-[10px] font-black border transition-all ${e.settled ? "bg-emerald-100 text-emerald-700 border-emerald-200" : "bg-amber-50 text-amber-700 border-amber-200"}">${e.settled ? "✓ 정산완료" : "○ 미정산"}</button>`
+                                    }
                                     <span class="text-[10px] font-bold text-[var(--ink-muted)]">결제: ${esc(state.members[e.payer] || "")}</span>
                                     <span class="text-[10px] font-extrabold text-[var(--tab-budget)]">· 지출: ${esc(splitLabel)}</span>
                                 </div>
@@ -2421,6 +2434,22 @@
             openExpenseModal("", schedId);
         };
 
+        window.setExpSettledOption = function(isSettled) {
+            const settled = !!isSettled;
+            document.getElementById("expSettled").value = settled ? "true" : "false";
+            const btnFalse = document.getElementById("btnExpSettledFalse");
+            const btnTrue = document.getElementById("btnExpSettledTrue");
+            if (btnFalse && btnTrue) {
+                btnFalse.style.background = !settled ? "var(--tab-budget)" : "#ffffff";
+                btnFalse.style.borderColor = !settled ? "var(--tab-budget)" : "var(--line-soft)";
+                btnFalse.style.color = !settled ? "#ffffff" : "var(--ink-muted)";
+
+                btnTrue.style.background = settled ? "#10b981" : "#ffffff";
+                btnTrue.style.borderColor = settled ? "#10b981" : "var(--line-soft)";
+                btnTrue.style.color = settled ? "#ffffff" : "var(--ink-muted)";
+            }
+        };
+
         window.openExpenseModal = function(editId = "", linkedSchedId = "") {
             const exp = editId ? state.expenses.find(e => e.id === editId) : null;
             const targetSchedId = exp ? (exp.linkedScheduleId || "") : (linkedSchedId || "");
@@ -2456,6 +2485,7 @@
                 </label>
             `).join("");
 
+            setExpSettledOption(exp ? !!exp.settled : false);
             updateExpConvertPreview();
             openModal("expenseModal");
         };
@@ -2498,6 +2528,7 @@
             pushUndo();
             const editId = document.getElementById("expEditId").value;
             const linkedScheduleId = document.getElementById("expLinkedScheduleId").value || "";
+            const settled = document.getElementById("expSettled").value === "true";
             const existing = state.expenses.find(e => e.id === editId);
             const payload = {
                 id: editId || uid("e"),
@@ -2509,7 +2540,7 @@
                 payer: Number(document.getElementById("expPayer").value),
                 splitAmong,
                 linkedScheduleId,
-                settled: existing ? !!existing.settled : false
+                settled
             };
             if (existing) Object.assign(existing, payload);
             else state.expenses.push(payload);
