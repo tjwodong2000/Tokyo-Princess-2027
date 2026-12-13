@@ -826,6 +826,23 @@
     import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, collection, doc, setDoc, deleteDoc, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+    // =========================================================================
+    // [외부 배포용 Firebase 실시간 공유 설정]
+    // GitHub Pages / Netlify / Vercel 등에 배포해 3명이 실시간으로 공유하려면
+    // 아래 EXTERNAL_FIREBASE_CONFIG 안에 본인 Firebase 웹 앱 설정값을 넣어주세요.
+    // (비워 두면 자동으로 '로컬 저장 모드'로 안전하게 동작합니다.)
+    // =========================================================================
+    const EXTERNAL_FIREBASE_CONFIG = {
+        apiKey: "AIzaSyDshJ7K9aIYngRFjwH89E-arOf_8vRmN5w",
+        authDomain: "tokyo-2027-3b0f2.firebaseapp.com",
+        projectId: "tokyo-2027-3b0f2",
+        storageBucket: "tokyo-2027-3b0f2.firebasestorage.app",
+        messagingSenderId: "2271390239",
+        appId: "1:2271390239:web:b5aea8c86ac82d7c29832a",
+        measurementId: "G-LT59R0ZCWT"
+    };
+    const EXTERNAL_ROOM_ID = "princesses_in_tokyo_2027";
+
     const APP_VERSION = "4.2.0";
     const DEFAULT_APP_TITLE = "Princesses in Tokyo";
     const LOCAL_CACHE_KEY = "tokyo2027_planner_cache_v352";
@@ -1187,7 +1204,7 @@
     let db = null;
     let auth = null;
     let isCloudSynced = false;
-    let syncCollectionPrefix = "tokyo2027_default";
+    let syncCollectionPrefix = EXTERNAL_ROOM_ID || "princesses_in_tokyo_2027";
     let currentSubwayModalScheduleId = null;
     let pendingConfirmCallback = null;
     let iconRefreshQueued = false;
@@ -2982,7 +2999,19 @@
         });
     }
 
-    // Firebase Firestore 실시간 동기화 (선택적 환경 지원)
+    // Firebase Firestore 실시간 동기화 (미리보기 + 외부 배포 모두 지원)
+    function getActiveFirebaseConfig() {
+        if (typeof window.__firebase_config !== "undefined" && window.__firebase_config) {
+            return typeof window.__firebase_config === "string"
+                ? JSON.parse(window.__firebase_config)
+                : window.__firebase_config;
+        }
+        if (EXTERNAL_FIREBASE_CONFIG && EXTERNAL_FIREBASE_CONFIG.apiKey && EXTERNAL_FIREBASE_CONFIG.projectId) {
+            return EXTERNAL_FIREBASE_CONFIG;
+        }
+        return null;
+    }
+
     function colRef(name) {
         return collection(db, "artifacts", syncCollectionPrefix, "public", "data", name);
     }
@@ -3038,17 +3067,17 @@
     }
 
     async function initFirebaseIfAvailable() {
-        if (typeof window.__firebase_config === "undefined" || !window.__firebase_config) {
+        const cfg = getActiveFirebaseConfig();
+        if (!cfg) {
             updateSyncStatusBadge("local");
             return;
         }
         try {
             updateSyncStatusBadge("connecting");
-            const cfg = typeof window.__firebase_config === "string"
-                ? JSON.parse(window.__firebase_config)
-                : window.__firebase_config;
             if (typeof window.__app_id === "string" && window.__app_id) {
                 syncCollectionPrefix = window.__app_id;
+            } else {
+                syncCollectionPrefix = EXTERNAL_ROOM_ID || "princesses_in_tokyo_2027";
             }
             const app = initializeApp(cfg);
             auth = getAuth(app);
@@ -3120,6 +3149,7 @@
                 });
             });
         } catch (e) {
+            console.error("Firebase 연결 오류:", e);
             isCloudSynced = false;
             updateSyncStatusBadge("local");
         }
