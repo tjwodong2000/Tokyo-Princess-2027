@@ -75,6 +75,8 @@
         #splashScreen.splash-hide { opacity: 0; pointer-events: none; transform: scale(1.02); }
         #toast { transition: opacity 0.25s ease, transform 0.25s ease; }
         #toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+        #floatingNavBtns { transition: opacity 0.25s ease, transform 0.25s ease; }
+        #floatingNavBtns.float-hidden { opacity: 0; transform: translateY(14px); pointer-events: none; }
     </style>
 </head>
 <body class="pb-24">
@@ -112,7 +114,7 @@
                         <span class="text-[#d46a92] text-sm font-bold leading-none shrink-0">୨୧</span>
                         <i data-lucide="pencil" class="w-3 h-3 text-[#c78aa2] group-hover:text-[#c75b86] shrink-0 ml-0.5"></i>
                     </button>
-                    <span id="headerVersionBadge" class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-[#fff5f8] border border-[#f2dce5] text-[#b54d76]">v5.0.0</span>
+                    <span id="headerVersionBadge" class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-[#fff5f8] border border-[#f2dce5] text-[#b54d76]">v5.1.0</span>
                     <span id="ddayBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[var(--tab-schedule-soft)] text-[var(--tab-schedule)] border border-[var(--tab-schedule-line)]">D-Day</span>
                 </div>
                 <div class="flex items-center gap-2 mt-0.5 flex-wrap">
@@ -303,6 +305,16 @@
         </section>
     </main>
 
+    <!-- 스크롤 플로팅 버튼 (현재 일정 / 맨 위로) -->
+    <div id="floatingNavBtns" class="float-hidden fixed right-4 bottom-20 z-20 flex flex-col items-end gap-2">
+        <button id="floatCurrentBtn" type="button" onclick="scrollToCurrentSchedule()" class="px-3 py-2 rounded-full bg-[var(--tab-schedule)] text-white text-[11px] font-extrabold shadow-lg inline-flex items-center gap-1 hover:brightness-95">
+            <i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i> 현재 일정
+        </button>
+        <button type="button" onclick="scrollToTopNow()" title="맨 위로 이동" class="w-10 h-10 rounded-full bg-white border border-[var(--line-soft)] text-[var(--ink-deep)] shadow-lg flex items-center justify-center hover:bg-[var(--bg-cream)]">
+            <i data-lucide="arrow-up" class="w-4 h-4"></i>
+        </button>
+    </div>
+
     <!-- 하단 네비게이션 -->
     <nav class="fixed bottom-0 inset-x-0 z-30 lavender-glass backdrop-blur-md border-t border-[var(--line-soft)]">
         <div class="max-w-xl mx-auto px-3 py-1.5 grid grid-cols-4 gap-1">
@@ -378,11 +390,11 @@
             </div>
             <div class="grid grid-cols-2 gap-2">
                 <div>
-                    <label class="text-[11px] font-bold text-[var(--ink-muted)]">출발지 (경로 조회)</label>
+                    <label class="text-[11px] font-bold text-[var(--ink-muted)]">출발지 (이전 장소)</label>
                     <input id="schedFrom" type="text" placeholder="예: 이리야역" class="w-full mt-1 px-3 py-2 rounded-xl text-xs font-bold bg-[var(--bg-cream)] border border-[var(--line-soft)]">
                 </div>
                 <div>
-                    <label class="text-[11px] font-bold text-[var(--ink-muted)]">도착지 (경로 조회)</label>
+                    <label class="text-[11px] font-bold text-[var(--ink-muted)]">도착지 (현재 장소)</label>
                     <input id="schedTo" type="text" placeholder="예: 히가시긴자역" class="w-full mt-1 px-3 py-2 rounded-xl text-xs font-bold bg-[var(--bg-cream)] border border-[var(--line-soft)]">
                 </div>
             </div>
@@ -497,9 +509,9 @@
             <div>
                 <label class="text-[11px] font-bold text-[var(--ink-muted)]">카테고리</label>
                 <select id="checkCategory" class="w-full mt-1 px-3 py-2 rounded-xl text-xs font-bold bg-[var(--bg-cream)] border border-[var(--line-soft)]">
-                    <option value="예약 필수">예약 필수</option>
-                    <option value="준비물">준비물</option>
-                    <option value="확인사항">확인사항</option>
+                    <option value="예약 필수">예약 필수 (공통 1회 체크)</option>
+                    <option value="준비물">준비물 (멤버별 체크)</option>
+                    <option value="확인사항">확인사항 (멤버별 체크)</option>
                 </select>
             </div>
             <div>
@@ -579,7 +591,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <h2 class="text-base font-black text-[var(--ink-deep)]">설정 및 여행 정보</h2>
-                    <p class="text-[11px] font-semibold text-[var(--ink-muted)]">Princesses in Tokyo · v5.0.0</p>
+                    <p class="text-[11px] font-semibold text-[var(--ink-muted)]">Princesses in Tokyo · v5.1.0</p>
                 </div>
                 <button type="button" onclick="closeModal('infoModal')" class="w-8 h-8 rounded-full bg-[var(--bg-cream)] flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
@@ -630,7 +642,7 @@
             <div class="soft-panel p-3 space-y-2">
                 <div class="flex items-center justify-between">
                     <p class="text-xs font-extrabold text-[var(--ink-deep)]">업데이트 내역</p>
-                    <span class="text-[10px] font-bold text-[#c75b86]">v5.0.0 최신</span>
+                    <span class="text-[10px] font-bold text-[#c75b86]">v5.1.0 최신</span>
                 </div>
                 <ul id="updateLogList" class="text-[11px] text-[var(--ink-body)] space-y-1.5 list-disc pl-4"></ul>
                 <button id="toggleMoreUpdatesBtn" type="button" onclick="toggleMoreUpdates()" class="w-full py-1.5 rounded-lg text-[11px] font-bold bg-white border border-[var(--line-soft)] text-[var(--ink-muted)] hover:text-[var(--ink-deep)]">이전 업데이트 더보기</button>
@@ -642,15 +654,15 @@
     <div id="whatsNewModal" onclick="handleModalBackdrop(event,'whatsNewModal')" class="hidden fixed inset-0 z-[70] bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3.5 border border-[var(--line-soft)] shadow-xl">
             <div class="text-center space-y-1">
-                <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#fff5f8] text-[#c75b86] border border-[#f2dce5]">✨ NEW UPDATE v5.0.0</span>
-                <h2 class="text-lg font-black text-[var(--ink-deep)]">Princesses in Tokyo v5.0.0</h2>
-                <p class="text-[11px] font-semibold text-[var(--ink-muted)]">모든 요청 사항과 누락 기능을 완벽하게 통합했어요!</p>
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#fff5f8] text-[#c75b86] border border-[#f2dce5]">✨ NEW UPDATE v5.1.0</span>
+                <h2 class="text-lg font-black text-[var(--ink-deep)]">Princesses in Tokyo v5.1.0</h2>
+                <p class="text-[11px] font-semibold text-[var(--ink-muted)]">놓쳤던 디테일까지 모두 복원했어요!</p>
             </div>
             <ul class="soft-panel p-3 text-xs text-[var(--ink-body)] space-y-1.5 list-disc pl-6">
-                <li><b>2일차 세부 일정 분리</b>: 시부야(파르코·타워레코드·러쉬) &amp; 이케부쿠로(선샤인 시티·파르코 Ani birth) 개별 카드로 정리</li>
-                <li><b>일정 카드 빠른 완료 체크</b>: 완료한 일정을 카드에서 바로 체크/해제할 수 있어요</li>
-                <li><b>정산 완료 제외 + 대구공항 반영</b>: 남은 송금 정산 금액만 깔끔하게 확인</li>
-                <li><b>전체 업데이트 히스토리 &amp; 안정화</b>: 여분 기호 제거 및 전체 기능 오류 점검 완료</li>
+                <li><b>1일차 긴자 쇼핑 세부 분리</b>: 유니클로(12층) · 세리아(5층) · 마로니에 게이트2 · LUSH 개별 카드화</li>
+                <li><b>이전 장소 → 현재 장소 이동 박스 복원</b>: 모든 일정에 직전 장소에서의 이동 흐름과 경로 조회 연결</li>
+                <li><b>체크리스트 '예약 필수' 공통 1회 체크</b>: 모두가 따로 체크하지 않고 1번만 완료하면 전원 공유</li>
+                <li><b>스크롤 플로팅 버튼 복원</b>: 아래로 내리면 우측 하단에 '현재 일정' &amp; '맨 위로' 버튼 표시</li>
             </ul>
             <button type="button" onclick="dismissWhatsNew()" class="w-full py-2.5 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-[#d46a92] to-[#c75b86] shadow-sm">확인하고 시작하기 🎀</button>
         </div>
@@ -664,8 +676,8 @@
         import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        const APP_VERSION = '5.0.0';
-        const DATA_SCHEMA_VERSION = 'pdf-daegu-split-v5.0.0';
+        const APP_VERSION = '5.1.0';
+        const DATA_SCHEMA_VERSION = 'pdf-daegu-split-v5.1.0';
         const STORAGE_KEY = 'princesses_tokyo_2027_state_v4';
         const LAST_SEEN_VER_KEY = 'princesses_tokyo_last_seen_ver';
 
@@ -680,7 +692,8 @@
         };
 
         const UPDATE_LOGS = [
-            { ver:'v5.0.0', text:'2일차 시부야(파르코·타워레코드·러쉬) 및 이케부쿠로(선샤인 시티·파르코 Ani birth) 세부 카드 분리, 일정 빠른 완료 토글, 새 버전 팝업 & 전체 히스토리 복구, 전체 안정화' },
+            { ver:'v5.1.0', text:'1일차 긴자 쇼핑 4곳 개별 카드 분리, 카드별 이전장소→현재장소 이동 표시 복원, 체크리스트 예약 필수 공통 1회 체크 복원, 스크롤 플로팅(현재일정/맨위로) 버튼 복원' },
+            { ver:'v5.0.0', text:'2일차 시부야(파르코·타워레코드·러쉬) 및 이케부쿠로(선샤인 시티·파르코 Ani birth) 세부 카드 분리, 일정 빠른 완료 토글, 새 버전 팝업 & 전체 히스토리 복구' },
             { ver:'v4.2.2', text:'1일차 출발·4일차 귀국 대구국제공항 정확히 반영, 최종 송금 정산 완료 항목 제외(남은 정산 금액) 복구' },
             { ver:'v4.2.1', text:'2027일본_.pdf 원본 1~4일차 일정·지하철 노선·사쿠라 크로스 호텔 우에노 이리야 별관 반영' },
             { ver:'v4.2.0', text:'탭별 파스텔 핑크/라벤더 배경 구분, 멤버 이름 공주 자동 접미사, Firebase 실시간 공유 연결' },
@@ -719,49 +732,52 @@
 
         function getDefaultSchedules() {
             return [
-                // 1일차 (1/15 금)
+                // 1일차 (1/15 금) — 긴자 쇼핑 세부 분리 반영
                 { id:'s1-1', day:1, time:'11:10', title:'비행기 출발 (대구국제공항 → 도쿄)', category:'이동', location:'대구국제공항', from:'대구국제공항', to:'나리타 국제공항', reserveStatus:'none', manualDone:false, memo:'대구공항 출발 ✈️', subwayLegs:[] },
-                { id:'s1-2', day:1, time:'13:20', title:'도쿄 도착 (나리타 국제공항)', category:'이동', location:'Narita International Airport', from:'', to:'', reserveStatus:'none', manualDone:false, memo:'입국 수속 및 수하물 수령', subwayLegs:[] },
-                { id:'s1-3', day:1, time:'14:20', title:'픽업 차량 탑승', category:'이동', location:'Narita International Airport', from:'나리타 국제공항', to:'Sakura Cross Hotel Ueno Iriya Annex', reserveStatus:'none', manualDone:false, memo:'예약 픽업 탑승 후 숙소 이동', subwayLegs:[] },
-                { id:'s1-4', day:1, time:'15:30', title:'호텔 체크인 & 카페 (Iriya Coffeestarch)', category:'숙소', location:'Sakura Cross Hotel Ueno Iriya Annex', from:'', to:'', reserveStatus:'none', manualDone:false, memo:'사쿠라 크로스 호텔 우에노 이리야 별관 도착 체크인 후 Iriya Coffeestarch 커피 30분', subwayLegs:[] },
-                { id:'s1-5', day:1, time:'16:30', title:'짐 정리 후 긴자역 출발', category:'이동', location:'Higashi-Ginza Station', from:'Iriya Station Tokyo', to:'Higashi-Ginza Station Tokyo', reserveStatus:'none', manualDone:false, memo:'이리야역 → 히가시긴자역 (히비야선, 나카메구로 방면)', subwayLegs:[{ line:'히비야선', direction:'나카메구로 방면', route:'이리야역 → 히가시긴자역', time:'16:30 출발' }] },
-                { id:'s1-6', day:1, time:'17:20', title:'츠지타 긴자 (라멘)', category:'식사', location:'Tsujita Ginza Tokyo', from:'Higashi-Ginza Station', to:'Tsujita Ginza Tokyo', reserveStatus:'none', manualDone:false, memo:'저녁 라멘 식사', subwayLegs:[] },
-                { id:'s1-7', day:1, time:'18:30', title:'긴자 쇼핑 (유니클로·세리아·마로니에·LUSH)', category:'쇼핑', location:'UNIQLO Ginza Tokyo', from:'Tsujita Ginza', to:'UNIQLO Ginza', reserveStatus:'none', manualDone:false, memo:'• 12층 유니클로 긴자점 / 세리아 (ExiT Melsa 5층)\n• 마로니에 게이트 2: 1~4층 유니클로, 1층 GU, 6층 스탠다드 프로덕트·다이소\n• LUSH 유라쿠초 마루이점 (1층)', subwayLegs:[] },
-                { id:'s1-8', day:1, time:'21:00', title:'도쿄역 일루미네이션 → 도쿄타워 이동', category:'이동', location:'Tokyo Station', from:'Otemachi Station Tokyo', to:'Onarimon Station Tokyo', reserveStatus:'none', manualDone:false, memo:'도쿄역 일루미네이션 구경 후 오테마치역 → 오나리몬역 (미타선, 히요시 방면)', subwayLegs:[{ line:'미타선', direction:'히요시 방면', route:'오테마치역 → 오나리몬역', time:'21:00경' }] },
-                { id:'s1-9', day:1, time:'21:30', title:'도쿄타워 도착 + 구경', category:'관광', location:'Tokyo Tower', from:'Onarimon Station', to:'Tokyo Tower', reserveStatus:'none', manualDone:false, memo:'도쿄타워 야경 감상 & 사진 촬영', subwayLegs:[] },
-                { id:'s1-10', day:1, time:'22:00', title:'꼬치 (居酒屋 くし家 クラシック)', category:'식사', location:'Izakaya Kushiya Classic Daimon Tokyo', from:'Tokyo Tower', to:'Izakaya Kushiya Classic Daimon', reserveStatus:'none', manualDone:false, memo:'이자카야 쿠시야 클래식 야키토리', subwayLegs:[] },
-                { id:'s1-11', day:1, time:'23:15', title:'다이몬역 → 숙소 복귀', category:'이동', location:'Daimon Station Tokyo', from:'Daimon Station Tokyo', to:'Iriya Station Tokyo', reserveStatus:'none', manualDone:false, memo:'다이몬 → 닌교초 (아사쿠사선, 게이세이타카사고 방면) / 닌교초 → 이리야 (히비야선, 기타센주 방면)', subwayLegs:[{ line:'아사쿠사선', direction:'게이세이타카사고 방면', route:'다이몬역 → 닌교초역', time:'23:15' },{ line:'히비야선', direction:'기타센주 방면', route:'닌교초역 → 이리야역', time:'환승' }] },
-                { id:'s1-12', day:1, time:'24:00', title:'편털 (편의점 야식)', category:'식사', location:'Iriya Station Tokyo', from:'', to:'', reserveStatus:'none', manualDone:false, memo:'숙소 근처 편의점 털기 🍙🍮', subwayLegs:[] },
+                { id:'s1-2', day:1, time:'13:20', title:'도쿄 도착 (나리타 국제공항)', category:'이동', location:'Narita International Airport', from:'대구국제공항', to:'나리타 국제공항', reserveStatus:'none', manualDone:false, memo:'입국 수속 및 수하물 수령', subwayLegs:[] },
+                { id:'s1-3', day:1, time:'14:20', title:'픽업 차량 탑승', category:'이동', location:'Narita International Airport', from:'나리타 국제공항', to:'사쿠라 크로스 호텔 우에노 이리야 별관', reserveStatus:'none', manualDone:false, memo:'예약 픽업 탑승 후 숙소 이동', subwayLegs:[] },
+                { id:'s1-4', day:1, time:'15:30', title:'호텔 체크인 & 카페 (Iriya Coffeestarch)', category:'숙소', location:'Sakura Cross Hotel Ueno Iriya Annex', from:'나리타 국제공항', to:'사쿠라 크로스 호텔 우에노 이리야 별관', reserveStatus:'none', manualDone:false, memo:'사쿠라 크로스 호텔 우에노 이리야 별관 도착 체크인 후 Iriya Coffeestarch 커피 30분', subwayLegs:[] },
+                { id:'s1-5', day:1, time:'16:30', title:'짐 정리 후 긴자역 출발', category:'이동', location:'Higashi-Ginza Station', from:'이리야역', to:'히가시긴자역', reserveStatus:'none', manualDone:false, memo:'이리야역 → 히가시긴자역 (히비야선, 나카메구로 방면)', subwayLegs:[{ line:'히비야선', direction:'나카메구로 방면', route:'이리야역 → 히가시긴자역', time:'16:30 출발' }] },
+                { id:'s1-6', day:1, time:'17:20', title:'츠지타 긴자 (라멘)', category:'식사', location:'Tsujita Ginza Tokyo', from:'히가시긴자역', to:'츠지타 긴자', reserveStatus:'none', manualDone:false, memo:'저녁 라멘 식사', subwayLegs:[] },
+                { id:'s1-7a', day:1, time:'18:30', title:'긴자 쇼핑 ① 유니클로 긴자점 (12층)', category:'쇼핑', location:'UNIQLO Ginza Tokyo', from:'츠지타 긴자', to:'유니클로 긴자점', reserveStatus:'none', manualDone:false, memo:'12층 규모 유니클로 플래그십 스토어 구경', subwayLegs:[] },
+                { id:'s1-7b', day:1, time:'19:00', title:'긴자 쇼핑 ② 세리아 (ExiT Melsa 5층)', category:'쇼핑', location:'Seria EXITMELSA Ginza', from:'유니클로 긴자점', to:'ExiT Melsa 5층 세리아', reserveStatus:'none', manualDone:false, memo:'100엔샵 세리아 (ExiT Melsa 5층) 소품 쇼핑', subwayLegs:[] },
+                { id:'s1-7c', day:1, time:'19:30', title:'긴자 쇼핑 ③ 마로니에 게이트 긴자 2', category:'쇼핑', location:'Marronnier Gate Ginza 2', from:'ExiT Melsa 세리아', to:'마로니에 게이트 긴자 2', reserveStatus:'none', manualDone:false, memo:'1~4층 유니클로 · 1층 GU · 6층 스탠다드 프로덕트 & 다이소', subwayLegs:[] },
+                { id:'s1-7d', day:1, time:'20:15', title:'긴자 쇼핑 ④ LUSH 유라쿠초 마루이점', category:'쇼핑', location:'LUSH Yurakucho Marui', from:'마로니에 게이트 긴자 2', to:'유라쿠초 마루이 1층 LUSH', reserveStatus:'none', manualDone:false, memo:'LUSH 有楽町マルイ店 (유라쿠초 마루이 1층)', subwayLegs:[] },
+                { id:'s1-8', day:1, time:'21:00', title:'도쿄역 일루미네이션 → 도쿄타워 이동', category:'이동', location:'Tokyo Station', from:'오테마치역', to:'오나리몬역', reserveStatus:'none', manualDone:false, memo:'도쿄역 일루미네이션 구경 후 오테마치역 → 오나리몬역 (미타선, 히요시 방면)', subwayLegs:[{ line:'미타선', direction:'히요시 방면', route:'오테마치역 → 오나리몬역', time:'21:00경' }] },
+                { id:'s1-9', day:1, time:'21:30', title:'도쿄타워 도착 + 구경', category:'관광', location:'Tokyo Tower', from:'오나리몬역', to:'도쿄타워', reserveStatus:'none', manualDone:false, memo:'도쿄타워 야경 감상 & 사진 촬영', subwayLegs:[] },
+                { id:'s1-10', day:1, time:'22:00', title:'꼬치 (居酒屋 くし家 クラシック)', category:'식사', location:'Izakaya Kushiya Classic Daimon Tokyo', from:'도쿄타워', to:'居酒屋 くし家 クラシック', reserveStatus:'none', manualDone:false, memo:'이자카야 쿠시야 클래식 야키토리', subwayLegs:[] },
+                { id:'s1-11', day:1, time:'23:15', title:'다이몬역 → 숙소 복귀', category:'이동', location:'Daimon Station Tokyo', from:'다이몬역', to:'이리야역', reserveStatus:'none', manualDone:false, memo:'다이몬 → 닌교초 (아사쿠사선, 게이세이타카사고 방면) / 닌교초 → 이리야 (히비야선, 기타센주 방면)', subwayLegs:[{ line:'아사쿠사선', direction:'게이세이타카사고 방면', route:'다이몬역 → 닌교초역', time:'23:15' },{ line:'히비야선', direction:'기타센주 방면', route:'닌교초역 → 이리야역', time:'환승' }] },
+                { id:'s1-12', day:1, time:'24:00', title:'편털 (편의점 야식)', category:'식사', location:'Iriya Station Tokyo', from:'이리야역', to:'숙소 근처 편의점', reserveStatus:'none', manualDone:false, memo:'숙소 근처 편의점 털기 🍙🍮', subwayLegs:[] },
 
                 // 2일차 (1/16 토) — 시부야 & 이케부쿠로 세부 분리 반영
-                { id:'s2-1', day:2, time:'10:00', title:'센소지 출발', category:'이동', location:'Sakura Cross Hotel Ueno Iriya Annex', from:'Sakura Cross Hotel Ueno Iriya Annex', to:'Senso-ji Temple', reserveStatus:'none', manualDone:false, memo:'숙소에서 센소지로 출발', subwayLegs:[] },
-                { id:'s2-2', day:2, time:'10:20', title:'센소지 도착 후 구경', category:'관광', location:'Senso-ji Temple Tokyo', from:'', to:'', reserveStatus:'none', manualDone:false, memo:'가미나리몬 · 나카미세도리 구경', subwayLegs:[] },
-                { id:'s2-3', day:2, time:'11:00', title:'아사쿠사역 → 시부야 이동', category:'이동', location:'Asakusa Station Tokyo', from:'Asakusa Station Tokyo', to:'Shibuya Station Tokyo', reserveStatus:'none', manualDone:false, memo:'긴자선 시부야 방면 탑승', subwayLegs:[{ line:'긴자선', direction:'시부야 방면', route:'아사쿠사역 → 시부야역', time:'11:00 출발' }] },
-                { id:'s2-4', day:2, time:'11:40', title:'마츠에 시부야 스크램블 스퀘어점 (스시)', category:'식사', location:'Shibuya Scramble Square', from:'Shibuya Station', to:'Shibuya Scramble Square', reserveStatus:'needed', manualDone:false, memo:'시부야 스크램블 스퀘어 12층 · 12:00 예약하기', subwayLegs:[] },
-                { id:'s2-5a', day:2, time:'13:30', title:'시부야 쇼핑 ① 시부야 파르코', category:'쇼핑', location:'Shibuya PARCO', from:'Shibuya Scramble Square', to:'Shibuya PARCO', reserveStatus:'none', manualDone:false, memo:'닌텐도 도쿄 · 포켓몬센터 · 점프샵 등 캐릭터/패션 쇼핑', subwayLegs:[] },
-                { id:'s2-5b', day:2, time:'14:30', title:'시부야 쇼핑 ② 타워레코드 시부야', category:'쇼핑', location:'Tower Records Shibuya', from:'Shibuya PARCO', to:'Tower Records Shibuya', reserveStatus:'none', manualDone:false, memo:'음반 · 굿즈 구경', subwayLegs:[] },
-                { id:'s2-5c', day:2, time:'15:15', title:'시부야 쇼핑 ③ 러쉬 (LUSH) 시부야', category:'쇼핑', location:'LUSH Shibuya Ekimae', from:'Tower Records Shibuya', to:'LUSH Shibuya Ekimae', reserveStatus:'none', manualDone:false, memo:'입욕제 · 바디용품 쇼핑 후 시부야역 이동', subwayLegs:[] },
-                { id:'s2-6', day:2, time:'16:00', title:'시부야 → 이케부쿠로 이동', category:'이동', location:'Ikebukuro Station Tokyo', from:'Shibuya Station Tokyo', to:'Ikebukuro Station Tokyo', reserveStatus:'none', manualDone:false, memo:'16:00 후쿠토신선 / 16:02 쇼난신주쿠·야마노테 / 16:09 사이쿄선', subwayLegs:[{ line:'후쿠토신선(갈색)', direction:'이케부쿠로 방면', route:'시부야 → 이케부쿠로', time:'16:00' },{ line:'쇼난신주쿠라인(빨간색)', direction:'북행', route:'시부야 → 이케부쿠로', time:'16:02' },{ line:'야마노테선(연두색)', direction:'외선순환', route:'시부야 → 이케부쿠로', time:'16:02' },{ line:'사이쿄선(민트색)', direction:'북행', route:'시부야 → 이케부쿠로', time:'16:09' }] },
-                { id:'s2-7', day:2, time:'16:45', title:'야키니쿠 리키마루 이케부쿠로점', category:'식사', location:'Yakiniku Rikimaru Ikebukuro', from:'Ikebukuro Station', to:'Yakiniku Rikimaru Ikebukuro', reserveStatus:'needed', manualDone:false, memo:'16:45 예약하기 (90분 코스)', subwayLegs:[] },
-                { id:'s2-8', day:2, time:'18:25', title:'위스키 플러스 (The Whisky Plus)', category:'쇼핑', location:'The Whisky Plus Ikebukuro', from:'Yakiniku Rikimaru Ikebukuro', to:'The Whisky Plus Ikebukuro', reserveStatus:'none', manualDone:false, memo:'위스키 쇼핑', subwayLegs:[] },
-                { id:'s2-9a', day:2, time:'19:00', title:'이케부쿠로 ① 선샤인 시티', category:'쇼핑', location:'Sunshine City Ikebukuro', from:'The Whisky Plus Ikebukuro', to:'Sunshine City Ikebukuro', reserveStatus:'none', manualDone:false, memo:'• 가챠폰 백화점: 월드 임포트마트 빌딩 3층 (반다이 남코 크로스 스토어)\n• 난자타운: 2층\n• 짱구 스토어: 선샤인시티 알파 2층', subwayLegs:[] },
-                { id:'s2-9b', day:2, time:'20:15', title:'이케부쿠로 ② 파르코 (Ani birth)', category:'쇼핑', location:'Ikebukuro PARCO', from:'Sunshine City Ikebukuro', to:'Ikebukuro PARCO', reserveStatus:'none', manualDone:false, memo:'이케부쿠로 파르코 메인 빌딩 6층 Ani birth 구경', subwayLegs:[] },
-                { id:'s2-10', day:2, time:'21:00', title:'이케부쿠로 → 숙소 복귀', category:'이동', location:'Uguisudani Station Tokyo', from:'Ikebukuro Station Tokyo', to:'Uguisudani Station Tokyo', reserveStatus:'none', manualDone:false, memo:'야마노테선 우에노/도쿄행 7번 플랫폼 (들어갈 때 East Exit, 나갈 때 South Exit) · 9시 차 놓치면 환승', subwayLegs:[{ line:'야마노테선', direction:'우에노·도쿄행 (7번 플랫폼)', route:'이케부쿠로역 → 우구이스다니역', time:'21:00 · South Exit' }] },
-                { id:'s2-11', day:2, time:'21:30', title:'숙소 도착 & 짐 내려놓기', category:'숙소', location:'Sakura Cross Hotel Ueno Iriya Annex', from:'', to:'', reserveStatus:'none', manualDone:false, memo:'잠시 휴식 후 돈키호테 준비', subwayLegs:[] },
-                { id:'s2-12', day:2, time:'22:00', title:'아사쿠사 돈키호테', category:'쇼핑', location:'Don Quijote Asakusa Tokyo', from:'Sakura Cross Hotel Ueno Iriya Annex', to:'Don Quijote Asakusa Tokyo', reserveStatus:'none', manualDone:false, memo:'도보 약 20분 이동', subwayLegs:[] },
-                { id:'s2-13', day:2, time:'24:00', title:'숙소 복귀 & 야식', category:'숙소', location:'Sakura Cross Hotel Ueno Iriya Annex', from:'Don Quijote Asakusa', to:'Sakura Cross Hotel Ueno Iriya Annex', reserveStatus:'none', manualDone:false, memo:'알아서 맛있는 거 먹자 🍜', subwayLegs:[] },
+                { id:'s2-1', day:2, time:'10:00', title:'센소지 출발', category:'이동', location:'Sakura Cross Hotel Ueno Iriya Annex', from:'숙소 (이리야 별관)', to:'센소지', reserveStatus:'none', manualDone:false, memo:'숙소에서 센소지로 출발', subwayLegs:[] },
+                { id:'s2-2', day:2, time:'10:20', title:'센소지 도착 후 구경', category:'관광', location:'Senso-ji Temple Tokyo', from:'숙소 (이리야 별관)', to:'센소지', reserveStatus:'none', manualDone:false, memo:'가미나리몬 · 나카미세도리 구경', subwayLegs:[] },
+                { id:'s2-3', day:2, time:'11:00', title:'아사쿠사역 → 시부야 이동', category:'이동', location:'Asakusa Station Tokyo', from:'아사쿠사역', to:'시부야역', reserveStatus:'none', manualDone:false, memo:'긴자선 시부야 방면 탑승', subwayLegs:[{ line:'긴자선', direction:'시부야 방면', route:'아사쿠사역 → 시부야역', time:'11:00 출발' }] },
+                { id:'s2-4', day:2, time:'11:40', title:'마츠에 시부야 스크램블 스퀘어점 (스시)', category:'식사', location:'Shibuya Scramble Square', from:'시부야역', to:'시부야 스크램블 스퀘어 12층', reserveStatus:'needed', manualDone:false, memo:'시부야 스크램블 스퀘어 12층 · 12:00 예약하기', subwayLegs:[] },
+                { id:'s2-5a', day:2, time:'13:30', title:'시부야 쇼핑 ① 시부야 파르코', category:'쇼핑', location:'Shibuya PARCO', from:'시부야 스크램블 스퀘어', to:'시부야 파르코', reserveStatus:'none', manualDone:false, memo:'닌텐도 도쿄 · 포켓몬센터 · 점프샵 등 캐릭터/패션 쇼핑', subwayLegs:[] },
+                { id:'s2-5b', day:2, time:'14:30', title:'시부야 쇼핑 ② 타워레코드 시부야', category:'쇼핑', location:'Tower Records Shibuya', from:'시부야 파르코', to:'타워레코드 시부야', reserveStatus:'none', manualDone:false, memo:'음반 · 굿즈 구경', subwayLegs:[] },
+                { id:'s2-5c', day:2, time:'15:15', title:'시부야 쇼핑 ③ 러쉬 (LUSH) 시부야', category:'쇼핑', location:'LUSH Shibuya Ekimae', from:'타워레코드 시부야', to:'러쉬 시부야', reserveStatus:'none', manualDone:false, memo:'입욕제 · 바디용품 쇼핑 후 시부야역 이동', subwayLegs:[] },
+                { id:'s2-6', day:2, time:'16:00', title:'시부야 → 이케부쿠로 이동', category:'이동', location:'Ikebukuro Station Tokyo', from:'시부야역', to:'이케부쿠로역', reserveStatus:'none', manualDone:false, memo:'16:00 후쿠토신선 / 16:02 쇼난신주쿠·야마노테 / 16:09 사이쿄선', subwayLegs:[{ line:'후쿠토신선(갈색)', direction:'이케부쿠로 방면', route:'시부야 → 이케부쿠로', time:'16:00' },{ line:'쇼난신주쿠라인(빨간색)', direction:'북행', route:'시부야 → 이케부쿠로', time:'16:02' },{ line:'야마노테선(연두색)', direction:'외선순환', route:'시부야 → 이케부쿠로', time:'16:02' },{ line:'사이쿄선(민트색)', direction:'북행', route:'시부야 → 이케부쿠로', time:'16:09' }] },
+                { id:'s2-7', day:2, time:'16:45', title:'야키니쿠 리키마루 이케부쿠로점', category:'식사', location:'Yakiniku Rikimaru Ikebukuro', from:'이케부쿠로역', to:'야키니쿠 리키마루 이케부쿠로점', reserveStatus:'needed', manualDone:false, memo:'16:45 예약하기 (90분 코스)', subwayLegs:[] },
+                { id:'s2-8', day:2, time:'18:25', title:'위스키 플러스 (The Whisky Plus)', category:'쇼핑', location:'The Whisky Plus Ikebukuro', from:'야키니쿠 리키마루', to:'위스키 플러스', reserveStatus:'none', manualDone:false, memo:'위스키 쇼핑', subwayLegs:[] },
+                { id:'s2-9a', day:2, time:'19:00', title:'이케부쿠로 ① 선샤인 시티', category:'쇼핑', location:'Sunshine City Ikebukuro', from:'위스키 플러스', to:'선샤인 시티', reserveStatus:'none', manualDone:false, memo:'• 가챠폰 백화점: 월드 임포트마트 빌딩 3층 (반다이 남코 크로스 스토어)\n• 난자타운: 2층\n• 짱구 스토어: 선샤인시티 알파 2층', subwayLegs:[] },
+                { id:'s2-9b', day:2, time:'20:15', title:'이케부쿠로 ② 파르코 (Ani birth)', category:'쇼핑', location:'Ikebukuro PARCO', from:'선샤인 시티', to:'이케부쿠로 파르코 6층', reserveStatus:'none', manualDone:false, memo:'이케부쿠로 파르코 메인 빌딩 6층 Ani birth 구경', subwayLegs:[] },
+                { id:'s2-10', day:2, time:'21:00', title:'이케부쿠로 → 숙소 복귀', category:'이동', location:'Uguisudani Station Tokyo', from:'이케부쿠로역 (7번 플랫폼)', to:'우구이스다니역 (South Exit)', reserveStatus:'none', manualDone:false, memo:'야마노테선 우에노/도쿄행 7번 플랫폼 (들어갈 때 East Exit, 나갈 때 South Exit) · 9시 차 놓치면 환승', subwayLegs:[{ line:'야마노테선', direction:'우에노·도쿄행 (7번 플랫폼)', route:'이케부쿠로역 → 우구이스다니역', time:'21:00 · South Exit' }] },
+                { id:'s2-11', day:2, time:'21:30', title:'숙소 도착 & 짐 내려놓기', category:'숙소', location:'Sakura Cross Hotel Ueno Iriya Annex', from:'우구이스다니역', to:'숙소 (이리야 별관)', reserveStatus:'none', manualDone:false, memo:'잠시 휴식 후 돈키호테 준비', subwayLegs:[] },
+                { id:'s2-12', day:2, time:'22:00', title:'아사쿠사 돈키호테', category:'쇼핑', location:'Don Quijote Asakusa Tokyo', from:'숙소 (이리야 별관)', to:'아사쿠사 돈키호테', reserveStatus:'none', manualDone:false, memo:'도보 약 20분 이동', subwayLegs:[] },
+                { id:'s2-13', day:2, time:'24:00', title:'숙소 복귀 & 야식', category:'숙소', location:'Sakura Cross Hotel Ueno Iriya Annex', from:'아사쿠사 돈키호테', to:'숙소 (이리야 별관)', reserveStatus:'none', manualDone:false, memo:'알아서 맛있는 거 먹자 🍜', subwayLegs:[] },
 
                 // 3일차 (1/17 일)
-                { id:'s3-1', day:3, time:'09:00', title:'숙소 출발 → 도쿄 디즈니씨 이동', category:'이동', location:'Maihama Station Tokyo', from:'Iriya Station Tokyo', to:'Tokyo DisneySea', reserveStatus:'none', manualDone:false, memo:'이리야 → 핫초보리(히비야선 나카메구로 방면) → 마이하마역(게이요선 가이힌마쿠하리 방면 South Gate) → 디즈니 리조트 게이트웨이 → 도쿄디즈니씨', subwayLegs:[{ line:'히비야선', direction:'나카메구로 방면', route:'이리야역 → 핫초보리역', time:'09:00' },{ line:'게이요선', direction:'가이힌마쿠하리 방면', route:'핫초보리역 → 마이하마역(South Gate)', time:'환승' },{ line:'디즈니 리조트 라인', direction:'게이트웨이 탑승', route:'리조트 게이트웨이 → 도쿄디즈니씨', time:'모노레일' }] },
-                { id:'s3-2', day:3, time:'10:00', title:'도쿄 디즈니씨 (종일 자유이용)', category:'관광', location:'Tokyo DisneySea', from:'', to:'', reserveStatus:'none', manualDone:false, memo:'추천 동선: 입구 → 아메리칸 워터프런트(식당) → 미스테리어스 아일랜드 → 머메이드 라군 → 아라비안 코스트 → 판타지 스프링스(식당) → 로스트 리버 델타 → 메디테러니언 하버 야경 ✨', subwayLegs:[] },
-                { id:'s3-3', day:3, time:'21:00', title:'디즈니씨 → 숙소 복귀', category:'이동', location:'Tokyo DisneySea', from:'Tokyo DisneySea', to:'Iriya Station Tokyo', reserveStatus:'none', manualDone:false, memo:'디즈니씨 → 리조트 게이트웨이(리조트라인) → 마이하마역(도보) → 핫초보리역(게이요선 도쿄 방면) → 이리야역(히비야선 기타센주 방면)', subwayLegs:[{ line:'디즈니 리조트 라인', direction:'게이트웨이 방면', route:'디즈니씨 → 리조트 게이트웨이(도보 마이하마역)', time:'21:00 기준' },{ line:'게이요선', direction:'도쿄 방면', route:'마이하마역 → 핫초보리역', time:'환승' },{ line:'히비야선', direction:'기타센주 방면', route:'핫초보리역 → 이리야역', time:'환승' }] },
+                { id:'s3-1', day:3, time:'09:00', title:'숙소 출발 → 도쿄 디즈니씨 이동', category:'이동', location:'Maihama Station Tokyo', from:'이리야역', to:'도쿄 디즈니씨', reserveStatus:'none', manualDone:false, memo:'이리야 → 핫초보리(히비야선 나카메구로 방면) → 마이하마역(게이요선 가이힌마쿠하리 방면 South Gate) → 디즈니 리조트 게이트웨이 → 도쿄디즈니씨', subwayLegs:[{ line:'히비야선', direction:'나카메구로 방면', route:'이리야역 → 핫초보리역', time:'09:00' },{ line:'게이요선', direction:'가이힌마쿠하리 방면', route:'핫초보리역 → 마이하마역(South Gate)', time:'환승' },{ line:'디즈니 리조트 라인', direction:'게이트웨이 탑승', route:'리조트 게이트웨이 → 도쿄디즈니씨', time:'모노레일' }] },
+                { id:'s3-2', day:3, time:'10:00', title:'도쿄 디즈니씨 (종일 자유이용)', category:'관광', location:'Tokyo DisneySea', from:'마이하마역 리조트 게이트웨이', to:'도쿄 디즈니씨', reserveStatus:'none', manualDone:false, memo:'추천 동선: 입구 → 아메리칸 워터프런트(식당) → 미스테리어스 아일랜드 → 머메이드 라군 → 아라비안 코스트 → 판타지 스프링스(식당) → 로스트 리버 델타 → 메디테러니언 하버 야경 ✨', subwayLegs:[] },
+                { id:'s3-3', day:3, time:'21:00', title:'디즈니씨 → 숙소 복귀', category:'이동', location:'Tokyo DisneySea', from:'도쿄 디즈니씨', to:'이리야역 (숙소)', reserveStatus:'none', manualDone:false, memo:'디즈니씨 → 리조트 게이트웨이(리조트라인) → 마이하마역(도보) → 핫초보리역(게이요선 도쿄 방면) → 이리야역(히비야선 기타센주 방면)', subwayLegs:[{ line:'디즈니 리조트 라인', direction:'게이트웨이 방면', route:'디즈니씨 → 리조트 게이트웨이(도보 마이하마역)', time:'21:00 기준' },{ line:'게이요선', direction:'도쿄 방면', route:'마이하마역 → 핫초보리역', time:'환승' },{ line:'히비야선', direction:'기타센주 방면', route:'핫초보리역 → 이리야역', time:'환승' }] },
 
                 // 4일차 (1/18 월)
-                { id:'s4-1', day:4, time:'09:10', title:'숙소 체크아웃 & 출발', category:'이동', location:'Sakura Cross Hotel Ueno Iriya Annex', from:'Sakura Cross Hotel Ueno Iriya Annex', to:'Iriya Station Tokyo', reserveStatus:'none', manualDone:false, memo:'14:20 대구행 비행기 · 11:00 공항 도착 목표', subwayLegs:[] },
-                { id:'s4-2', day:4, time:'09:41', title:'이리야역 → 우에노역 → 게이세이 우에노역', category:'이동', location:'Keisei Ueno Station', from:'Iriya Station Tokyo', to:'Keisei Ueno Station', reserveStatus:'none', manualDone:false, memo:'히비야선(나카메구로 방면) 이리야→우에노 후 걸어서 8분 → 게이세이 우에노역', subwayLegs:[{ line:'히비야선', direction:'나카메구로 방면', route:'이리야역 → 우에노역', time:'09:41 (+도보 8분)' }] },
-                { id:'s4-3', day:4, time:'09:55', title:'게이세이 스카이라이너 탑승', category:'이동', location:'Keisei Ueno Station', from:'Keisei Ueno Station', to:'Narita International Airport', reserveStatus:'needed', manualDone:false, memo:'스카이라이너 사전 예약하기', subwayLegs:[{ line:'게이세이 스카이라이너', direction:'나리타공항 방면', route:'게이세이 우에노역 → 나리타공항', time:'09:55 탑승' }] },
-                { id:'s4-4', day:4, time:'11:00', title:'나리타 공항 도착! 면세 쇼핑 & 수속', category:'이동', location:'Narita International Airport', from:'', to:'', reserveStatus:'none', manualDone:false, memo:'출국 수속 및 면세점 쇼핑', subwayLegs:[] },
-                { id:'s4-5', day:4, time:'14:20', title:'귀국 비행기 출발 (도쿄 → 대구국제공항)', category:'이동', location:'대구국제공항', from:'Narita International Airport', to:'대구국제공항', reserveStatus:'none', manualDone:false, memo:'즐거웠던 도쿄 여행 마무리 🎀✈️', subwayLegs:[] }
+                { id:'s4-1', day:4, time:'09:10', title:'숙소 체크아웃 & 출발', category:'이동', location:'Sakura Cross Hotel Ueno Iriya Annex', from:'숙소 (이리야 별관)', to:'이리야역', reserveStatus:'none', manualDone:false, memo:'14:20 대구행 비행기 · 11:00 공항 도착 목표', subwayLegs:[] },
+                { id:'s4-2', day:4, time:'09:41', title:'이리야역 → 우에노역 → 게이세이 우에노역', category:'이동', location:'Keisei Ueno Station', from:'이리야역', to:'게이세이 우에노역', reserveStatus:'none', manualDone:false, memo:'히비야선(나카메구로 방면) 이리야→우에노 후 걸어서 8분 → 게이세이 우에노역', subwayLegs:[{ line:'히비야선', direction:'나카메구로 방면', route:'이리야역 → 우에노역', time:'09:41 (+도보 8분)' }] },
+                { id:'s4-3', day:4, time:'09:55', title:'게이세이 스카이라이너 탑승', category:'이동', location:'Keisei Ueno Station', from:'게이세이 우에노역', to:'나리타 국제공항', reserveStatus:'needed', manualDone:false, memo:'스카이라이너 사전 예약하기', subwayLegs:[{ line:'게이세이 스카이라이너', direction:'나리타공항 방면', route:'게이세이 우에노역 → 나리타공항', time:'09:55 탑승' }] },
+                { id:'s4-4', day:4, time:'11:00', title:'나리타 공항 도착! 면세 쇼핑 & 수속', category:'이동', location:'Narita International Airport', from:'게이세이 우에노역', to:'나리타 국제공항', reserveStatus:'none', manualDone:false, memo:'출국 수속 및 면세점 쇼핑', subwayLegs:[] },
+                { id:'s4-5', day:4, time:'14:20', title:'귀국 비행기 출발 (도쿄 → 대구국제공항)', category:'이동', location:'대구국제공항', from:'나리타 국제공항', to:'대구국제공항', reserveStatus:'none', manualDone:false, memo:'즐거웠던 도쿄 여행 마무리 🎀✈️', subwayLegs:[] }
             ];
         }
 
@@ -948,7 +964,7 @@
             if (!Array.isArray(merged.memos)) merged.memos = [];
             if (!Number(merged.exchangeRate)) merged.exchangeRate = 920;
 
-            // 스키마 마이그레이션: v5.0.0 세부 분리 일정으로 자동 업데이트 (예산/메모/멤버/정산 보존)
+            // 스키마 마이그레이션: v5.1.0 1일차 긴자 + 2일차 시부야/이케부쿠로 세부 분리 일정 자동 업데이트 (예산·메모·멤버·정산 보존)
             if (merged.schemaVersion !== DATA_SCHEMA_VERSION) {
                 merged.schedules = getDefaultSchedules();
                 merged.schemaVersion = DATA_SCHEMA_VERSION;
@@ -1042,6 +1058,20 @@
             if (header && bar) bar.style.top = `${header.offsetHeight}px`;
         }
 
+        // 스크롤 플로팅 버튼 제어
+        function updateFloatingButtons() {
+            const box = document.getElementById('floatingNavBtns');
+            const curBtn = document.getElementById('floatCurrentBtn');
+            if (!box) return;
+            const shouldShow = window.scrollY > 220;
+            box.classList.toggle('float-hidden', !shouldShow);
+            if (curBtn) curBtn.classList.toggle('hidden', activeTab !== 'schedule');
+        }
+
+        window.scrollToTopNow = function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
         // 스플래시 & 새 버전 안내(What's New)
         function checkAndShowWhatsNew() {
             try {
@@ -1100,6 +1130,7 @@
             });
             applyThemeColors();
             adjustStickyDayBar();
+            updateFloatingButtons();
             renderAll();
         };
 
@@ -1192,6 +1223,14 @@
             return 'upcoming';
         }
 
+        function resolveMovementPair(item, idx, dayItems) {
+            const prev = idx > 0 ? dayItems[idx - 1] : null;
+            const fromLabel = (item.from || '').trim() || (prev ? (prev.to || prev.location || prev.title) : '');
+            const toLabel = (item.to || '').trim() || item.location || item.title;
+            if (!fromLabel || !toLabel || fromLabel === toLabel) return null;
+            return { fromLabel, toLabel };
+        }
+
         // 일정 렌더링
         window.selectDay = function(d) {
             activeDay = Number(d);
@@ -1254,7 +1293,8 @@
                     : item.reserveStatus === 'done'
                         ? `<button type="button" onclick="toggleScheduleReserve('${item.id}')" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ 예약완료</button>`
                         : '';
-                const hasRoute = item.from || item.to || (item.subwayLegs && item.subwayLegs.length > 0);
+                const movePair = resolveMovementPair(item, idx, dayItems);
+
                 return `
                 <article id="card-${item.id}" class="soft-card p-3.5 space-y-2 transition-all ${cardCls}">
                     <div class="flex items-start justify-between gap-2">
@@ -1277,9 +1317,19 @@
                     <h3 class="text-sm font-black text-[var(--ink-deep)] leading-snug ${item.manualDone ? 'line-through' : ''}">${esc(item.title)}</h3>
                     ${item.memo ? `<p class="text-xs text-[var(--ink-body)] whitespace-pre-line leading-relaxed">${esc(item.memo)}</p>` : ''}
 
-                    <div class="flex items-center gap-1.5 flex-wrap pt-1">
+                    ${movePair ? `
+                    <div class="soft-panel px-2.5 py-2 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 min-w-0 text-[11px] font-bold text-[var(--ink-body)]">
+                            <i data-lucide="footprints" class="w-3.5 h-3.5 text-[var(--tab-schedule)] shrink-0"></i>
+                            <span class="truncate">${esc(movePair.fromLabel)}</span>
+                            <span class="text-[var(--tab-schedule)] font-black shrink-0">→</span>
+                            <span class="truncate text-[var(--ink-deep)]">${esc(movePair.toLabel)}</span>
+                        </div>
+                        <button type="button" onclick="openDirBySchedId('${item.id}')" class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-white border border-[var(--tab-schedule-line)] text-[var(--tab-schedule)] hover:bg-[var(--tab-schedule-soft)]">경로 조회 ↗</button>
+                    </div>` : ''}
+
+                    <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
                         ${item.location ? `<button type="button" onclick="openMapBySchedId('${item.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[var(--bg-cream)] border border-[var(--line-soft)] text-[var(--ink-body)] hover:bg-[var(--surface-ivory)]">📍 지도 보기 ↗</button>` : ''}
-                        ${hasRoute ? `<button type="button" onclick="openDirBySchedId('${item.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[var(--tab-schedule-soft)] border border-[var(--tab-schedule-line)] text-[var(--tab-schedule)]">🧭 경로 조회 ↗</button>` : ''}
                         ${(item.subwayLegs && item.subwayLegs.length > 0) || item.category === '이동' ? `<button type="button" onclick="openSubwayModal('${item.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white border border-[var(--line-soft)] text-[var(--ink-deep)]">🚇 노선·시간 (${item.subwayLegs?.length || 0})</button>` : ''}
                     </div>
                 </article>`;
@@ -1324,8 +1374,11 @@
         window.openDirBySchedId = function(id) {
             const item = state.schedules.find(s => s.id === id);
             if (!item) return;
-            const origin = item.from || 'Sakura Cross Hotel Ueno Iriya Annex';
-            const dest = item.to || item.location || 'Tokyo';
+            const dayItems = state.schedules.filter(s => Number(s.day) === Number(item.day)).sort((a,b) => parseMinutes(a.time) - parseMinutes(b.time));
+            const idx = dayItems.findIndex(x => x.id === id);
+            const prev = idx > 0 ? dayItems[idx - 1] : null;
+            const origin = item.from || (prev ? (prev.location || prev.to || prev.title) : 'Sakura Cross Hotel Ueno Iriya Annex');
+            const dest = item.to || item.location || item.title || 'Tokyo';
             window.open(`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(dest)}&travelmode=transit`, '_blank');
         };
 
@@ -1809,12 +1862,25 @@
             convertCalc('JPY');
         };
 
-        // 체크리스트
+        // 체크리스트 ('예약 필수'는 공통 1회 체크, 나머지는 멤버별 체크)
+        function isSharedChecklist(c) {
+            return c.category === '예약 필수';
+        }
+
         function renderChecklist() {
-            const totalChecks = state.checklists.length * 3;
-            const doneChecks = state.checklists.reduce((acc, c) => acc + (c.checks || []).filter(Boolean).length, 0);
-            const pct = totalChecks ? Math.round((doneChecks / totalChecks) * 100) : 0;
-            document.getElementById('checklistProgressText').textContent = `${pct}% 완료 (${doneChecks}/${totalChecks})`;
+            let totalUnits = 0;
+            let doneUnits = 0;
+            state.checklists.forEach(c => {
+                if (isSharedChecklist(c)) {
+                    totalUnits += 1;
+                    if ((c.checks || []).some(Boolean)) doneUnits += 1;
+                } else {
+                    totalUnits += 3;
+                    doneUnits += (c.checks || []).filter(Boolean).length;
+                }
+            });
+            const pct = totalUnits ? Math.round((doneUnits / totalUnits) * 100) : 0;
+            document.getElementById('checklistProgressText').textContent = `${pct}% 완료 (${doneUnits}/${totalUnits})`;
             document.getElementById('checklistProgressBar').style.width = `${pct}%`;
 
             const chip = (active, onclick, label) => `<button type="button" onclick="${onclick}" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border ${active ? 'bg-[var(--tab-checklist)] text-white border-[var(--tab-checklist)]' : 'bg-white text-[var(--ink-body)] border-[var(--line-soft)]'}">${label}</button>`;
@@ -1826,7 +1892,13 @@
 
             const filtered = state.checklists.filter(c => {
                 if (checkCategoryFilter !== 'ALL' && c.category !== checkCategoryFilter) return false;
-                if (checkMemberFilter !== 'ALL' && c.checks?.[Number(checkMemberFilter)]) return false;
+                if (checkMemberFilter !== 'ALL') {
+                    if (isSharedChecklist(c)) {
+                        if ((c.checks || []).some(Boolean)) return false;
+                    } else {
+                        if (c.checks?.[Number(checkMemberFilter)]) return false;
+                    }
+                }
                 return true;
             });
 
@@ -1835,25 +1907,38 @@
                 list.innerHTML = `<div class="soft-card p-6 text-center text-xs font-bold text-[var(--ink-muted)]">모든 항목을 다 챙겼어요! 🎉</div>`;
                 return;
             }
-            list.innerHTML = filtered.map(c => `
+            list.innerHTML = filtered.map(c => {
+                const shared = isSharedChecklist(c);
+                const sharedDone = shared && (c.checks || []).some(Boolean);
+                return `
                 <div class="soft-card p-3 space-y-2">
                     <div class="flex items-start justify-between gap-2">
                         <div>
-                            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-[var(--tab-checklist-soft)] text-[var(--tab-checklist)]">${esc(c.category)}</span>
-                            <p class="text-xs font-black text-[var(--ink-deep)] mt-1">${esc(c.text)}</p>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ${shared ? 'bg-rose-50 text-rose-600 border border-rose-200' : 'bg-[var(--tab-checklist-soft)] text-[var(--tab-checklist)]'}">${esc(c.category)}</span>
+                                ${shared ? '<span class="text-[10px] font-bold text-[var(--ink-muted)]">공통 1회 체크</span>' : ''}
+                            </div>
+                            <p class="text-xs font-black text-[var(--ink-deep)] mt-1 ${sharedDone ? 'line-through text-[var(--ink-muted)]' : ''}">${esc(c.text)}</p>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
                             <button type="button" onclick="openChecklistModal('${c.id}')" class="w-7 h-7 rounded-lg bg-[var(--bg-cream)] flex items-center justify-center text-[var(--ink-muted)]"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
                             <button type="button" onclick="deleteChecklistItem('${c.id}')" class="w-7 h-7 rounded-lg bg-[var(--bg-cream)] flex items-center justify-center text-[var(--ink-muted)] hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                         </div>
                     </div>
-                    <div class="grid grid-cols-3 gap-1.5">
-                        ${[0,1,2].map(i => {
-                            const on = !!c.checks?.[i];
-                            return `<button type="button" onclick="toggleCheck('${c.id}', ${i})" class="py-1.5 px-2 rounded-xl text-[11px] font-bold border truncate transition-all ${on ? 'bg-[var(--tab-checklist)] text-white border-[var(--tab-checklist)]' : 'bg-[var(--bg-cream)] text-[var(--ink-body)] border-[var(--line-soft)]'}">${on ? '✓ ' : ''}${esc(state.members[i])}</button>`;
-                        }).join('')}
-                    </div>
-                </div>`).join('');
+                    ${shared ? `
+                        <button type="button" onclick="toggleSharedCheck('${c.id}')" class="w-full py-2 px-3 rounded-xl text-xs font-extrabold border transition-all flex items-center justify-center gap-1.5 ${sharedDone ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-[var(--bg-cream)] text-[var(--ink-body)] border-[var(--line-soft)] hover:border-rose-300'}">
+                            ${sharedDone ? '✓ 예약 완료 (전원 공유됨)' : '○ 아직 예약 전이에요 (누르면 완료)'}
+                        </button>
+                    ` : `
+                        <div class="grid grid-cols-3 gap-1.5">
+                            ${[0,1,2].map(i => {
+                                const on = !!c.checks?.[i];
+                                return `<button type="button" onclick="toggleCheck('${c.id}', ${i})" class="py-1.5 px-2 rounded-xl text-[11px] font-bold border truncate transition-all ${on ? 'bg-[var(--tab-checklist)] text-white border-[var(--tab-checklist)]' : 'bg-[var(--bg-cream)] text-[var(--ink-body)] border-[var(--line-soft)]'}">${on ? '✓ ' : ''}${esc(state.members[i])}</button>`;
+                            }).join('')}
+                        </div>
+                    `}
+                </div>`;
+            }).join('');
             refreshIcons();
         }
 
@@ -1863,17 +1948,28 @@
             renderChecklist();
         };
 
+        window.toggleSharedCheck = function(id) {
+            const item = state.checklists.find(c => c.id === id);
+            if (!item) return;
+            pushUndo();
+            const nextVal = !(item.checks || []).some(Boolean);
+            item.checks = [nextVal, nextVal, nextVal];
+            if (item.linkedScheduleId) {
+                const s = state.schedules.find(x => x.id === item.linkedScheduleId);
+                if (s) s.reserveStatus = nextVal ? 'done' : 'needed';
+            }
+            persistState();
+            renderAll();
+            showToast(nextVal ? '예약 완료로 체크했어요 ✓' : '예약 미완료로 변경했어요');
+        };
+
         window.toggleCheck = function(id, idx) {
             const item = state.checklists.find(c => c.id === id);
             if (!item) return;
             pushUndo();
             item.checks[idx] = !item.checks[idx];
-            if (item.linkedScheduleId) {
-                const s = state.schedules.find(x => x.id === item.linkedScheduleId);
-                if (s) s.reserveStatus = item.checks.some(Boolean) ? 'done' : 'needed';
-            }
             persistState();
-            renderAll();
+            renderChecklist();
         };
 
         window.openChecklistModal = function(id='') {
@@ -2050,7 +2146,7 @@
             const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = `princesses-tokyo-v5-backup-${new Date().toISOString().slice(0,10)}.json`;
+            a.download = `princesses-tokyo-v5.1-backup-${new Date().toISOString().slice(0,10)}.json`;
             a.click();
             showToast('JSON 백업 파일을 저장했어요');
         };
@@ -2076,7 +2172,7 @@
         };
 
         window.resetToDefaultData = function() {
-            if (!confirm('1~4일차 일정을 v5.0.0 PDF 원본(대구공항 출도착 + 2일차 세부 분리)으로 초기화할까요? (예산·메모는 유지됩니다)')) return;
+            if (!confirm('1~4일차 일정을 v5.1.0 PDF 원본(대구공항 + 1일차 긴자·2일차 시부야/이케부쿠로 세부 분리)으로 초기화할까요? (예산·메모는 유지됩니다)')) return;
             pushUndo();
             state.schedules = getDefaultSchedules();
             state.schemaVersion = DATA_SCHEMA_VERSION;
@@ -2125,7 +2221,8 @@
             initFirebase();
 
             window.addEventListener('resize', adjustStickyDayBar);
-            setTimeout(adjustStickyDayBar, 100);
+            window.addEventListener('scroll', updateFloatingButtons, { passive: true });
+            setTimeout(() => { adjustStickyDayBar(); updateFloatingButtons(); }, 100);
 
             splashTimer = setTimeout(dismissSplashNow, 5000);
 
