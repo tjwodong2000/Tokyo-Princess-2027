@@ -662,11 +662,12 @@
             <p id="expConvertPreview" class="text-[11px] font-extrabold text-[var(--tab-budget)] px-1">≈ 0원</p>
             <div>
                 <label class="text-[11px] font-bold text-[var(--ink-muted)]">결제한 공주</label>
-                <select id="expPayer" class="w-full mt-1 px-3 py-2 rounded-xl text-xs font-bold bg-[var(--bg-cream)] border border-[var(--line-soft)]"></select>
+                <select id="expPayer" onchange="updateExpConvertPreview()" class="w-full mt-1 px-3 py-2 rounded-xl text-xs font-bold bg-[var(--bg-cream)] border border-[var(--line-soft)]"></select>
             </div>
             <div>
-                <label class="text-[11px] font-bold text-[var(--ink-muted)]">함께 나눌 공주 (N빵)</label>
+                <label class="text-[11px] font-bold text-[var(--ink-muted)]">지출 부담 공주 (N빵 · 결제자 포함 선택)</label>
                 <div id="expSplitWrap" class="grid grid-cols-3 gap-1.5 mt-1"></div>
+                <p id="expSplitPreview" class="text-[10.5px] font-bold text-[var(--ink-muted)] mt-1.5 px-1"></p>
             </div>
             <div class="flex gap-2 pt-1">
                 <button type="button" onclick="closeModal('expenseModal')" class="flex-1 py-2.5 rounded-xl text-xs font-extrabold bg-[var(--bg-cream)] text-[var(--ink-muted)]">취소</button>
@@ -2105,7 +2106,7 @@
         };
 
         window.copyKakaoSettlement = function() {
-            const { totalKRW, paid, transfers } = calculateSettlement();
+            const { totalKRW, paid, share, transfers } = calculateSettlement();
             const remaining = transfers.filter(t => !t.settled);
             const settled = transfers.filter(t => t.settled);
             const remTotal = remaining.reduce((s, t) => s + t.amountKRW, 0);
@@ -2117,7 +2118,7 @@
                 ``
             ];
             state.members.forEach((m, i) => {
-                lines.push(`👑 ${m}: 결제 ${formatMoney(paid[i], state.displayCurrency)}`);
+                lines.push(`👑 ${m}: 지출 ${formatMoney(share[i], state.displayCurrency)} (결제 ${formatMoney(paid[i], state.displayCurrency)})`);
             });
             lines.push(``);
             lines.push(`💸 남은 송금 정산 (${remaining.length ? formatMoney(remTotal, state.displayCurrency) : "모두 완료 ✓"})`);
@@ -2153,8 +2154,7 @@
             const prevM = mFilter.value || "all";
             mFilter.innerHTML = `<option value="all">전체 공주</option>` + state.members.map((m, i) => `<option value="${i}">${esc(m)}</option>`).join("");
             mFilter.value = prevM;
-
-            const { totalKRW, paid, balances, transfers } = calculateSettlement();
+            const { totalKRW, paid, share, balances, transfers } = calculateSettlement();
             const altCur = state.displayCurrency === "JPY" ? "KRW" : "JPY";
             document.getElementById("budgetTotalMain").textContent = formatMoney(totalKRW, state.displayCurrency);
             document.getElementById("budgetTotalSub").textContent = `≈ ${formatMoney(totalKRW, altCur)} · 1인 평균 ${formatMoney(totalKRW / 3, state.displayCurrency)}`;
@@ -2174,7 +2174,8 @@
                 return `
                     <div class="p-2.5 rounded-xl bg-[var(--bg-cream)] border border-[var(--line-soft)] text-center">
                         <p class="text-[11px] font-extrabold text-[var(--ink-deep)] truncate">${esc(m)}</p>
-                        <p class="text-[10px] font-bold text-[var(--ink-muted)] mt-0.5">${formatMoney(paid[i])}</p>
+                        <p class="text-[10.5px] font-extrabold text-[var(--ink-deep)] mt-0.5">지출 ${formatMoney(share[i])}</p>
+                        <p class="text-[9.5px] font-bold text-[var(--ink-muted)]">결제 ${formatMoney(paid[i])}</p>
                         <p class="text-[11px] font-black mt-0.5 ${balCls}">${balText}</p>
                     </div>
                 `;
@@ -2218,15 +2219,29 @@
             const filtered = state.expenses.filter(e => {
                 if (fDay !== "all" && String(e.day) !== fDay) return false;
                 if (fCur !== "all" && e.currency !== fCur) return false;
-                if (fMem !== "all" && String(e.payer) !== fMem) return false;
+                if (fMem !== "all") {
+                    const mIdx = Number(fMem);
+                    const splits = Array.isArray(e.splitAmong) && e.splitAmong.length ? e.splitAmong : [0, 1, 2];
+                    if (!splits.includes(mIdx) && Number(e.payer) !== mIdx) return false;
+                }
                 if (fCat !== "all" && e.category !== fCat) return false;
                 return true;
             });
 
             const fTotalKRW = filtered.reduce((sum, e) => sum + toKRW(e.amount, e.currency), 0);
+            let filterSummaryRight = `합계 ${formatMoney(fTotalKRW)}`;
+            if (fMem !== "all") {
+                const mIdx = Number(fMem);
+                const fMemberShareKRW = filtered.reduce((sum, e) => {
+                    const splits = Array.isArray(e.splitAmong) && e.splitAmong.length ? e.splitAmong : [0, 1, 2];
+                    if (!splits.includes(mIdx)) return sum;
+                    return sum + (toKRW(e.amount, e.currency) / splits.length);
+                }, 0);
+                filterSummaryRight = `본인 지출 ${formatMoney(fMemberShareKRW)} · 총 ${formatMoney(fTotalKRW)}`;
+            }
             document.getElementById("filteredTotalBar").innerHTML = `
                 <span>검색된 지출 ${filtered.length}건</span>
-                <span class="font-extrabold text-[var(--tab-budget)]">합계 ${formatMoney(fTotalKRW)}</span>
+                <span class="font-extrabold text-[var(--tab-budget)]">${filterSummaryRight}</span>
             `;
 
             const expList = document.getElementById("expenseList");
@@ -2237,6 +2252,10 @@
                     const krw = toKRW(e.amount, e.currency);
                     const origStr = e.currency === "JPY" ? `¥${Number(e.amount).toLocaleString("ko-KR")}` : `${Number(e.amount).toLocaleString("ko-KR")}원`;
                     const dayStr = Number(e.day) === 0 ? "공통" : `${e.day}일차`;
+                    const splits = Array.isArray(e.splitAmong) && e.splitAmong.length ? e.splitAmong : [0, 1, 2];
+                    const splitLabel = splits.length === state.members.length
+                        ? "전원 N빵"
+                        : splits.map(idx => stripPrincess(state.members[idx] || "")).join("·");
                     return `
                         <div class="soft-card p-3 flex items-center justify-between gap-2">
                             <div class="min-w-0">
@@ -2244,6 +2263,7 @@
                                     <span class="px-1.5 py-0.5 rounded-md text-[10px] font-black bg-[var(--tab-budget-soft)] text-[var(--tab-budget)]">${dayStr}</span>
                                     <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[var(--bg-cream)] text-[var(--ink-muted)]">${esc(e.category)}</span>
                                     <span class="text-[10px] font-bold text-[var(--ink-muted)]">결제: ${esc(state.members[e.payer] || "")}</span>
+                                    <span class="text-[10px] font-extrabold text-[var(--tab-budget)]">· 지출: ${esc(splitLabel)}</span>
                                 </div>
                                 <p class="text-xs font-extrabold text-[var(--ink-deep)] mt-1 truncate">${esc(e.title)}</p>
                             </div>
@@ -2283,13 +2303,36 @@
             const splits = exp && Array.isArray(exp.splitAmong) ? exp.splitAmong : [0, 1, 2];
             document.getElementById("expSplitWrap").innerHTML = state.members.map((m, i) => `
                 <label class="flex items-center justify-center gap-1 py-2 px-1.5 rounded-xl bg-[var(--bg-cream)] border border-[var(--line-soft)] text-[11px] font-bold cursor-pointer">
-                    <input type="checkbox" class="exp-split-cb accent-purple-600" value="${i}" ${splits.includes(i) ? "checked" : ""} />
+                    <input type="checkbox" class="exp-split-cb accent-purple-600" value="${i}" onchange="updateExpConvertPreview()" ${splits.includes(i) ? "checked" : ""} />
                     <span class="truncate">${esc(m)}</span>
                 </label>
             `).join("");
 
             updateExpConvertPreview();
             openModal("expenseModal");
+        };
+
+        window.updateExpConvertPreview = function() {
+            const cur = document.getElementById("expCurrency").value;
+            const amt = Number(document.getElementById("expAmount").value) || 0;
+            const krw = toKRW(amt, cur);
+            document.getElementById("expConvertPreview").textContent = cur === "JPY"
+                ? `≈ ${formatMoney(krw, "KRW")} (환율 ¥100 = ${state.exchangeRate}원)`
+                : `≈ ${formatMoney(krw, "JPY")} (환율 ¥100 = ${state.exchangeRate}원)`;
+
+            const splitPreview = document.getElementById("expSplitPreview");
+            if (splitPreview) {
+                const checked = [...document.querySelectorAll(".exp-split-cb:checked")].map(el => Number(el.value));
+                const payerIdx = Number(document.getElementById("expPayer").value);
+                if (!checked.length) {
+                    splitPreview.textContent = "⚠️ 지출을 부담할 공주를 최소 1명 선택해 주세요.";
+                } else {
+                    const names = checked.map(i => state.members[i] || "").join(", ");
+                    const eachKRW = krw / checked.length;
+                    const payerNotIncluded = !checked.includes(payerIdx);
+                    splitPreview.textContent = `→ ${names} (${checked.length}명 · 1인당 ${formatMoney(eachKRW, cur)})${payerNotIncluded ? " · 결제자 미포함(대신 결제)" : ""}`;
+                }
+            }
         };
 
         window.updateExpConvertPreview = function() {
