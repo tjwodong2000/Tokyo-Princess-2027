@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Princesses in Tokyo · 도쿄 여행 플래너 v5.5.0</title>
+    <title>Princesses in Tokyo · 도쿄 여행 플래너 v5.6.0</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -196,7 +196,7 @@
                     <div id="splashBarFill" class="h-full rounded-full bg-gradient-to-r from-pink-400 via-fuchsia-400 to-purple-400 splash-bar-fill"></div>
                 </div>
                 <div class="flex items-center justify-between mt-2 text-[10px] font-bold text-[#8c789a]">
-                    <span>v5.5.0 준비 중...</span>
+                    <span>v5.6.0 준비 중...</span>
                     <span class="text-pink-500">터치하여 바로 시작 →</span>
                 </div>
             </div>
@@ -212,7 +212,7 @@
                         <span class="text-pink-400 text-xs font-black">୨୧</span>
                         <h1 id="headerTitle" class="font-brand text-[17px] sm:text-lg font-bold brand-gradient truncate">Princesses in Tokyo</h1>
                         <span class="text-pink-400 text-xs font-black">୨୧</span>
-                        <span id="headerVersionBadge" class="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-pink-100 text-pink-600 border border-pink-200">v5.5.0</span>
+                        <span id="headerVersionBadge" class="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-pink-100 text-pink-600 border border-pink-200">v5.6.0</span>
                     </div>
                     <div class="flex items-center gap-2 mt-0.5 flex-wrap">
                         <p id="headerSubtitle" class="text-[11px] font-semibold text-[var(--ink-muted)] truncate">2027.01.15 - 01.18 · 대구 ↔ 도쿄 3박 4일</p>
@@ -741,7 +741,7 @@
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <h3 class="text-sm font-black text-[var(--ink-deep)]">설정 및 앱 정보</h3>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-pink-100 text-pink-600">v5.5.0</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-pink-100 text-pink-600">v5.6.0</span>
                 </div>
                 <button type="button" onclick="closeModal('infoModal')" class="w-7 h-7 rounded-lg bg-[var(--bg-cream)] flex items-center justify-center text-[var(--ink-muted)]">
                     <i data-lucide="x" class="w-4 h-4"></i>
@@ -833,7 +833,7 @@
             <div class="space-y-2 p-3 rounded-xl bg-[var(--bg-cream)] border border-[var(--line-soft)]">
                 <div class="flex items-center justify-between">
                     <p class="text-xs font-extrabold text-[var(--ink-deep)]">📋 업데이트 내역</p>
-                    <button type="button" onclick="openWhatsNewModal(true)" class="text-[10px] font-extrabold text-pink-600 underline">v5.5.0 안내 보기</button>
+                    <button type="button" onclick="openWhatsNewModal(true)" class="text-[10px] font-extrabold text-pink-600 underline">v5.6.0 안내 보기</button>
                 </div>
                 <div id="updateLogList" class="space-y-2 text-[11px]"></div>
                 <button id="btnToggleMoreLogs" type="button" onclick="toggleMoreUpdateLogs()" class="w-full py-1.5 rounded-lg text-[11px] font-extrabold bg-white border border-[var(--line-soft)] text-[var(--ink-muted)]">
@@ -847,16 +847,16 @@
     <div id="whatsNewModal" class="modal-backdrop" onclick="handleBackdropClose(event, 'whatsNewModal')">
         <div class="modal-panel p-5 space-y-3">
             <div class="flex items-center justify-between">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-pink-100 text-pink-600 border border-pink-200">✨ NEW UPDATE · v5.5.0</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-pink-100 text-pink-600 border border-pink-200">✨ NEW UPDATE · v5.6.0</span>
                 <button type="button" onclick="closeWhatsNew()" class="w-7 h-7 rounded-lg bg-[var(--bg-cream)] flex items-center justify-center text-[var(--ink-muted)]">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-            <h3 class="text-base font-black text-[var(--ink-deep)]">Princesses in Tokyo v5.5.0 업데이트!</h3>
+            <h3 class="text-base font-black text-[var(--ink-deep)]">Princesses in Tokyo v5.6.0 업데이트!</h3>
             <ul class="space-y-1.5 text-xs font-semibold text-[var(--ink-muted)] leading-relaxed">
-                <li>• <strong class="text-[var(--ink-deep)]">일정 ↔ 예산 지출 연동 복원</strong>: 각 일정 카드의 <code>지출 입력</code> 버튼으로 바로 지출을 기록하면 예산 탭과 자동 연동되고, 일정 카드에도 연결된 지출 내역이 표시돼요.</li>
-                <li>• <strong class="text-[var(--ink-deep)]">공주별 지출·결제 분리 정산</strong>: 결제한 공주와 실제 지출을 나눈 공주들의 본인 지출액이 정확히 분리되어 표시돼요.</li>
-                <li>• <strong class="text-[var(--ink-deep)]">도쿄 날씨 4열 한 줄 최적화</strong>: 상단 현재 날씨·옷차림 요약과 좌/우 가운데맞춤 일차별 날씨 카드를 깔끔하게 다듬었어요.</li>
+                <li>• <strong class="text-[var(--ink-deep)]">송금 정산 금액 고정 & 오계산 수정</strong>: 정산 완료 시 당시 송금 금액을 정확히 기록해, 이후 새 지출을 추가해도 송금 대상과 잔액이 꼬이지 않아요.</li>
+                <li>• <strong class="text-[var(--ink-deep)]">개별 지출 카드 `정산완료` 토글</strong>: 이미 정산이 끝난 항공권 같은 개별 지출은 카드에서 바로 정산 완료 처리할 수 있어요.</li>
+                <li>• <strong class="text-[var(--ink-deep)]">일정 ↔ 예산 양방향 연동</strong>: 각 일정 카드에서 바로 지출을 입력하고 예산 탭과 연동할 수 있어요.</li>
             </ul>
             <button type="button" onclick="closeWhatsNew()" class="w-full py-2.5 rounded-xl text-xs font-extrabold text-white" style="background: var(--tab-schedule);">확인했어요 🎀</button>
         </div>
@@ -870,7 +870,7 @@
         import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        const APP_VERSION = "5.5.0";
+        const APP_VERSION = "5.6.0";
         const STORAGE_KEY = "princesses_tokyo_state_v5";
         const WHATS_NEW_KEY = "princesses_tokyo_seen_version";
 
@@ -912,8 +912,8 @@
         ];
 
         const UPDATE_LOGS = [
-            { ver: "v5.5.0", date: "현재 버전", desc: "각 일정 카드에서 지출 바로 입력 및 예산 탭 양방향 연동 복원, 공주별 실제 지출/결제 분리 정산 및 N빵 미리보기 오류 수정" },
-            { ver: "v5.4.0", date: "이전", desc: "도쿄 날씨 위젯 복원: 현재 날씨·강수확률·옷차림·업데이트 일시 표시 및 좌(일차+아이콘)/우(날짜·요일+최저/최고기온+강수확률) 가운데맞춤 일차별 날씨 카드" },
+            { ver: "v5.6.0", date: "현재 버전", desc: "송금 정산 완료 시 실제 송금 금액 고정 기록(추가 지출 시 송금 대상 오계산 버그 수정) 및 개별 지출 카드별 '정산완료' 토글 추가" },
+            { ver: "v5.5.0", date: "이전", desc: "각 일정 카드에서 지출 바로 입력 및 예산 탭 양방향 연동 복원, 공주별 실제 지출/결제 분리 정산 및 N빵 미리보기 오류 수정" },
             { ver: "v5.2.0", date: "이전", desc: "파일 손상 완전 복구, 일정 진행중·예정·완료 배지 및 원터치 전환 복원, 오전/오후 + 1~12시 드롭다운 + 분 입력 시간 선택기" },
             { ver: "v5.1.0", date: "이전", desc: "1일차 긴자 쇼핑 4곳 세부 분리, 카드별 이전→현재 이동 박스 복원, 체크리스트 예약 필수 공통 1회 체크, 스크롤 플로팅 버튼 복원" },
             { ver: "v5.0.0", date: "이전", desc: "2일차 시부야·이케부쿠로 세부 일정 분리, 일정 빠른 완료 체크, What's New 팝업 & 전체 업데이트 내역 복구" },
@@ -1015,7 +1015,7 @@
                 },
                 schedules: createDefaultSchedules(),
                 expenses: [],
-                settledTransfers: {},
+                settledPayments: [],
                 checklist: createDefaultChecklist(),
                 memos: createDefaultMemos()
             };
@@ -1117,7 +1117,17 @@
             };
             merged.exchangeRate = Number(merged.exchangeRate) > 0 ? Number(merged.exchangeRate) : 920;
             merged.displayCurrency = merged.displayCurrency === "KRW" ? "KRW" : "JPY";
-            merged.settledTransfers = (merged.settledTransfers && typeof merged.settledTransfers === "object") ? merged.settledTransfers : {};
+            merged.settledPayments = Array.isArray(merged.settledPayments)
+                ? merged.settledPayments
+                    .filter(p => p && Number(p.amountKRW) > 0)
+                    .map(p => ({
+                        id: p.id || uid("sp"),
+                        from: Number(p.from) || 0,
+                        to: Number(p.to) || 0,
+                        amountKRW: Number(p.amountKRW) || 0
+                    }))
+                : [];
+            delete merged.settledTransfers;
 
             if (!Array.isArray(merged.schedules) || merged.schedules.length === 0) {
                 merged.schedules = createDefaultSchedules();
@@ -1138,8 +1148,14 @@
                     subwayLegs: Array.isArray(s.subwayLegs) ? s.subwayLegs : []
                 }));
             }
-
-            if (!Array.isArray(merged.expenses)) merged.expenses = [];
+            if (!Array.isArray(merged.expenses)) {
+                merged.expenses = [];
+            } else {
+                merged.expenses = merged.expenses.map(e => ({
+                    ...e,
+                    settled: !!e.settled
+                }));
+            }
             if (!Array.isArray(merged.checklist) || merged.checklist.length === 0) {
                 merged.checklist = createDefaultChecklist();
             } else {
@@ -2083,6 +2099,8 @@
         function calculateSettlement() {
             const paid = [0, 0, 0];
             const share = [0, 0, 0];
+            const unsettledPaid = [0, 0, 0];
+            const unsettledShare = [0, 0, 0];
             let totalKRW = 0;
 
             state.expenses.forEach(exp => {
@@ -2095,9 +2113,26 @@
                 splits.forEach(mIdx => {
                     if (share[mIdx] !== undefined) share[mIdx] += each;
                 });
+
+                // 개별 정산 완료 처리되지 않은 지출만 남은 정산 잔액에 반영
+                if (!exp.settled) {
+                    unsettledPaid[pIdx] += krw;
+                    splits.forEach(mIdx => {
+                        if (unsettledShare[mIdx] !== undefined) unsettledShare[mIdx] += each;
+                    });
+                }
             });
 
-            const balances = [0, 1, 2].map(i => paid[i] - share[i]);
+            // 미정산 지출 잔액에 이미 완료된 송금 금액(고정 금액) 반영
+            const balances = [0, 1, 2].map(i => unsettledPaid[i] - unsettledShare[i]);
+            const settledPayments = Array.isArray(state.settledPayments) ? state.settledPayments : [];
+            settledPayments.forEach(p => {
+                if (balances[p.from] !== undefined && balances[p.to] !== undefined) {
+                    balances[p.from] += p.amountKRW;
+                    balances[p.to] -= p.amountKRW;
+                }
+            });
+
             const debtors = [];
             const creditors = [];
             balances.forEach((b, i) => {
@@ -2105,15 +2140,14 @@
                 else if (b > 1) creditors.push({ i, amt: b });
             });
 
-            const transfers = [];
+            const pendingTransfers = [];
             let di = 0, ci = 0;
             while (di < debtors.length && ci < creditors.length) {
                 const d = debtors[di];
                 const c = creditors[ci];
                 const amt = Math.min(d.amt, c.amt);
                 if (amt > 1) {
-                    const key = `${d.i}->${c.i}`;
-                    transfers.push({ key, from: d.i, to: c.i, amountKRW: amt, settled: !!state.settledTransfers[key] });
+                    pendingTransfers.push({ from: d.i, to: c.i, amountKRW: Math.round(amt) });
                 }
                 d.amt -= amt;
                 c.amt -= amt;
@@ -2121,22 +2155,41 @@
                 if (c.amt <= 1) ci++;
             }
 
-            return { totalKRW, paid, share, balances, transfers };
+            return { totalKRW, paid, share, balances, pendingTransfers, settledPayments };
         }
 
-        window.toggleTransferSettled = function(key) {
+        window.markTransferSettled = function(from, to, amountKRW) {
+            const amt = Math.round(Number(amountKRW) || 0);
+            if (amt <= 0) return;
             pushUndo();
-            state.settledTransfers[key] = !state.settledTransfers[key];
+            if (!Array.isArray(state.settledPayments)) state.settledPayments = [];
+            state.settledPayments.push({ id: uid("sp"), from: Number(from), to: Number(to), amountKRW: amt });
             persistState();
             renderBudget();
-            showToast(state.settledTransfers[key] ? "정산 완료로 체크했어요 ✓" : "정산 완료를 해제했어요");
+            showToast(`${state.members[from]} → ${state.members[to]} 정산 완료 ✓`);
+        };
+
+        window.unmarkTransferSettled = function(paymentId) {
+            pushUndo();
+            state.settledPayments = (state.settledPayments || []).filter(p => p.id !== paymentId);
+            persistState();
+            renderBudget();
+            showToast("정산 완료를 취소했어요");
+        };
+
+        window.toggleExpenseSettled = function(expId) {
+            const exp = state.expenses.find(e => e.id === expId);
+            if (!exp) return;
+            pushUndo();
+            exp.settled = !exp.settled;
+            persistState();
+            renderBudget();
+            showToast(exp.settled ? `'${exp.title}' 항목을 정산 완료로 표시했어요 ✓` : `'${exp.title}' 정산 완료를 해제했어요`);
         };
 
         window.copyKakaoSettlement = function() {
-            const { totalKRW, paid, share, transfers } = calculateSettlement();
-            const remaining = transfers.filter(t => !t.settled);
-            const settled = transfers.filter(t => t.settled);
-            const remTotal = remaining.reduce((s, t) => s + t.amountKRW, 0);
+            const { totalKRW, paid, share, pendingTransfers, settledPayments } = calculateSettlement();
+            const remTotal = pendingTransfers.reduce((s, t) => s + t.amountKRW, 0);
 
             let lines = [
                 `🎀 ${state.tripTitle} 정산 내역`,
@@ -2148,18 +2201,18 @@
                 lines.push(`👑 ${m}: 지출 ${formatMoney(share[i], state.displayCurrency)} (결제 ${formatMoney(paid[i], state.displayCurrency)})`);
             });
             lines.push(``);
-            lines.push(`💸 남은 송금 정산 (${remaining.length ? formatMoney(remTotal, state.displayCurrency) : "모두 완료 ✓"})`);
-            if (remaining.length) {
-                remaining.forEach(t => {
+            lines.push(`💸 남은 송금 정산 (${pendingTransfers.length ? formatMoney(remTotal, state.displayCurrency) : "모두 완료 ✓"})`);
+            if (pendingTransfers.length) {
+                pendingTransfers.forEach(t => {
                     lines.push(`- ${state.members[t.from]} → ${state.members[t.to]}: ${formatMoney(t.amountKRW, state.displayCurrency)}`);
                 });
             } else {
                 lines.push(`- 남은 정산 금액이 없어요!`);
             }
-            if (settled.length) {
+            if (settledPayments.length) {
                 lines.push(``);
-                lines.push(`✓ 정산 완료 (${settled.length}건)`);
-                settled.forEach(t => {
+                lines.push(`✓ 정산 완료 (${settledPayments.length}건)`);
+                settledPayments.forEach(t => {
                     lines.push(`- [완료] ${state.members[t.from]} → ${state.members[t.to]}: ${formatMoney(t.amountKRW, state.displayCurrency)}`);
                 });
             }
@@ -2181,21 +2234,13 @@
             const prevM = mFilter.value || "all";
             mFilter.innerHTML = `<option value="all">전체 공주</option>` + state.members.map((m, i) => `<option value="${i}">${esc(m)}</option>`).join("");
             mFilter.value = prevM;
-            const { totalKRW, paid, share, balances, transfers } = calculateSettlement();
+            const { totalKRW, paid, share, balances, pendingTransfers, settledPayments } = calculateSettlement();
             const altCur = state.displayCurrency === "JPY" ? "KRW" : "JPY";
             document.getElementById("budgetTotalMain").textContent = formatMoney(totalKRW, state.displayCurrency);
             document.getElementById("budgetTotalSub").textContent = `≈ ${formatMoney(totalKRW, altCur)} · 1인 평균 ${formatMoney(totalKRW / 3, state.displayCurrency)}`;
 
-            const adjustedBalances = [...balances];
-            transfers.forEach(t => {
-                if (t.settled) {
-                    adjustedBalances[t.from] += t.amountKRW;
-                    adjustedBalances[t.to] -= t.amountKRW;
-                }
-            });
-
             document.getElementById("memberSummaryGrid").innerHTML = state.members.map((m, i) => {
-                const bal = adjustedBalances[i];
+                const bal = balances[i];
                 const balText = Math.abs(bal) < 10 ? "정산 완료" : (bal > 0 ? `+${formatMoney(bal)}` : `-${formatMoney(-bal)}`);
                 const balCls = Math.abs(bal) < 10 ? "text-emerald-600" : (bal > 0 ? "text-sky-600" : "text-rose-500");
                 return `
@@ -2208,9 +2253,9 @@
                 `;
             }).join("");
 
-            const remainingKRW = transfers.filter(t => !t.settled).reduce((s, t) => s + t.amountKRW, 0);
+            const remainingKRW = pendingTransfers.reduce((s, t) => s + t.amountKRW, 0);
             const remBadge = document.getElementById("remainingSettlementBadge");
-            if (transfers.length === 0) {
+            if (state.expenses.length === 0) {
                 remBadge.textContent = "정산 내역 없음";
             } else if (remainingKRW < 1) {
                 remBadge.textContent = "모두 정산 완료 ✓";
@@ -2219,23 +2264,40 @@
             }
 
             const tList = document.getElementById("settlementTransferList");
-            if (!transfers.length) {
-                tList.innerHTML = `<p class="text-[11px] font-semibold text-[var(--ink-muted)] text-center py-1">지출을 추가하면 자동으로 송금 정산이 계산돼요.</p>`;
+            if (!pendingTransfers.length && !settledPayments.length) {
+                tList.innerHTML = `<p class="text-[11px] font-semibold text-[var(--ink-muted)] text-center py-1">${state.expenses.length ? "모든 정산이 완료되었어요 🎉" : "지출을 추가하면 자동으로 송금 정산이 계산돼요."}</p>`;
             } else {
-                tList.innerHTML = transfers.map(t => `
-                    <button type="button" onclick="toggleTransferSettled('${t.key}')" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl border transition-all text-left ${t.settled ? "bg-gray-50 border-gray-200 opacity-65" : "bg-[var(--tab-budget-soft)] border-[var(--tab-budget-line)]"}">
+                const pendingHtml = pendingTransfers.map(t => `
+                    <button type="button" onclick="markTransferSettled(${t.from}, ${t.to}, ${t.amountKRW})" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl border transition-all text-left bg-[var(--tab-budget-soft)] border-[var(--tab-budget-line)]">
                         <div class="flex items-center gap-2 min-w-0">
-                            <span class="w-5 h-5 rounded-md flex items-center justify-center text-[11px] font-black shrink-0 ${t.settled ? "bg-emerald-500 text-white" : "bg-white border border-[var(--tab-budget-line)] text-transparent"}">✓</span>
-                            <span class="text-xs font-extrabold truncate ${t.settled ? "line-through text-gray-500" : "text-[var(--ink-deep)]"}">
+                            <span class="w-5 h-5 rounded-md flex items-center justify-center text-[11px] font-black shrink-0 bg-white border border-[var(--tab-budget-line)] text-transparent">✓</span>
+                            <span class="text-xs font-extrabold truncate text-[var(--ink-deep)]">
                                 ${esc(state.members[t.from])} → ${esc(state.members[t.to])}
                             </span>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <span class="text-xs font-black ${t.settled ? "line-through text-gray-400" : "text-[var(--tab-budget)]"}">${formatMoney(t.amountKRW)}</span>
-                            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full ${t.settled ? "bg-emerald-100 text-emerald-700" : "bg-white text-[var(--ink-muted)]"}">${t.settled ? "정산완료" : "미정산"}</span>
+                            <span class="text-xs font-black text-[var(--tab-budget)]">${formatMoney(t.amountKRW)}</span>
+                            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-white text-[var(--ink-muted)]">미정산</span>
                         </div>
                     </button>
                 `).join("");
+
+                const settledHtml = settledPayments.map(p => `
+                    <button type="button" onclick="unmarkTransferSettled('${p.id}')" title="누르면 정산 완료 취소" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl border transition-all text-left bg-gray-50 border-gray-200 opacity-70">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-5 h-5 rounded-md flex items-center justify-center text-[11px] font-black shrink-0 bg-emerald-500 text-white">✓</span>
+                            <span class="text-xs font-extrabold truncate line-through text-gray-500">
+                                ${esc(state.members[p.from])} → ${esc(state.members[p.to])}
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="text-xs font-black line-through text-gray-400">${formatMoney(p.amountKRW)}</span>
+                            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">정산완료</span>
+                        </div>
+                    </button>
+                `).join("");
+
+                tList.innerHTML = pendingHtml + settledHtml;
             }
 
             const fDay = document.getElementById("filterExpDay").value;
@@ -2285,12 +2347,13 @@
                         : splits.map(idx => stripPrincess(state.members[idx] || "")).join("·");
                     const linkedSched = e.linkedScheduleId ? state.schedules.find(s => s.id === e.linkedScheduleId) : null;
                     return `
-                        <div class="soft-card p-3 flex items-center justify-between gap-2">
+                        <div class="soft-card p-3 flex items-center justify-between gap-2 ${e.settled ? "opacity-75 bg-gray-50/70" : ""}">
                             <div class="min-w-0">
                                 <div class="flex items-center gap-1.5 flex-wrap">
                                     <span class="px-1.5 py-0.5 rounded-md text-[10px] font-black bg-[var(--tab-budget-soft)] text-[var(--tab-budget)]">${dayStr}</span>
                                     <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[var(--bg-cream)] text-[var(--ink-muted)]">${esc(e.category)}</span>
                                     ${linkedSched ? `<button type="button" onclick="goToLinkedSchedule('${linkedSched.id}')" class="px-1.5 py-0.5 rounded-md text-[10px] font-black bg-[var(--tab-schedule-soft)] text-[var(--tab-schedule)] border border-[var(--tab-schedule-line)]">📅 일정연동 ↗</button>` : ""}
+                                    <button type="button" onclick="toggleExpenseSettled('${e.id}')" class="px-1.5 py-0.5 rounded-md text-[10px] font-black border transition-all ${e.settled ? "bg-emerald-100 text-emerald-700 border-emerald-200" : "bg-white text-[var(--ink-muted)] border-[var(--line-soft)]"}">${e.settled ? "✓ 정산완료" : "정산전"}</button>
                                     <span class="text-[10px] font-bold text-[var(--ink-muted)]">결제: ${esc(state.members[e.payer] || "")}</span>
                                     <span class="text-[10px] font-extrabold text-[var(--tab-budget)]">· 지출: ${esc(splitLabel)}</span>
                                 </div>
@@ -2445,7 +2508,8 @@
                 amount,
                 payer: Number(document.getElementById("expPayer").value),
                 splitAmong,
-                linkedScheduleId
+                linkedScheduleId,
+                settled: existing ? !!existing.settled : false
             };
             if (existing) Object.assign(existing, payload);
             else state.expenses.push(payload);
